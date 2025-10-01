@@ -1,0 +1,143 @@
+<!-- site1/templates/base.html -->
+{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <!-- Tiêu đề trang, có thể được ghi đè bởi các template con -->
+    <title>{% block title %}Trái Tim Dũng Cảm{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    
+    <!-- Font Awesome (cho các icon) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <!-- ======================================================= -->
+    <!-- CÁC FILE CSS TÙY CHỈNH CỦA DỰ ÁN -->
+    <!-- ======================================================= -->
+    <!-- CSS chung cho toàn trang -->
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    
+    <!-- CSS cho các trang form nhiều bước -->
+    <link rel="stylesheet" href="{% static 'css/form-steps.css' %}">
+
+    <!-- CSS cho trang dashboard -->
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+    <!-- CSS cho các trang hành trình -->
+    <link rel="stylesheet" href="{% static 'css/journeys.css' %}">
+    <link rel="stylesheet" href="{% static 'css/journey_detail.css' %}">
+
+    <!-- Block này dành cho các CSS đặc biệt của từng trang con (nếu có) -->
+    {% block extra_head %}
+    {% endblock extra_head %}
+
+</head>
+<body>
+    <!-- ========== NAVBAR ========== -->
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'core:home' %}">
+                <i class="fas fa-heart text-primary"></i> Trái Tim Dũng Cảm
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'core:home'%}">Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'journey_list' %}active{% endif %}" href="{% url 'journeys:journey_list' %}">Hành trình</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Cộng đồng</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Gây quỹ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Kiến thức</a></li>
+                </ul>
+                <ul class="navbar-nav align-items-center">
+                     <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-bell"></i></a></li>
+
+                    {% if user.is_authenticated %}
+                       <!-- Dropdown cho user đã đăng nhập -->
+                       <li class="nav-item dropdown">
+                           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                               <i class="fas fa-user-circle"></i> {{ user.get_full_name|default:user.username }}
+                           </a>
+                           <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                                <li><a class="dropdown-item" href="{% url 'users:dashboard' %}"><i class="fas fa-tachometer-alt fa-fw me-2"></i>Bảng điều khiển</a></li>
+                                {% if user.is_staff %}
+                                    <li><a class="dropdown-item" href="/admin/" target="_blank"><i class="fas fa-user-shield fa-fw me-2"></i>Trang Quản trị</a></li>
+                                {% endif %}
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-cog fa-fw me-2"></i>Cài đặt tài khoản</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form action="{% url 'users:logout' %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt fa-fw me-2"></i>Đăng xuất</button>
+                                    </form>
+                                </li>
+                            </ul>
+                       </li>
+                    {% else %}
+                        <!-- Nút cho user chưa đăng nhập -->
+                        <li class="nav-item"><a class="nav-link" href="{% url 'users:login' %}">Đăng nhập</a></li>
+                        <li class="nav-item ms-2"><a href="{% url 'users:register' %}" class="btn btn-primary rounded-pill">Đăng ký</a></li>
+                     {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== NỘI DUNG CHÍNH ========== -->
+    <main class="main-content">
+        {% block content %}
+        <!-- Nội dung của các trang con sẽ được chèn vào đây -->
+        {% endblock %}
+    </main>
+
+    <!-- ========== FOOTER ========== -->
+   <footer class="site-footer bg-light mt-auto py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-5 mb-4 mb-lg-0">
+                    <a class="navbar-brand fw-bold fs-4 mb-2 d-block" href="{% url 'core:home' %}">
+                        <i class="fas fa-heart text-primary"></i> Trái Tim Dũng Cảm
+                    </a>
+                    <p class="text-muted">Nền tảng kết nối và hỗ trợ cộng đồng trẻ em mắc bệnh tim bẩm sinh Việt Nam.</p>
+                </div>
+
+                <div class="col-lg-2 col-md-4 col-6 offset-lg-1">
+                    <h6 class="fw-bold text-uppercase small">Liên kết</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-muted text-decoration-none">Về chúng tôi</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Chính sách bảo mật</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Điều khoản sử dụng</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-4 col-6">
+                    <h6 class="fw-bold text-uppercase small">Hỗ trợ</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-muted text-decoration-none">Trung tâm trợ giúp</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Hướng dẫn sử dụng</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Liên hệ</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-top pt-4 mt-4">
+                <div class="col text-center">
+                    <p class="text-muted small mb-0">© {% now "Y" %} Trái Tim Dũng Cảm. Tất cả quyền được bảo lưu.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+    
+    <!-- Block này dành cho các file JS đặc biệt của từng trang con (nếu có) -->
+    {% block extra_scripts %}
+    {% endblock extra_scripts %}
+</body>
+</html>

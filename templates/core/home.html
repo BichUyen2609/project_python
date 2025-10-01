@@ -1,0 +1,164 @@
+<!-- site1/templates/core/home.html -->
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Trang chủ - Trái Tim Dũng Cảm{% endblock %}
+
+{% block content %}
+<!-- =========== Hero Section =========== -->
+<div class="container-fluid text-center py-5" style="background-color: #e6f6f5;">
+    <div class="container">
+        <div class="hero-icon">
+        <i class="fas fa-heart"></i>
+        </div>
+        <h1 class="display-4 fw-bold">Trái Tim Dũng Cảm</h1>
+        <p class="lead col-lg-8 mx-auto text-muted">
+            Nền tảng kết nối và hỗ trợ cộng đồng trẻ em mắc bệnh tim bẩm sinh. Nơi chia sẻ hành trình, kết nối yêu thương và lan tỏa hy vọng.
+        </p>
+        <a href="{% url 'journeys:journey_list' %}" class="btn btn-primary rounded-pill btn-lg mt-3 px-4 me-2">Khám phá hành trình</a>
+        <a href="{% url 'users:register' %}" class="btn btn-outline-secondary rounded-pill btn-lg mt-3 px-4">Tham gia cộng đồng</a>
+    </div>
+</div>
+
+<!-- =========== Features Section =========== -->
+<div class="container features-section py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">Tại sao chọn Trái Tim Dũng Cảm?</h2>
+        <p class="lead text-muted">Chúng tôi tạo ra một không gian an toàn, minh bạch và đầy yêu thương dành riêng<br> cho cộng đồng các gia đình có con mắc bệnh tim.</p>
+    </div>
+    <div class="row">
+        <!-- Feature Item 1 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card">
+                <div class="feature-card-icon">
+                    <i class="fas fa-heart-pulse"></i>
+                </div>
+                <h5>Hành trình của bé</h5>
+                <p>Ghi lại và chia sẻ từng bước trong hành trình điều trị của con bạn.</p>
+            </div>
+        </div>
+        <!-- Feature Item 2 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card">
+                <div class="feature-card-icon">
+                    <i class="fas fa-hand-holding-dollar"></i>
+                </div>
+                <h5>Gây quỹ minh bạch</h5>
+                <p>Hệ thống gây quỹ trong suốt với báo cáo chi tiết và xác thực.</p>
+            </div>
+        </div>
+        <!-- Feature Item 3 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card">
+                <div class="feature-card-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h5>Cộng đồng hỗ trợ</h5>
+                <p>Kết nối với các gia đình cùng hoàn cảnh và chuyên gia y tế.</p>
+            </div>
+        </div>
+        <!-- Feature Item 4 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card">
+                <div class="feature-card-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h5>Ngân hàng kiến thức</h5>
+                <p>Thông tin đáng tin cậy từ các chuyên gia về bệnh tim bẩm sinh.</p>
+            </div>
+        </div>
+        <!-- Feature Item 5 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card">
+                <div class="feature-card-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h5>An toàn & riêng tư</h5>
+                <p>Bảo vệ thông tin cá nhân với các biện pháp bảo mật cao nhất.</p>
+            </div>
+        </div>
+        <!-- Feature Item 6 -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="feature-card">
+                <div class="feature-card-icon">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <h5>Tập trung & mục đích</h5>
+                <p>Mọi tính năng đều hướng đến mục tiêu hỗ trợ bệnh nhi và gia đình.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="music-section py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Lan tỏa yêu thương qua từng giai điệu</h2>
+            <p class="lead text-muted">Mỗi lượt nghe là một lời động viên, mỗi lượt chia sẻ là một hành động lan tỏa hy vọng đến các em nhỏ.</p>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Bootstrap 5 Responsive Embed -->
+                <div class="ratio ratio-16x9 video-wrapper">
+                    <!-- DÁN MÃ IFRAME BẠN ĐÃ COPY TỪ YOUTUBE VÀO ĐÂY -->
+                    <iframe width="560" height="315" src="https://www.youtube.com/embed/V1v5mAOgTJg?si=nQ-QBKlktP8EBf32" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- =========== Featured Journeys Section (THÊM MỚI) =========== -->
+<section class="journeys-section py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Những Hành trình Nổi bật</h2>
+            <p class="text-muted">Câu chuyện về nghị lực phi thường của những chiến binh nhỏ tuổi.</p>
+        </div>
+        <div class="row">
+            {% for journey in featured_journeys %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <a href="{% url 'journeys:journey_detail' pk=journey.pk %}">
+                        {% if journey.profile_image %}
+                            <img src="{{ journey.profile_image.url }}" class="card-img-top" alt="Ảnh bé {{ journey.nickname }}" style="height: 250px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 250px;">
+                                <i class="fas fa-child fa-4x"></i>
+                            </div>
+                        {% endif %}
+                    </a>
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">{{ journey.nickname }}</h5>
+                        <p class="card-text text-muted">{{ journey.story|truncatewords:20 }}</p>
+                    </div>
+                    <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center">
+                        <span class="badge bg-primary-soft text-primary">{{ journey.get_treatment_status_display }}</span>
+                        <a href="{% url 'journeys:journey_detail' pk=journey.pk %}" class="btn btn-outline-primary btn-sm rounded-pill">Xem chi tiết</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col text-center">
+                <p class="text-muted fs-5 mt-4">Chưa có hành trình nào được đánh dấu là nổi bật.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+
+<!-- =========== Call to Action Section =========== -->
+<div class="container my-5">
+    <div class="text-center p-5 bg-light rounded shadow-sm">
+        <h2 class="fw-bold">Hãy cùng nhau tạo nên sự khác biệt</h2>
+        <p class="lead text-muted my-3 px-md-5">Tham gia cộng đồng Trái Tim Dũng Cảm ngay hôm nay để kết nối, chia sẻ và hỗ trợ lẫn nhau trong hành trình chăm sóc các chiến binh nhỏ.</p>
+        <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg me-2 rounded-pill px-4">Đăng ký ngay</a>
+        <a href="#" class="btn btn-outline-secondary btn-lg rounded-pill px-4">Tìm hiểu thêm</a>
+    </div>
+</div>
+{% endblock %}
+
+
+

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Hồ sơ đang chờ duyệt - Trái Tim Dũng Cảm{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <div class="card shadow-sm border-0 text-center" style="border-radius: 16px;">
+                <div class="card-body p-4 p-md-5">
+                    
+                    <i class="fas fa-paper-plane fa-4x text-primary mb-4"></i>
+
+                    <h1 class="h3 fw-bold">Gửi hồ sơ thành công!</h1>
+                    
+                    <p class="lead text-muted mt-3">
+                        Cảm ơn bạn đã tin tưởng và chia sẻ câu chuyện của bé.
+                    </p>
+                    
+                    <p>
+                        Hồ sơ đang được đội ngũ quản trị viên của "Trái Tim Dũng Cảm" xem xét. Quá trình này giúp đảm bảo tính xác thực và an toàn cho cộng đồng. Chúng tôi sẽ thông báo cho bạn ngay khi hồ sơ được phê duyệt.
+                    </p>
+                    
+                    <hr class="my-4">
+
+                    <div class="mt-4">
+                        <p class="text-muted mb-3">Bạn muốn làm gì tiếp theo?</p>
+                        <a href="{% url 'users:dashboard' %}" class="btn btn-primary rounded-pill px-4 me-2">
+                            <i class="fas fa-tachometer-alt me-2"></i>Về Bảng điều khiển
+                        </a>
+                        <a href="{% url 'journeys:journey_list' %}"class="btn btn-outline-secondary rounded-pill px-4">
+                            <i class="fas fa-route me-2"></i>Khám phá các hành trình
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

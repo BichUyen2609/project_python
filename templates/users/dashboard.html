@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Bảng điều khiển{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Custom styles for dashboard cards */
+    .bg-light-primary { background-color: #e7f3ff !important; }
+    .text-primary { color: #00a99d !important; }
+    .bg-light-info { background-color: #e2f7f8 !important; }
+    .text-info { color: #0dcaf0 !important; }
+    .bg-light-success { background-color: #e2f8f0 !important; }
+    .text-success { color: #198754 !important; }
+    .bg-light-warning { background-color: #fff8e1 !important; }
+    .text-warning { color: #ffc107 !important; }
+
+    /* Timeline CSS */
+    .timeline-container {
+        position: relative;
+        padding-left: 20px;
+    }
+    .timeline-item {
+        display: flex;
+        align-items: flex-start;
+        position: relative;
+        padding-bottom: 20px;
+    }
+    .timeline-item:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: 7px;
+        top: 16px;
+        width: 2px;
+        height: 100%;
+        background-color: #e9ecef;
+    }
+    .timeline-dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-right: 15px;
+        z-index: 1;
+    }
+    .timeline-dot.completed {
+        background-color: #198754; color: white; font-size: 8px;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .timeline-dot.current { background-color: #0d6efd; border: 3px solid #e7f3ff; }
+    .timeline-dot.future { background-color: #dee2e6; }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background-color: #f8fcfb;">
+<div class="container">
+
+    <!-- =================================================================== -->
+    <!--     GIAO DIỆN DÀNH CHO TÀI KHOẢN "GIA ĐÌNH BỆNH NHI"         -->
+    <!-- =================================================================== -->
+    {% if profile.user_type == 'family' %}
+        
+        {% if patient_profile %}
+            <!-- ===== GIAO DIỆN KHI ĐÃ CÓ HỒ SƠ BỆNH NHI ===== -->
+            
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-0">Chào mừng, Mẹ {{ patient_profile.nickname }}!</h1>
+                    <p class="text-muted">Hôm nay là một ngày tuyệt vời để chia sẻ hành trình của bé.</p>
+                </div>
+                <div>
+                    <a href="#" class="btn btn-light me-2"><i class="fas fa-bell text-secondary"></i></a>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newPostModal">
+                        <i class="fas fa-plus me-1"></i> Tạo mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-light-primary text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;"><i class="fas fa-route fs-5"></i></div>
+                            <div>
+                                <p class="text-muted mb-0">Hành trình của bé</p>
+                                <h5 class="fw-bold mb-0">1 <small class="fw-normal">Đang theo dõi</small></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-light-info text-info rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;"><i class="fas fa-pen-alt fs-5"></i></div>
+                            <div>
+                                <p class="text-muted mb-0">Bài viết</p>
+                                <h5 class="fw-bold mb-0">{{ posts_count }} <small class="fw-normal">Đã chia sẻ</small></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <div class="d-flex align-items-center">
+                             <div class="bg-light-success text-success rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;"><i class="fas fa-users fs-5"></i></div>
+                            <div>
+                                <p class="text-muted mb-0">Kết nối</p>
+                                <h5 class="fw-bold mb-0">{{ connections_count }} <small class="fw-normal">Gia đình khác</small></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <div class="d-flex align-items-center">
+                             <div class="bg-light-warning text-warning rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;"><i class="fas fa-heart fs-5"></i></div>
+                            <div>
+                                <p class="text-muted mb-0">Hỗ trợ nhận được</p>
+                                <h5 class="fw-bold mb-0">{{ supporters_count }} <small class="fw-normal">Lượt động viên</small></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="row g-4">
+                <!-- CỘT BÊN TRÁI -->
+                <div class="col-lg-8 d-flex flex-column gap-4">
+                    
+                    <!-- Card Hoạt Động Gần Đây -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3">Hoạt Động Gần Đây</h5>
+                            <div class="list-group list-group-flush">
+                                {% for activity in recent_activities %}
+                                <div class="list-group-item px-0 py-3">
+                                    <div class="d-flex align-items-start">
+                                        <div class="me-3 text-danger pt-1"><i class="fas fa-file-medical fs-5"></i></div>
+                                        <div>
+                                            <a href="#" class="text-decoration-none text-dark fw-bold">{{ activity.title }}</a>
+                                            <p class="mb-1 text-muted small">{{ activity.content|truncatewords:20 }}</p>
+                                            <small class="text-muted">{{ activity.created_at|naturaltime }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <div class="text-center py-4 text-muted">
+                                    <p>Chưa có hoạt động nào. Hãy viết bài mới!</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Tiến Trình Hành Trình -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0">Tiến Trình Hành Trình</h5>
+                                <span class="badge rounded-pill bg-light-success text-success fw-semibold">{{ patient_profile.get_treatment_status_display }}</span>
+                            </div>
+                            <p class="fw-semibold text-dark">Hành trình của bé {{ patient_profile.nickname }}</p>
+                            <div class="timeline-container">
+                                {% for milestone in milestones %}
+                                <div class="timeline-item">
+                                    {% if milestone.created_at.date < today %}
+                                        <div class="timeline-dot completed"><i class="fas fa-check"></i></div>
+                                    {% elif milestone.created_at.date == today %}
+                                        <div class="timeline-dot current"></div>
+                                    {% else %}
+                                        <div class="timeline-dot future"></div>
+                                    {% endif %}
+                                    <div class="timeline-content">
+                                        <h6 class="fw-semibold mb-0">{{ milestone.title }}</h6>
+                                        <small class="text-muted">{{ milestone.created_at|date:"d/m/Y" }}</small>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <p class="text-muted small mt-3">Chưa có cột mốc nào được đánh dấu!</p>
+                                {% endfor %}
+                            </div>
+                            <a href="{% url 'journeys:journey_detail' pk=patient_profile.pk %}" class="btn btn-light w-100 mt-3">Xem chi tiết hành trình</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT BÊN PHẢI -->
+                <div class="col-lg-4 d-flex flex-column gap-4">
+
+                    <!-- Card Thao Tác Nhanh -->
+                    <div class="card border-0 shadow-sm">
+                         <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3">Thao Tác Nhanh</h5>
+                            <div class="list-group list-group-flush">
+                                <a href="{% url 'journeys:journey_detail' pk=patient_profile.pk %}" class="list-group-item list-group-item-action border-0 px-0"><i class="fas fa-pen-to-square me-2 text-primary"></i> Cập nhật hành trình</a>
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#newPostModal" class="list-group-item list-group-item-action border-0 px-0"><i class="fas fa-file-alt me-2 text-primary"></i> Viết bài chia sẻ</a>
+                                <a href="#" class="list-group-item list-group-item-action border-0 px-0"><i class="fas fa-users me-2 text-primary"></i> Tham gia cộng đồng</a>
+                                <a href="#" class="list-group-item list-group-item-action border-0 px-0"><i class="fas fa-book-medical me-2 text-primary"></i> Đọc tài liệu</a>
+                            </div>
+                         </div>
+                    </div>
+
+                    <!-- Card Lịch Sắp Tới -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3">Lịch Sắp Tới</h5>
+                            <ul class="list-unstyled">
+                                {% for event in upcoming_events %}
+                                <li class="d-flex align-items-start mb-3">
+                                    <div class="bg-light rounded-3 p-2 text-center me-3">
+                                        <span class="fw-bold d-block">{{ event.start_time|date:"d/m" }}</span>
+                                        <small class="text-muted">{{ event.start_time|date:"H:i" }}</small>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0 fw-semibold">{{ event.title }}</h6>
+                                        <small class="text-muted">{{ event.location }}</small>
+                                    </div>
+                                </li>
+                                {% empty %}
+                                <li class="text-muted small">Bạn không có lịch hẹn cộng đồng nào sắp tới.</li>
+                                {% endfor %}
+                            </ul>
+                            <a href="#" class="btn btn-outline-primary w-100 mt-2">Xem tất cả lịch hẹn</a>
+                        </div>
+                    </div>
+
+                    <!-- Card Mạng Lưới Hỗ Trợ -->
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4 text-center">
+                            <h5 class="fw-bold mb-3">Mạng Lưới Hỗ Trợ</h5>
+                            <h1 class="display-4 fw-bold text-primary">{{ connections_count }}</h1>
+                            <p class="text-muted mb-4">Gia đình đã kết nối</p>
+                            <div class="d-flex justify-content-center align-items-center mb-4">
+                                {% for supporter in supporter_profiles %}
+                                <img src="{{ supporter.avatar.url }}" class="rounded-circle border border-2 border-white" style="width: 40px; height: 40px; margin-left: -10px; object-fit: cover;" title="{{ supporter.user.username }}">
+                                {% endfor %}
+                                {% if connections_count > 5 %}
+                                <div class="rounded-circle border border-2 border-white bg-light d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; margin-left: -10px;">
+                                    <small class="fw-bold">+{{ connections_count|add:"-5" }}</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <a href="#" class="btn btn-outline-primary w-100">Kết nối thêm</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        {% else %}
+            <!-- ===== GIAO DIỆN KHI CHƯA CÓ HỒ SƠ BỆNH NHI ===== -->
+            <div class="text-center p-5 bg-white rounded-3 shadow-sm">
+                <i class="fas fa-heartbeat fa-3x text-primary mb-3"></i>
+                <h2 class="h4 fw-bold">Bắt đầu hành trình của bé</h2>
+                <p class="text-muted lead col-md-8 mx-auto">
+                    Bạn chưa tạo hồ sơ hành trình. Hãy bắt đầu chia sẻ câu chuyện của con bạn để kết nối và nhận được sự hỗ trợ từ cộng đồng.
+                </p>
+                <a href="{% url 'journeys:create_profile_step1' %}" class="btn btn-primary btn-lg mt-3 rounded-pill px-4">
+                    <i class="fas fa-plus-circle me-2"></i>Tạo Hành Trình Mới
+                </a>
+            </div>
+        {% endif %}
+        
+    {% else %}
+        <!-- ===== GIAO DIỆN CHO CÁC LOẠI TÀI KHOẢN KHÁC (nhà hảo tâm, etc.) ===== -->
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-5 text-center">
+                <h3 class="h5">Cảm ơn bạn đã tham gia cộng đồng Trái Tim Dũng Cảm.</h3>
+                <p class="text-muted">Hãy bắt đầu khám phá các hành trình và chung tay hỗ trợ các bé!</p>
+                <a href="{% url 'journeys:journey_list' %}" class="btn btn-primary rounded-pill px-4 mt-2">
+                    <i class="fas fa-route me-2"></i>Xem tất cả các hành trình
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+</div>
+
+
+<!-- =================================================================== -->
+<!--     MODAL TẠO BÀI ĐĂNG NHẬT KÝ MỚI                             -->
+<!-- =================================================================== -->
+{% if patient_profile %}
+<div class="modal fade" id="newPostModal" tabindex="-1" aria-labelledby="newPostModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="newPostModalLabel">Tạo bài viết mới cho hành trình của bé {{ patient_profile.nickname }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form method="POST" action="{% url 'users:dashboard' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="{{ journal_form.title.id_for_label }}" class="form-label fw-bold">Tiêu đề</label>
+                {{ journal_form.title }}
+                {% if journal_form.title.errors %}<div class="text-danger small mt-1">{{ journal_form.title.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+                <label for="{{ journal_form.content.id_for_label }}" class="form-label fw-bold">Nội dung cập nhật</label>
+                {{ journal_form.content }}
+                {% if journal_form.content.errors %}<div class="text-danger small mt-1">{{ journal_form.content.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+                <label for="{{ journal_form.photo.id_for_label }}" class="form-label fw-bold">Đính kèm hình ảnh</label>
+                {{ journal_form.photo }}
+            </div>
+            <div class="form-check mb-3">
+                {{ journal_form.is_milestone }}
+                <label class="form-check-label" for="{{ journal_form.is_milestone.id_for_label }}">
+                    Đánh dấu đây là một mốc quan trọng
+                </label>
+            </div>
+             <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary">Đăng bài</button>
+            </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+
+{% block extra_scripts %}
+{# Kịch bản để tự động mở lại modal nếu có lỗi từ server #}
+{% if open_modal_on_load %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var newPostModal = new bootstrap.Modal(document.getElementById('newPostModal'));
+        newPostModal.show();
+    });
+</script>
+{% endif %}
+{% endblock extra_scripts %}

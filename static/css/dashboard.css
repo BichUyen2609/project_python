@@ -1,0 +1,325 @@
+/* Custom styles for dashboard cards */
+.bg-light-primary { 
+    background-color: #e7f3ff !important; 
+}
+
+.text-primary {
+    color: #00a99d !important;
+}
+
+.bg-light-info { 
+    background-color: #e2f7f8 !important; 
+}
+
+.text-info { 
+    color: #0dcaf0 !important; 
+}
+
+.bg-light-success { 
+    background-color: #e2f8f0 !important; 
+}
+
+.text-success { 
+    color: #198754 !important; 
+}
+
+.bg-light-warning { 
+    background-color: #fff8e1 !important; 
+}
+
+.text-warning { 
+    color: #ffc107 !important; 
+}
+
+/* Stats Cards - Giống như hình mẫu */
+.stats-card {
+    background: linear-gradient(135deg, #e3f9f6 0%, #f0fffe 100%);
+    border-radius: 16px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stats-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 169, 157, 0.15) !important;
+}
+
+/* Recent Activities Section */
+.activity-item {
+    transition: background-color 0.2s;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.activity-item:hover {
+    background-color: #f8f9fa;
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #ffe5e5;
+}
+
+/* Timeline Styles - Giống như hình mẫu */
+.timeline-container {
+    position: relative;
+    padding: 20px 0;
+}
+
+.timeline-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    padding-left: 0;
+}
+
+.timeline-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 32px;
+    width: 2px;
+    height: calc(100% + 8px);
+    background: linear-gradient(180deg, #00a99d 0%, #e0e0e0 100%);
+}
+
+.timeline-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-right: 16px;
+    z-index: 1;
+    font-size: 14px;
+}
+
+.timeline-dot.completed {
+    background-color: #00a99d;
+    color: white;
+    box-shadow: 0 0 0 4px rgba(0, 169, 157, 0.2);
+}
+
+.timeline-dot.current {
+    background-color: #4a90e2;
+    box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.2);
+    position: relative;
+}
+
+.timeline-dot.current::before {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background-color: white;
+    border-radius: 50%;
+}
+
+.timeline-dot.future {
+    background-color: #e0e0e0;
+    box-shadow: 0 0 0 4px rgba(224, 224, 224, 0.3);
+}
+
+.timeline-content {
+    flex: 1;
+    padding-top: 2px;
+}
+
+.timeline-content h6 {
+    color: #2c3e50;
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.timeline-content small {
+    color: #7f8c8d;
+    font-size: 13px;
+}
+
+/* Support Network - Avatar overlap */
+.supporter-avatars {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 20px 0;
+}
+
+.supporter-avatars img,
+.supporter-avatars .avatar-placeholder {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 3px solid white;
+    margin-left: -12px;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.supporter-avatars img:first-child,
+.supporter-avatars .avatar-placeholder:first-child {
+    margin-left: 0;
+}
+
+.avatar-placeholder {
+    background-color: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #666;
+    font-size: 14px;
+}
+
+/* Schedule Card */
+.schedule-item {
+    transition: background-color 0.2s;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.schedule-item:hover {
+    background-color: #f8f9fa;
+}
+
+.schedule-date {
+    min-width: 60px;
+}
+
+/* Quick Actions */
+.list-group-item-action {
+    transition: all 0.2s;
+}
+
+.list-group-item-action:hover {
+    background-color: #f8f9fa;
+    padding-left: 8px !important;
+}
+
+/* Badge Styles */
+.badge.bg-light-success {
+    background-color: #d4edda !important;
+    color: #155724 !important;
+    font-weight: 600;
+    padding: 6px 12px;
+}
+
+/* Card Shadows */
+.card.shadow-sm {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+    border-radius: 12px;
+}
+
+/* Button Styles */
+.btn-primary {
+    background-color: #00a99d;
+    border-color: #00a99d;
+    transition: all 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: #008d84;
+    border-color: #008d84;
+    transform: translateY(-1px);
+}
+
+.btn-outline-primary {
+    color: #00a99d;
+    border-color: #00a99d;
+}
+
+.btn-outline-primary:hover {
+    background-color: #00a99d;
+    border-color: #00a99d;
+}
+
+/* Stats Display - Large Numbers */
+.display-4 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: #00a99d;
+}
+
+/* Notification Badge */
+.notification-badge {
+    background-color: #ff4757;
+    color: white;
+    border-radius: 12px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Header Section */
+.dashboard-header {
+    margin-bottom: 32px;
+}
+
+.dashboard-header h1 {
+    color: #2c3e50;
+    font-weight: 700;
+}
+
+.dashboard-header p {
+    color: #7f8c8d;
+    font-size: 16px;
+}
+
+/* Modal Styles */
+.modal-content {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.modal-header {
+    border-bottom: 1px solid #e9ecef;
+    padding: 24px;
+}
+
+.modal-body {
+    padding: 24px;
+}
+
+/* Form Styles */
+.form-label.fw-bold {
+    color: #2c3e50;
+    margin-bottom: 8px;
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+    padding: 10px 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #00a99d;
+    box-shadow: 0 0 0 3px rgba(0, 169, 157, 0.1);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .display-4 {
+        font-size: 2.5rem;
+    }
+    
+    .timeline-item {
+        margin-bottom: 20px;
+    }
+    
+    .supporter-avatars img,
+    .supporter-avatars .avatar-placeholder {
+        width: 40px;
+        height: 40px;
+    }
+}

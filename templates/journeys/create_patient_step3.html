@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Bước 3: Cài đặt riêng tư - Trái Tim Dũng Cảm{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- BEGIN: Stepper (Giao diện các bước) -->
+            <div class="d-flex justify-content-between mb-4">
+                <div class="text-center">
+                    <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center mx-auto" style="width: 40px; height: 40px;">
+                        <i class="fas fa-check text-success"></i>
+                    </div>
+                    <small class="d-block mt-1">Thông tin</small>
+                </div>
+                <div class="text-center">
+                    <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center mx-auto" style="width: 40px; height: 40px;">
+                        <i class="fas fa-check text-success"></i>
+                    </div>
+                    <small class="d-block mt-1">Điều trị</small>
+                </div>
+                <div class="text-center">
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto" style="width: 40px; height: 40px;">
+                        <strong>3</strong>
+                    </div>
+                    <small class="d-block mt-1"><strong>Cài đặt</strong></small>
+                </div>
+                <div class="text-center text-muted">
+                    <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center mx-auto" style="width: 40px; height: 40px;">4</div>
+                    <small class="d-block mt-1">Xác nhận</small>
+                </div>
+            </div>
+            <!-- END: Stepper -->
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h1 class="h4 mb-0 text-center">Bước 3: Cài đặt hiển thị và hỗ trợ</h1>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-center text-muted">Lựa chọn cách bạn muốn chia sẻ hành trình và nhận sự giúp đỡ từ cộng đồng.</p>
+                    <hr>
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.privacy_level.id_for_label }}" class="form-label fs-5">Mức độ hiển thị hồ sơ</label>
+                            {{ form.privacy_level }}
+                            <div class="form-text">Bạn có thể thay đổi cài đặt này bất cứ lúc nào.</div>
+                        </div>
+                        
+                        <div class="form-check form-switch form-check-lg mb-3">
+                            {{ form.allow_donations }}
+                            <label class="form-check-label" for="{{ form.allow_donations.id_for_label }}">
+                                Cho phép khởi tạo chiến dịch gây quỹ
+                            </label>
+                        </div>
+
+                        <!-- SỬA LỖI TÊN TRƯỜNG: TỪ allow_messaging THÀNH allow_community_support -->
+                        <div class="form-check form-switch form-check-lg">
+                            {{ form.allow_community_support }}
+                            <label class="form-check-label" for="{{ form.allow_community_support.id_for_label }}">
+                                Cho phép thành viên cộng đồng gửi lời động viên
+                            </label>
+                        </div>
+
+                        <hr class="my-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'journeys:create_profile_step2' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                Tiếp theo & Xác nhận <i class="fas fa-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

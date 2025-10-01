@@ -1,0 +1,200 @@
+/* =================================================================== */
+/*  1. CÀI ĐẶT CHUNG & LAYOUT
+/* =================================================================== */
+
+body {
+    background-color: #F9FCFB; /* Một màu trắng ngà rất nhẹ */
+}
+
+/* Ghi đè màu mặc định của Bootstrap để dùng màu chủ đạo */
+:root {
+    --bs-primary: #00a99d;
+    --bs-primary-rgb: 0, 169, 157;
+    --bs-link-color: #00a99d;
+}
+
+/* =================================================================== */
+/*  2. STEPPER UI (THANH TIẾN TRÌNH CÁC BƯỚC)
+/* =================================================================== */
+/* 
+   Phần này được viết lại để phù hợp với cấu trúc HTML mới,
+   không dùng progress-line nữa mà dùng các class của Bootstrap.
+   Giao diện stepper đã được xử lý trực tiếp trong các file HTML.
+*/
+
+/* =================================================================== */
+/*  3. CARD & FORM LAYOUT
+/* =================================================================== */
+
+.card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.card-header {
+    background-color: #F8F9FA;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+}
+
+.card-header h1 {
+    color: #343a40;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+/* Ghi đè style mặc định của Bootstrap cho các input */
+.form-control,
+.form-select {
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    padding: 0.75rem 1rem;
+    background-color: #fff;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+}
+
+/* Style cho các checkbox dạng switch (Step 3) */
+.form-check.form-switch {
+    padding-left: 3em; /* Tăng khoảng cách để label không bị đè */
+}
+
+.form-check-input {
+    width: 2.5em;
+    height: 1.25em;
+    cursor: pointer;
+}
+
+.form-check-input:checked {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}
+
+.form-check-label {
+    cursor: pointer;
+}
+
+/* =================================================================== */
+/*  4. KHU VỰC UPLOAD FILE
+/* =================================================================== */
+
+/* Quan trọng: Ẩn input file mặc định của trình duyệt */
+input[type="file"] {
+    display: none;
+}
+
+/* Style cho khu vực upload ảnh ở Step 1 */
+.upload-area {
+    border: 2px dashed #a3e0db;
+    border-radius: 12px;
+    padding: 40px;
+    background-color: #e6f6f5;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+    position: relative;
+    aspect-ratio: 1 / 1; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    overflow: hidden;
+    max-width: 300px;
+    margin: 1rem auto;
+}
+
+.upload-area:hover {
+    background-color: #d1f0ed;
+    border-color: var(--bs-primary);
+}
+
+.upload-icon {
+    font-size: 3rem;
+    color: var(--bs-primary);
+    line-height: 1;
+}
+
+/* Style cho ảnh preview ở Step 1 */
+.image-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: none; /* Ban đầu ẩn */
+}
+
+.image-preview.active {
+    display: block; /* Hiện khi có ảnh */
+}
+
+/* Style cho khu vực upload tài liệu ở Step 2 */
+.upload-area-small {
+    border: 2px dashed #dce4e8;
+    border-radius: 8px;
+    padding: 20px;
+    background-color: #f8f9fa;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+    text-align: center;
+}
+
+.upload-area-small:hover {
+    background-color: #e9ecef;
+    border-color: #6c757d;
+}
+
+/* Hiển thị tên file đã chọn ở Step 2 */
+.file-name-display-hidden {
+    display: none; /* Ẩn đi khi chưa có file */
+}
+
+/* =================================================================== */
+/*  5. TRANG XÁC NHẬN (STEP 4)
+/* =================================================================== */
+
+/* Dùng definition list để hiển thị thông tin xác nhận */
+dl.row dt {
+    font-weight: 600;
+    color: #495057;
+}
+
+dl.row dd {
+    color: #212529;
+}
+
+/* =================================================================== */
+/*  6. NÚT HÀNH ĐỘNG
+/* =================================================================== */
+
+/* Ghi đè class .btn-primary của Bootstrap */
+.btn-primary {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+    font-weight: 600;
+    padding: 0.6rem 1.5rem;
+    border-radius: 50px; /* Bo tròn như thiết kế cũ */
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: #008a7e;
+    border-color: #008a7e;
+}
+
+/* Nút "Quay lại" */
+.btn-outline-secondary {
+    font-weight: 600;
+    border-radius: 50px;
+    padding: 0.6rem 1.5rem;
+}
