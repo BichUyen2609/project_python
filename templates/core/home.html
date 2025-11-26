@@ -1,140 +1,288 @@
-<!-- site1/templates/core/home.html -->
 {% extends "base.html" %}
 {% load static %}
 
 {% block title %}Trang chủ - Trái Tim Dũng Cảm{% endblock %}
 
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}?v=1.1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+{% endblock %}
+
 {% block content %}
-<!-- =========== Hero Section =========== -->
-<div class="container-fluid text-center py-5" style="background-color: #e6f6f5;">
-    <div class="container">
-        <div class="hero-icon">
-        <i class="fas fa-heart"></i>
+
+<div class="hero-section">
+    <div class="container text-center relative-z2">
+        <div class="hero-icon animate__animated animate__bounceIn">
+            <i class="fas fa-heart"></i>
         </div>
-        <h1 class="display-4 fw-bold">Trái Tim Dũng Cảm</h1>
-        <p class="lead col-lg-8 mx-auto text-muted">
+
+        <h1 class="display-4 fw-bold animate__animated animate__fadeInDown">Trái Tim Dũng Cảm</h1>
+        
+        <p class="lead col-lg-8 mx-auto text-muted animate__animated animate__fadeInUp">
             Nền tảng kết nối và hỗ trợ cộng đồng trẻ em mắc bệnh tim bẩm sinh. Nơi chia sẻ hành trình, kết nối yêu thương và lan tỏa hy vọng.
         </p>
-        <a href="{% url 'journeys:journey_list' %}" class="btn btn-primary rounded-pill btn-lg mt-3 px-4 me-2">Khám phá hành trình</a>
-        <a href="{% url 'users:register' %}" class="btn btn-outline-secondary rounded-pill btn-lg mt-3 px-4">Tham gia cộng đồng</a>
+        
+        <p class="handwritten mt-2 animate__animated animate__fadeInUp animate__delay-1s">"Nơi những điều kỳ diệu bắt đầu..."</p>
+        
+        <div class="mt-4 animate__animated animate__fadeInUp animate__delay-1s">
+            <a href="{% url 'journeys:journey_list' %}" class="btn btn-primary rounded-pill btn-lg px-4 me-2">Khám phá hành trình</a>
+            <a href="{% url 'users:register' %}" class="btn btn-outline-secondary rounded-pill btn-lg px-4">Tham gia cộng đồng</a>
+        </div>
     </div>
+    
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
 </div>
 
-<!-- =========== Features Section =========== -->
-<div class="container features-section py-5">
+<div class="container features-section">
     <div class="text-center mb-5">
-        <h2 class="fw-bold">Tại sao chọn Trái Tim Dũng Cảm?</h2>
-        <p class="lead text-muted">Chúng tôi tạo ra một không gian an toàn, minh bạch và đầy yêu thương dành riêng<br> cho cộng đồng các gia đình có con mắc bệnh tim.</p>
+        <h2 class="fw-bold section-title">Tại sao chọn Trái Tim Dũng Cảm?</h2>
+        <p class="lead text-muted">Không gian an toàn, minh bạch và đầy yêu thương.</p>
     </div>
     <div class="row">
-        <!-- Feature Item 1 -->
         <div class="col-lg-4 col-md-6 mb-4">
             <div class="feature-card">
-                <div class="feature-card-icon">
-                    <i class="fas fa-heart-pulse"></i>
-                </div>
+                <div class="feature-card-icon"><i class="fas fa-heart-pulse"></i></div>
                 <h5>Hành trình của bé</h5>
-                <p>Ghi lại và chia sẻ từng bước trong hành trình điều trị của con bạn.</p>
+                <p>Ghi lại từng bước chân chiến thắng bệnh tật.</p>
             </div>
         </div>
-        <!-- Feature Item 2 -->
         <div class="col-lg-4 col-md-6 mb-4">
             <div class="feature-card">
-                <div class="feature-card-icon">
-                    <i class="fas fa-hand-holding-dollar"></i>
-                </div>
+                <div class="feature-card-icon"><i class="fas fa-hand-holding-dollar"></i></div>
                 <h5>Gây quỹ minh bạch</h5>
-                <p>Hệ thống gây quỹ trong suốt với báo cáo chi tiết và xác thực.</p>
+                <p>Mọi khoản đóng góp đều được công khai chi tiết.</p>
             </div>
         </div>
-        <!-- Feature Item 3 -->
         <div class="col-lg-4 col-md-6 mb-4">
             <div class="feature-card">
-                <div class="feature-card-icon">
-                    <i class="fas fa-users"></i>
-                </div>
+                <div class="feature-card-icon"><i class="fas fa-users"></i></div>
                 <h5>Cộng đồng hỗ trợ</h5>
-                <p>Kết nối với các gia đình cùng hoàn cảnh và chuyên gia y tế.</p>
-            </div>
-        </div>
-        <!-- Feature Item 4 -->
-        <div class="col-lg-4 col-md-6 mb-4">
-            <div class="feature-card">
-                <div class="feature-card-icon">
-                    <i class="fas fa-book-open"></i>
-                </div>
-                <h5>Ngân hàng kiến thức</h5>
-                <p>Thông tin đáng tin cậy từ các chuyên gia về bệnh tim bẩm sinh.</p>
-            </div>
-        </div>
-        <!-- Feature Item 5 -->
-        <div class="col-lg-4 col-md-6 mb-4">
-            <div class="feature-card">
-                <div class="feature-card-icon">
-                    <i class="fas fa-shield-alt"></i>
-                </div>
-                <h5>An toàn & riêng tư</h5>
-                <p>Bảo vệ thông tin cá nhân với các biện pháp bảo mật cao nhất.</p>
-            </div>
-        </div>
-        <!-- Feature Item 6 -->
-        <div class="col-lg-4 col-md-6 mb-4">
-            <div class="feature-card">
-                <div class="feature-card-icon">
-                    <i class="fas fa-bullseye"></i>
-                </div>
-                <h5>Tập trung & mục đích</h5>
-                <p>Mọi tính năng đều hướng đến mục tiêu hỗ trợ bệnh nhi và gia đình.</p>
+                <p>Kết nối gia đình và chuyên gia y tế hàng đầu.</p>
             </div>
         </div>
     </div>
 </div>
+
+<section class="book-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-4 fw-bold text-white story-main-title">Hồi Ký Trái Tim</h2>
+            <p class="text-white-50 fst-italic">"Lật giở từng trang ký ức... Dựa trên câu chuyện có thật"</p>
+        </div>
+
+        <div class="book-wrapper">
+            <div id="storyCarousel" class="carousel slide" data-bs-interval="false">
+                <div class="carousel-inner">
+                    
+                    <div class="carousel-item active">
+                        <div class="book-spread">
+                            <div class="book-page page-left">
+                                <div class="page-content img-container">
+                                     <img src="{% static 'img/story/tranh1.jpg' %}" class="book-img" alt="Tuổi thơ">
+                                    <div class="img-caption">Ngày ấy ở quê nghèo...</div>
+                                </div>
+                            </div>
+                            <div class="book-spine"></div>
+                            <div class="book-page page-right">
+                                <div class="page-content text-container">
+                                    <span class="chapter-number">Chương 01</span>
+                                    <h3 class="chapter-title">Đôi bạn và những giấc mơ</h3>
+                                    <div class="story-text">
+                                        <p><span class="drop-cap">N</span>gày ấy, có hai cậu bé cùng mắc bệnh tim bẩm sinh. Chúng vô tư vẽ lên bầu trời những ước mơ to lớn.</p>
+                                        <p>Một người muốn làm <strong>Phi công</strong> để chạm vào mây, người kia muốn làm <strong>Bác sĩ</strong> để chữa bệnh cho người nghèo.</p>
+                                    </div>
+                                    <div class="page-footer"><span>Trang 1</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="carousel-item">
+                        <div class="book-spread">
+                            <div class="book-page page-left">
+                                <div class="page-content img-container">
+                                     <img src="{% static 'img/story/tranh2.jpg' %}" class="book-img" alt="Hy sinh">
+                                </div>
+                            </div>
+                            <div class="book-spine"></div>
+                            <div class="book-page page-right">
+                                <div class="page-content text-container">
+                                    <span class="chapter-number">Chương 02</span>
+                                    <h3 class="chapter-title">Sự lựa chọn dũng cảm</h3>
+                                    <div class="story-text">
+                                        <p><span class="drop-cap">B</span>ệnh tình của cậu bé "Phi công" trở nặng. Biết được điều ấy, cậu bé "Bác sĩ" đã làm một điều không ai ngờ tới.</p>
+                                        <p>Cậu tặng lại suất mổ may mắn mình vừa có được cho bạn: <em>"Tớ chờ được, cậu cần nó hơn tớ..."</em></p>
+                                    </div>
+                                    <div class="page-footer"><span>Trang 2</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="carousel-item">
+                        <div class="book-spread">
+                            <div class="book-page page-left">
+                                <div class="page-content img-container">
+                                     <img src="{% static 'img/story/tranh3.jpg' %}" class="book-img" alt="Mất mát">
+                                </div>
+                            </div>
+                            <div class="book-spine"></div>
+                            <div class="book-page page-right">
+                                <div class="page-content text-container">
+                                    <span class="chapter-number">Chương 03</span>
+                                    <h3 class="chapter-title">Phép màu không trọn vẹn</h3>
+                                    <div class="story-text">
+                                        <p><span class="drop-cap">C</span>ậu bạn được cứu sống, nhưng cậu bé dũng cảm năm ấy đã ngủ mãi mãi, bỏ lại giấc mơ áo trắng còn dang dở.</p>
+                                    </div>
+                                    <div class="page-footer"><span>Trang 3</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="carousel-item">
+                        <div class="book-spread">
+                            <div class="book-page page-left">
+                                <div class="page-content img-container">
+                                     <img src="{% static 'img/story/tranh4.jpg' %}" class="book-img" alt="Trưởng thành">
+                                </div>
+                            </div>
+                            <div class="book-spine"></div>
+                            <div class="book-page page-right">
+                                <div class="page-content text-container">
+                                    <span class="chapter-number">Chương 04</span>
+                                    <h3 class="chapter-title">Viết tiếp ước mơ</h3>
+                                    <div class="story-text">
+                                        <p><span class="drop-cap">G</span>iờ đây, cậu không là phi công. <strong>Cậu đã trở thành Bác sĩ</strong>. Cậu sống cuộc đời cho cả hai người.</p>
+                                    </div>
+                                    <div class="page-footer"><span>Trang 4</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="carousel-item">
+                        <div class="book-spread">
+                            <div class="book-page page-left">
+                                <div class="page-content img-container">
+                                     <img src="{% static 'img/story/tranh5.jpg' %}" class="book-img" alt="Hy vọng">
+                                </div>
+                            </div>
+                            <div class="book-spine"></div>
+                            <div class="book-page page-right">
+                                <div class="page-content text-container d-flex flex-column justify-content-center align-items-center text-center">
+                                    <i class="fas fa-heart text-danger fa-3x mb-3 animate__animated animate__heartBeat animate__infinite"></i>
+                                    <h3 class="chapter-title">Sứ mệnh của chúng tôi</h3>
+                                    <div class="story-text">
+                                        <p>Để không ai phải nhường sự sống, để ước mơ nào cũng được viết tiếp.</p>
+                                    </div>
+                                    <a href="{% url 'users:register' %}" class="btn btn-outline-dark rounded-pill mt-4 px-4">Tham gia ngay</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button class="carousel-control-prev book-control" type="button" data-bs-target="#storyCarousel" data-bs-slide="prev">
+                    <span class="book-nav-arrow"><i class="fas fa-arrow-left"></i></span>
+                </button>
+                <button class="carousel-control-next book-control" type="button" data-bs-target="#storyCarousel" data-bs-slide="next">
+                    <span class="book-nav-arrow"><i class="fas fa-arrow-right"></i></span>
+                </button>
+            </div>
+            <div class="book-pages-stack"></div>
+        </div>
+    </div>
+</section>
+
 <div class="music-section py-5">
     <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="fw-bold">Lan tỏa yêu thương qua từng giai điệu</h2>
-            <p class="lead text-muted">Mỗi lượt nghe là một lời động viên, mỗi lượt chia sẻ là một hành động lan tỏa hy vọng đến các em nhỏ.</p>
+        <div class="text-center mb-4">
+            <h2 class="fw-bold section-title">Giai điệu yêu thương</h2>
+            <p class="handwritten text-muted fs-4">"Bật radio lên và lắng nghe điều kỳ diệu..."</p>
+            <p class="handwritten text-muted fs-4">"Mỗi lượt nghe là một lời động viên, mỗi lượt chia sẻ là một hành động lan tỏa hy vọng đến các em nhỏ."</p>
         </div>
+        
         <div class="row justify-content-center">
             <div class="col-lg-8">
-                <!-- Bootstrap 5 Responsive Embed -->
-                <div class="ratio ratio-16x9 video-wrapper">
-                    <!-- DÁN MÃ IFRAME BẠN ĐÃ COPY TỪ YOUTUBE VÀO ĐÂY -->
-                    <iframe width="560" height="315" src="https://www.youtube.com/embed/V1v5mAOgTJg?si=nQ-QBKlktP8EBf32" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <div class="retro-radio">
+                    <div class="radio-handle"></div> <div class="radio-body">
+                        <div class="radio-top-bar">
+                            <div class="radio-brand">SONY</div>
+                            <div class="radio-tuner">
+                                <div class="tuner-line"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="radio-main-content">
+                            <div class="radio-speaker">
+                                <div class="speaker-grille"></div>
+                            </div>
+                            
+                            <div class="radio-screen">
+                                <div class="ratio ratio-16x9">
+                                    <iframe src="https://www.youtube.com/embed/V1v5mAOgTJg?si=nQ-QBKlktP8EBf32" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                                </div>
+                            </div>
+                            
+                            <div class="radio-speaker">
+                                <div class="speaker-grille"></div>
+                            </div>
+                        </div>
+
+                        <div class="radio-controls">
+                            <div class="knob"></div>
+                            <div class="buttons">
+                                <span class="btn-rect"></span>
+                                <span class="btn-rect"></span>
+                                <span class="btn-rect active"></span>
+                            </div>
+                            <div class="knob"></div>
+                        </div>
+                    </div>
                 </div>
-            </div>
+                </div>
         </div>
     </div>
 </div>
 
-
-<!-- =========== Featured Journeys Section (THÊM MỚI) =========== -->
-<section class="journeys-section py-5 bg-light">
+<section class="journeys-section">
     <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="fw-bold">Những Hành trình Nổi bật</h2>
-            <p class="text-muted">Câu chuyện về nghị lực phi thường của những chiến binh nhỏ tuổi.</p>
+        <div class="text-center mb-5 pb-3"> <div class="section-title-wrapper">
+                <h4 class="fw-bold section-title display-5">Những Hành Trình Nổi Bật</h4>
+                <div class="title-decoration"><i class="fas fa-heart"></i></div>
+            </div>
+            <p class="text-muted mt-3">Câu chuyện về nghị lực phi thường của những chiến binh nhỏ tuổi.</p>
         </div>
+
         <div class="row">
             {% for journey in featured_journeys %}
-            <div class="col-lg-4 col-md-6 mb-4">
-                <div class="card h-100 shadow-sm border-0">
-                    <a href="{% url 'journeys:journey_detail' pk=journey.pk %}">
-                        {% if journey.profile_image %}
-                            <img src="{{ journey.profile_image.url }}" class="card-img-top" alt="Ảnh bé {{ journey.nickname }}" style="height: 250px; object-fit: cover;">
-                        {% else %}
-                            <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 250px;">
-                                <i class="fas fa-child fa-4x"></i>
-                            </div>
-                        {% endif %}
+            <div class="col-lg-4 col-md-6 mb-5"> <div class="card journey-card h-100">
+                    <a href="{% url 'journeys:journey_detail' pk=journey.pk %}" class="img-wrapper-link">
+                        <div class="card-img-wrapper">
+                            <div class="washi-tape"></div>
+                            
+                            {% if journey.profile_image %}
+                                <img src="{{ journey.profile_image.url }}" class="card-img-top" alt="Ảnh bé {{ journey.nickname }}">
+                            {% else %}
+                                <div class="bg-secondary text-white d-flex align-items-center justify-content-center h-100">
+                                    <i class="fas fa-child fa-4x"></i>
+                                </div>
+                            {% endif %}
+                        </div>
                     </a>
-                    <div class="card-body">
-                        <h5 class="card-title fw-bold">{{ journey.nickname }}</h5>
-                        <p class="card-text text-muted">{{ journey.story|truncatewords:20 }}</p>
+                    
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ journey.nickname }}</h5>
+                        <p class="card-text text-muted small">{{ journey.story|truncatewords:20 }}</p>
                     </div>
-                    <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center">
-                        <span class="badge bg-primary-soft text-primary">{{ journey.get_treatment_status_display }}</span>
-                        <a href="{% url 'journeys:journey_detail' pk=journey.pk %}" class="btn btn-outline-primary btn-sm rounded-pill">Xem chi tiết</a>
+                    
+                    <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center pb-4 px-4">
+                        <span class="badge status-badge">{{ journey.get_treatment_status_display }}</span>
+                        <a href="{% url 'journeys:journey_detail' pk=journey.pk %}" class="btn-read-more">
+                            Xem chi tiết <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -147,18 +295,12 @@
     </div>
 </section>
 
-
-
-<!-- =========== Call to Action Section =========== -->
-<div class="container my-5">
-    <div class="text-center p-5 bg-light rounded shadow-sm">
-        <h2 class="fw-bold">Hãy cùng nhau tạo nên sự khác biệt</h2>
-        <p class="lead text-muted my-3 px-md-5">Tham gia cộng đồng Trái Tim Dũng Cảm ngay hôm nay để kết nối, chia sẻ và hỗ trợ lẫn nhau trong hành trình chăm sóc các chiến binh nhỏ.</p>
-        <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg me-2 rounded-pill px-4">Đăng ký ngay</a>
-        <a href="#" class="btn btn-outline-secondary btn-lg rounded-pill px-4">Tìm hiểu thêm</a>
+<div class="container my-5 pb-5">
+    <div class="text-center p-5 bg-white rounded-5 shadow-dream">
+        <h2 class="fw-bold">Cùng tạo nên sự khác biệt</h2>
+        <p class="lead text-muted my-3">Tham gia ngay hôm nay để viết tiếp những ước mơ.</p>
+        <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg rounded-pill px-5">Đăng ký ngay</a>
     </div>
 </div>
+
 {% endblock %}
-
-
-

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/create_campaign.css' %}?v=1.0">
+{% endblock %}
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-header">
+        <div class="icon-wrapper">
+            <i class="fas fa-dollar-sign fa-2x"></i>
+        </div>
+        <h2>Tạo Chiến Dịch Gây Quỹ</h2>
+        <p>Bạn đang bắt đầu một chiến dịch gây quỹ cho hành trình của bé <strong>{{ profile.nickname }}</strong></p>
+    </div>
+
+    <div class="stepper-wrapper">
+        <div class="step-item active">
+            <div class="step-circle">1</div>
+            <div class="step-label">Thông tin</div>
+        </div>
+        <div class="step-item">
+            <div class="step-circle">2</div>
+            <div class="step-label">Liên hệ</div>
+        </div>
+        <div class="step-item">
+            <div class="step-circle">3</div>
+            <div class="step-label">Xác thực</div>
+        </div>
+        <div class="step-item">
+            <div class="step-circle"><i class="fas fa-check"></i></div>
+            <div class="step-label">Xác nhận</div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="patient-info-box mb-4">
+            <img src="{{ profile.profile_image.url }}" alt="Ảnh của bé {{ profile.nickname }}">
+            <div>
+                <strong>Hành trình của:</strong> {{ profile.nickname }} <br>
+                <strong>Tình trạng:</strong> {{ profile.get_condition_category_display }}
+            </div>
+        </div>
+
+        <h4 class="mb-4 text-center">Bước 1: Thông tin chiến dịch</h4>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">Tiêu đề chiến dịch <span class="required">*</span></label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <div class="text-danger mt-1 small">{{ form.title.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.goal_amount.id_for_label }}">Số tiền cần gây quỹ (VNĐ) <span class="required">*</span></label>
+                {{ form.goal_amount }}
+                {% if form.goal_amount.errors %}
+                    <div class="text-danger mt-1 small">{{ form.goal_amount.errors.0 }}</div>
+                {% else %}
+                    <div class="form-text">{{ form.goal_amount.help_text }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">Mô tả chiến dịch <span class="required">*</span></label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <div class="text-danger mt-1 small">{{ form.description.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-navigation">
+                <a href="{% url 'journeys:journey_detail' pk=profile.pk %}" class="btn btn-back"> <i class="fas fa-arrow-left"></i> Quay lại</a>
+                <button type="submit" class="btn btn-main">Tiếp theo <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .patient-info-box {
+        display: flex;
+        align-items: center;
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        border: 1px solid #dee2e6;
+    }
+    .patient-info-box img {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        margin-right: 1rem;
+        object-fit: cover;
+    }
+</style>
+
+{% endblock %}

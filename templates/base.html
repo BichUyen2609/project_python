@@ -19,17 +19,19 @@
     <!-- CÁC FILE CSS TÙY CHỈNH CỦA DỰ ÁN -->
     <!-- ======================================================= -->
     <!-- CSS chung cho toàn trang -->
-    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}?v=1.1">
     
     <!-- CSS cho các trang form nhiều bước -->
-    <link rel="stylesheet" href="{% static 'css/form-steps.css' %}">
+    {% comment %} <link rel="stylesheet" href="{% static 'css/form-steps.css' %}"> {% endcomment %}
 
     <!-- CSS cho trang dashboard -->
     <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 
     <!-- CSS cho các trang hành trình -->
-    <link rel="stylesheet" href="{% static 'css/journeys.css' %}">
-    <link rel="stylesheet" href="{% static 'css/journey_detail.css' %}">
+    {% comment %} <link rel="stylesheet" href="{% static 'css/journeys.css' %}"> {% endcomment %}
+    {% comment %} <link rel="stylesheet" href="{% static 'css/journey_detail.css' %}"> {% endcomment %}
+
+
 
     <!-- Block này dành cho các CSS đặc biệt của từng trang con (nếu có) -->
     {% block extra_head %}
@@ -47,13 +49,34 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav mx-auto">
-                    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'core:home'%}">Trang chủ</a></li>
-                    <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'journey_list' %}active{% endif %}" href="{% url 'journeys:journey_list' %}">Hành trình</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Cộng đồng</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Gây quỹ</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Kiến thức</a></li>
-                </ul>
+                <!-- Trong file base.html -->
+<ul class="navbar-nav mx-auto">
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'core:home'%}">
+            <i class="fas fa-home me-1"></i> Trang chủ
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'journey_list' %}active{% endif %}" href="{% url 'journeys:journey_list' %}">
+            <i class="far fa-heart me-1"></i> Hành trình
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="#">
+            <i class="fas fa-users me-1"></i> Cộng đồng
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{% url 'fundraising:campaign_list' %}">
+            <i class="fas fa-hand-holding-dollar me-1"></i> Gây quỹ
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="#">
+            <i class="fas fa-book-open me-1"></i> Kiến thức
+        </a>
+    </li>
+</ul>
                 <ul class="navbar-nav align-items-center">
                      <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-bell"></i></a></li>
 

@@ -64,7 +64,7 @@ ROOT_URLCONF = 'braveheart.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -73,7 +73,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
             ],
         },
-        'DIRS': [BASE_DIR / 'templates'],
+        
     },
 ]
 
@@ -127,6 +127,10 @@ USE_TZ = True
 
 # Cấu hình đường dẫn cho file tĩnh
 STATIC_URL = 'static/'
+import os
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
 STATICFILES_DIRS = [BASE_DIR / 'static']
 MEDIA_URL = '/media/' # Dành cho file người dùng upload (ảnh, tài liệu)
 MEDIA_ROOT = BASE_DIR / 'media'

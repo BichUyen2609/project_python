@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 from datetime import date
 from django.db.models import Count
+from django.core.validators import FileExtensionValidator # Import Validator để kiểm tra đuôi file
 
 # Create your models here.
 # ==============================================================================
@@ -61,18 +62,20 @@ class PatientProfile(models.Model):
     # --- Step 2: Chi tiết điều trị ---
     hospital_name = models.CharField(max_length=200, blank=True, verbose_name="Bệnh viện điều trị")
     doctor_name = models.CharField(max_length=100, blank=True, verbose_name="Bác sĩ điều trị")
+    
+    # [QUAN TRỌNG] Sửa ImageField thành FileField để nhận PDF/DOC
     medical_documents = models.FileField(
         upload_to='medical_documents/', 
         blank=True, 
         null=True, 
         verbose_name="Tài liệu y tế (tùy chọn)",
-        help_text="Tải lên các giấy tờ như kết quả xét nghiệm, chẩn đoán của bác sĩ để tăng tính xác thực cho hồ sơ."
+        help_text="Tải lên các giấy tờ như kết quả xét nghiệm, chẩn đoán của bác sĩ để tăng tính xác thực cho hồ sơ.",
+        validators=[FileExtensionValidator(allowed_extensions=['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'])]
     )
     
     # --- Step 3: Cài đặt riêng tư & hỗ trợ ---
     privacy_level = models.CharField(max_length=10, choices=PRIVACY_CHOICES, default='public', verbose_name="Mức độ riêng tư")
     allow_donations = models.BooleanField(default=True, verbose_name="Cho phép khởi tạo chiến dịch gây quỹ")
-    # Tên trường này là "allow_community_support" chứ không phải "allow_messaging"
     allow_community_support = models.BooleanField(default=True, verbose_name="Cho phép nhận tin nhắn và lời động viên")
 
     # --- Thông tin quản lý ---
@@ -81,10 +84,9 @@ class PatientProfile(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     is_verified_by_admin = models.BooleanField(default=False, verbose_name="Hồ sơ đã được quản trị viên xác thực")
 
-    # --- Các thuộc tính (properties) để tính toán dữ liệu động ---
+    # --- Các thuộc tính (properties) ---
     @property
     def age_display(self):
-        """Tính toán tuổi của bé để hiển thị (vd: 3 tuổi, 6 tháng tuổi)"""
         today = date.today()
         age_in_days = (today - self.date_of_birth).days
         if age_in_days >= 365:
@@ -98,54 +100,46 @@ class PatientProfile(models.Model):
 
     @property
     def supporter_count(self):
-        """Đếm số lượng người hỗ trợ (nhà hảo tâm + người theo dõi)."""
-        from apps.fundraising.models import Donation
+        from apps.fundraising.models import Donation # Import cục bộ để tránh vòng lặp
         campaign_ids = self.campaigns.values_list('id', flat=True)
         donors_count = Donation.objects.filter(campaign_id__in=campaign_ids).values('donor').distinct().count()
         return donors_count
     
     @property
     def active_campaign(self):
-        """Lấy chiến dịch gây quỹ đang hoạt động gần nhất."""
         return self.campaigns.filter(status='active').order_by('-created_at').first()
 
-    def __str__(self):
-        return f"Hành trình của bé {self.nickname}"
+    @property
+    def latest_finished_campaign(self):
+        finished_statuses = ['goal_reached', 'verifying', 'completed', 'closed']
+        return self.campaigns.filter(status__in=finished_statuses).order_by('-end_date').first()
+    
     @property
     def latest_update_timestamp(self):
-        """Lấy thời gian của bài đăng nhật ký gần nhất."""
         latest_entry = self.journal_entries.order_by('-created_at').first()
         if latest_entry:
             return latest_entry.created_at
-        return self.created_at # Fallback: trả về ngày tạo hồ sơ nếu chưa có nhật ký
+        return self.created_at
 
-    def __str__(self):
-        return f"Hành trình của bé {self.nickname}"
     @property
     def total_engagement_count(self):
-        """Tính tổng số lượt tương tác (like + comment) trên tất cả các bài nhật ký."""
         total_likes = self.journal_entries.aggregate(total=Count('likes'))['total'] or 0
         total_comments = self.journal_entries.aggregate(total=Count('comments'))['total'] or 0
         return total_likes + total_comments
 
     @property
     def unique_commenters_count(self):
-        """
-        Đếm số lượng người dùng DUY NHẤT đã bình luận,
-        LOẠI TRỪ chính chủ sở hữu của hành trình.
-        """
         journal_entry_ids = self.journal_entries.values_list('id', flat=True)
         from apps.community.models import PostComment
-        
-        # Lấy danh sách người bình luận, loại trừ chính mình
         commenters = PostComment.objects.filter(
             journal_entry_id__in=journal_entry_ids
         ).exclude(
-            author=self.family_user  # <-- ĐÂY LÀ DÒNG SỬA LỖI QUAN TRỌNG
+            author=self.family_user 
         )
-        
-        # Đếm số người dùng duy nhất từ danh sách đã được lọc
         return commenters.values('author').distinct().count()
+
+    def __str__(self):
+        return f"Hành trình của bé {self.nickname}"
 
 
 class JournalEntry(models.Model):
@@ -159,7 +153,6 @@ class JournalEntry(models.Model):
     created_at = models.DateTimeField(default=timezone.now, verbose_name="Ngày đăng")
     is_milestone = models.BooleanField(default=False, verbose_name="Đánh dấu là Mốc quan trọng")
     
-    # Mở rộng để có tương tác
     likes = models.ManyToManyField(User, related_name='liked_entries', blank=True)
 
     class Meta:

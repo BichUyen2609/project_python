@@ -2,79 +2,274 @@
 {% load static %}
 {% load humanize %}
 
-{% block title %}Gây Quỹ Minh Bạch{% endblock %}
+{% block title %}Gây Quỹ Minh Bạch - Trái Tim Dũng Cảm{% endblock %}
 
 {% block extra_head %}
-    <link rel="stylesheet" href="{% static 'css/fundraising.css' %}">
-{% endblock extra_head %}
+    <!-- Link CSS riêng cho trang gây quỹ -->
+    <link rel="stylesheet" href="{% static 'css/fundraising.css' %} ?v=1.1">
+{% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
-<section class="hero-section text-center">
-    <div class="container">
-        <div class="hero-icon"><i class="fas fa-dollar-sign"></i></div>
-        <h1 class="display-5 fw-bold">Gây Quỹ Minh Bạch</h1>
-        <p class="lead text-muted col-lg-8 mx-auto">Hỗ trợ các gia đình gây quỹ cho chi phí điều trị với sự minh bạch và tin cậy tuyệt đối.</p>
-        <div class="d-flex justify-content-center gap-2 mt-4">
-            {% if user.is_authenticated and user.profile.user_type == 'family' and user.patient_profile %}
-            <a href="{% url 'fundraising:create_campaign' %}" class="btn btn-primary btn-lg rounded-pill px-4"><i class="fas fa-plus me-2"></i> Tạo chiến dịch mới</a>
-            {% endif %}
-            <a href="#quy-trinh" class="btn btn-outline-secondary btn-lg rounded-pill px-4">Hướng dẫn gây quỹ</a>
-        </div>
-    </div>
-</section>
+<div class="fundraising-page">
 
-<!-- Stats Section -->
-<section class="stats-section">
-    <div class="container">
-        <div class="row g-4">
-            <div class="col-md-6 col-lg-3"><div class="stat-card"><div class="stat-icon"><i class="fas fa-dollar-sign"></i></div><div><h3 class="stat-value">{{ total_raised|floatformat:0|intcomma }}</h3><p class="stat-label">VNĐ đã gây quỹ</p></div></div></div>
-            <div class="col-md-6 col-lg-3"><div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div><h3 class="stat-value">{{ total_donors|intcomma }}</h3><p class="stat-label">Nhà hảo tâm</p></div></div></div>
-            <div class="col-md-6 col-lg-3"><div class="stat-card"><div class="stat-icon"><i class="fas fa-heart"></i></div><div><h3 class="stat-value">{{ total_successful_campaigns }}</h3><p class="stat-label">Chiến dịch thành công</p></div></div></div>
-            <div class="col-md-6 col-lg-3"><div class="stat-card"><div class="stat-icon"><i class="fas fa-shield-alt"></i></div><div><h3 class="stat-value">100%</h3><p class="stat-label">Minh bạch</p></div></div></div>
+    <!-- 1. Header Section -->
+    <section class="header-section text-center">
+        <div class="container">
+            <div class="icon-circle-lg mb-4">
+                <i class="fas fa-dollar-sign fa-2x text-teal"></i>
+            </div>
+            <h1 class="fw-bold mb-3 display-5">Gây Quỹ Minh Bạch</h1>
+            <p class="lead text-muted mb-4 mx-auto" style="max-width: 700px;">
+                Hỗ trợ các gia đình gây quỹ cho chi phí điều trị với sự minh bạch và tin cậy tuyệt đối. 
+                Mọi đóng góp đều được kiểm chứng.
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                {% if user.is_authenticated %}
+                     {% if user.patient_profile %}
+                        <a href="{% url 'journeys:journey_detail' pk=user.patient_profile.pk %}" class="btn btn-teal rounded-pill btn-lg">
+                            <i class="fas fa-plus-circle me-2"></i>Tạo chiến dịch ngay
+                        </a>
+                    {% else %}
+                        <a href="{% url 'journeys:create_profile_step1' %}" class="btn btn-teal rounded-pill btn-lg">
+                            <i class="fas fa-plus-circle me-2"></i>Tạo Hồ Sơ Bệnh Nhi
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'users:login' %}" class="btn btn-teal rounded-pill btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>Đăng nhập để gây quỹ
+                    </a>
+                {% endif %}
+                <a href="#process-section" class="btn btn-outline-teal rounded-pill btn-lg bg-white">
+                    Tìm hiểu quy trình
+                </a>
+            </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- Active Campaigns Section -->
-<section class="campaign-section">
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="fw-bold mb-0">Chiến Dịch Đang Diễn Ra</h2>
-            <a href="#" class="btn btn-light rounded-pill">Xem tất cả</a>
-        </div>
-        <div class="row g-4">
-            {% for campaign in active_campaigns %}
-            <div class="col-lg-4 col-md-6">
-                <div class="campaign-card">
-                    <div class="campaign-image-wrapper">
-                        <img src="{{ campaign.profile.profile_image.url }}" alt="Bé {{ campaign.profile.nickname }}">
-                        <div class="campaign-tags">
-                            <span class="tag verified"><i class="fas fa-check-circle"></i> Đã xác thực</span>
-                            <span class="tag urgent"><i class="fas fa-exclamation-circle"></i> Khẩn cấp</span>
+    <!-- 2. Stats Section -->
+    <section class="py-5 bg-white">
+        <div class="container">
+            <div class="row g-4 text-center">
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card p-4">
+                        <div class="stat-icon-wrapper">
+                            <i class="fas fa-hand-holding-usd fa-2x"></i>
                         </div>
+                        <h3 class="fw-bold text-dark">{{ total_raised|intcomma }}đ</h3>
+                        <p class="text-muted mb-0">VNĐ đã gây quỹ</p>
                     </div>
-                    <div class="campaign-content">
-                        <h5 class="campaign-title">Phẫu thuật tim cho bé {{ campaign.profile.nickname }}</h5>
-                        <p class="campaign-meta">Bé {{ campaign.profile.nickname }} - {{ campaign.profile.age_display }} - {{ campaign.profile.get_condition_category_display }}</p>
-                        <div class="progress my-3" style="height: 8px;">
-                            <div class="progress-bar" role="progressbar" style="width: {{ campaign.progress_percentage }}%;" aria-valuenow="{{ campaign.progress_percentage }}"></div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card p-4">
+                        <div class="stat-icon-wrapper">
+                             <i class="fas fa-users fa-2x"></i>
                         </div>
-                        <div class="d-flex justify-content-between small text-muted">
-                            <div><strong>{{ campaign.current_amount|floatformat:0|intcomma }}</strong> / {{ campaign.goal_amount|floatformat:0|intcomma }} VNĐ</div>
-                            <div>Còn <strong>{{ campaign.days_left }}</strong> ngày</div>
-                        </div>
+                        <h3 class="fw-bold text-dark">{{ total_donors|intcomma }}</h3>
+                        <p class="text-muted mb-0">Nhà hảo tâm</p>
                     </div>
-                    <div class="campaign-footer">
-                        <a href="#" class="btn btn-primary w-100">Hỗ trợ ngay</a>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card p-4">
+                         <div class="stat-icon-wrapper">
+                            <i class="fas fa-heart fa-2x"></i>
+                        </div>
+                        <h3 class="fw-bold text-dark">{{ total_successful_campaigns }}</h3>
+                        <p class="text-muted mb-0">Chiến dịch thành công</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card p-4">
+                        <div class="stat-icon-wrapper">
+                            <i class="fas fa-shield-alt fa-2x"></i>
+                        </div>
+                        <h3 class="fw-bold text-dark">100%</h3>
+                        <p class="text-muted mb-0">Minh bạch hóa đơn</p>
                     </div>
                 </div>
             </div>
-            {% endfor %}
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- ... (Thêm các section Quy Trình, Câu Chuyện Thành Công nếu muốn) ... -->
+    <!-- 4. Ongoing Campaigns (Chiến Dịch Đang Chạy) -->
+    <section class="py-5 bg-white">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold">Chiến Dịch Đang Diễn Ra</h2>
+                <a href="#" class="text-decoration-none fw-bold text-teal">Xem tất cả <i class="fas fa-arrow-right small"></i></a>
+            </div>
+            
+            <div class="row g-4">
+                {% for campaign in active_campaigns %}
+                <div class="col-md-4">
+                    <div class="card campaign-card h-100">
+                        <div class="position-relative">
+                            {% if campaign.child_photo %}
+                                <img src="{{ campaign.child_photo.url }}" class="card-img-top" alt="Ảnh của bé">
+                            {% else %}
+                                <img src="{{ campaign.profile.profile_image.url }}" class="card-img-top" alt="Ảnh của bé">
+                            {% endif %}
+                            <span class="badge bg-danger position-absolute top-0 end-0 m-3 shadow-sm">Còn {{ campaign.days_left }} ngày</span>
+                        </div>
+                        
+                        <div class="card-body p-4 d-flex flex-column">
+                            <h5 class="card-title fw-bold text-dark mb-1">{{ campaign.title }}</h5>
+                            <p class="text-muted small mb-3">
+                                <i class="fas fa-user-injured me-1"></i> {{ campaign.profile.nickname }} 
+                                <span class="mx-1">•</span> {{ campaign.profile.age_display }}
+                            </p>
+                            
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between text-muted small mb-1">
+                                    <span>Đã đạt: {{ campaign.progress_percentage }}%</span>
+                                </div>
+                                <div class="progress mb-3">
+                                    <div class="progress-bar" role="progressbar" style="width: {{ campaign.progress_percentage }}%;" aria-valuenow="{{ campaign.progress_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <div class="small text-muted">Đã quyên góp</div>
+                                        <div class="fw-bold text-teal">{{ campaign.current_amount|intcomma }}đ</div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="small text-muted">Mục tiêu</div>
+                                        <div class="fw-bold">{{ campaign.goal_amount|intcomma }}đ</div>
+                                    </div>
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'journeys:journey_detail' pk=campaign.profile.pk %}" class="btn btn-teal">
+                                        <i class="fas fa-heart me-1"></i> Ủng hộ ngay
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">Chưa có chiến dịch nào đang hoạt động.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    
+    <!-- 3. Process Section (Quy Trình) - MỚI THÊM -->
+    <section id="process-section" class="py-5 bg-soft-mint">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Quy Trình Gây Quỹ Minh Bạch</h2>
+                <p class="text-muted">Chúng tôi đảm bảo tính minh bạch tuyệt đối trong mọi giao dịch</p>
+            </div>
+            
+            <div class="row g-4">
+                <!-- Bước 1 -->
+                <div class="col-md-3">
+                    <div class="process-step">
+                        <div class="step-number">1</div>
+                        <h5 class="fw-bold">Tạo chiến dịch</h5>
+                        <p class="text-muted small">Tạo chiến dịch với thông tin chi tiết và tài liệu y tế xác thực.</p>
+                    </div>
+                </div>
+                <!-- Bước 2 -->
+                <div class="col-md-3">
+                    <div class="process-step">
+                        <div class="step-number">2</div>
+                        <h5 class="fw-bold">Xác thực</h5>
+                        <p class="text-muted small">Đội ngũ chuyên gia xác thực tài liệu và phê duyệt chiến dịch.</p>
+                    </div>
+                </div>
+                <!-- Bước 3 -->
+                <div class="col-md-3">
+                    <div class="process-step">
+                        <div class="step-number">3</div>
+                        <h5 class="fw-bold">Nhận quyên góp</h5>
+                        <p class="text-muted small">Cộng đồng hỗ trợ qua các kênh thanh toán an toàn, minh bạch.</p>
+                    </div>
+                </div>
+                <!-- Bước 4 -->
+                <div class="col-md-3">
+                    <div class="process-step">
+                        <div class="step-number">4</div>
+                        <h5 class="fw-bold">Báo cáo minh bạch</h5>
+                        <p class="text-muted small">Công khai hóa đơn, chứng từ sử dụng số tiền quyên góp.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- 5. Success Stories (Câu Chuyện Thành Công) - MỚI THÊM -->
+    {% if successful_campaigns %}
+    <section class="py-5 bg-soft-mint">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Câu Chuyện Thành Công</h2>
+                <p class="text-muted">Những chiến dịch đã hoàn thành mục tiêu và giúp các bé khỏe mạnh</p>
+            </div>
 
+            <div class="row g-4 justify-content-center">
+                {% for campaign in successful_campaigns %}
+                <div class="col-md-4">
+                    <div class="success-story-card h-100">
+                        {% if campaign.child_photo %}
+                            <img src="{{ campaign.child_photo.url }}" class="avatar-circle" alt="Ảnh bé">
+                        {% else %}
+                            <img src="{{ campaign.profile.profile_image.url }}" class="avatar-circle" alt="Ảnh bé">
+                        {% endif %}
+                        
+                        <h5 class="fw-bold mb-1">{{ campaign.profile.nickname }}</h5>
+                        <p class="text-muted small mb-3">Phẫu thuật thành công</p>
+                        
+                        <div class="mb-3">
+                            <span class="success-badge"><i class="fas fa-check-circle me-1"></i> Hoàn thành gây quỹ</span>
+                        </div>
+
+                        <div class="row text-start small border-top pt-3 mt-3">
+                            <div class="col-6">
+                                <span class="text-muted d-block">Mục tiêu:</span>
+                                <span class="fw-bold">{{ campaign.goal_amount|intcomma }} VNĐ</span>
+                            </div>
+                            <div class="col-6 text-end">
+                                <span class="text-muted d-block">Đã gây quỹ:</span>
+                                <span class="fw-bold text-success">{{ campaign.current_amount|intcomma }} VNĐ</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3 pt-2 text-muted fst-italic small">
+                            "Cảm ơn tất cả mọi người đã giúp đỡ gia đình tôi. Bé đã phẫu thuật thành công..."
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- 6. Call to Action Footer -->
+    <section class="cta-section py-5 text-center">
+        <div class="container">
+            <h2 class="fw-bold mb-3">Bắt đầu chiến dịch gây quỹ của bạn</h2>
+            <p class="mb-4 opacity-75">Chúng tôi sẽ hỗ trợ bạn từ khâu tạo chiến dịch đến báo cáo minh bạch</p>
+            <div class="d-flex justify-content-center gap-3">
+                {% if user.is_authenticated %}
+                     {% if user.patient_profile %}
+                        <a href="{% url 'journeys:journey_detail' pk=user.patient_profile.pk %}" class="btn btn-light rounded-pill btn-lg text-teal fw-bold">
+                            Tạo chiến dịch ngay
+                        </a>
+                    {% else %}
+                        <a href="{% url 'journeys:create_profile_step1' %}" class="btn btn-light rounded-pill btn-lg text-teal fw-bold">
+                             Tạo Hồ Sơ Bệnh Nhi
+                        </a>
+                    {% endif %}
+                {% else %}
+                     <a href="{% url 'users:register' %}" class="btn btn-light rounded-pill btn-lg text-teal fw-bold">
+                        Đăng ký tài khoản
+                    </a>
+                {% endif %}
+                <a href="#" class="btn btn-outline-light rounded-pill btn-lg">Tư vấn miễn phí</a>
+            </div>
+        </div>
+    </section>
+
+</div>
 {% endblock %}

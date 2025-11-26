@@ -1,139 +1,90 @@
 {% extends "base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tạo Hành Trình Mới - Bước 1</title>
-    <!-- Link Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Link CSS riêng cho Step 1 -->
-    <link rel="stylesheet" href="{% static 'css/form-steps.css' %}">
-</head>
-<body>
 
-    <div class="container py-5">
-        <div class="header-section">
-            <div class="heart-icon">♡</div>
-            <h1>Tạo Hành Trình Mới</h1>
-            <p class="subtitle">Chia sẻ câu chuyện của con em mình với cộng đồng</p>
-        </div>
+{% block title %}Tạo hành trình mới - Bước 1{% endblock %}
 
-{% block title %}Bước 1: Thông tin cơ bản - Trái Tim Dũng Cảm{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/form-steps.css' %}?v=1.0">
+{% endblock %}
 
 {% block content %}
 <div class="container my-5">
     <div class="row justify-content-center">
         <div class="col-lg-8">
 
-            <!-- BEGIN: Stepper (Giao diện các bước) -->
-            <div class="d-flex justify-content-between mb-4">
+            <div class="d-flex justify-content-between mb-5 position-relative" style="z-index: 1;">
                 <div class="text-center">
-                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto" style="width: 40px; height: 40px;">
-                        <strong>1</strong>
-                    </div>
-                    <small class="d-block mt-1"><strong>Thông tin</strong></small>
+                    <div class="step-number" style="background-color: var(--primary); color: white; border-color: var(--primary);">1</div>
+                    <small class="fw-bold text-primary">Thông tin</small>
                 </div>
-                <div class="text-center text-muted">
-                    <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center mx-auto" style="width: 40px; height: 40px;">2</div>
-                    <small class="d-block mt-1">Điều trị</small>
+                <div class="text-center">
+                    <div class="step-number text-muted" style="background-color: white;">2</div>
+                    <small class="text-muted">Điều trị</small>
                 </div>
-                <div class="text-center text-muted">
-                    <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center mx-auto" style="width: 40px; height: 40px;">3</div>
-                    <small class="d-block mt-1">Cài đặt</small>
-                </div>
-                <div class="text-center text-muted">
-                    <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center mx-auto" style="width: 40px; height: 40px;">4</div>
-                    <small class="d-block mt-1">Xác nhận</small>
+                <div class="text-center">
+                    <div class="step-number text-muted" style="background-color: white;">3</div>
+                    <small class="text-muted">Cài đặt</small>
                 </div>
             </div>
-            <!-- END: Stepper -->
 
-            <div class="card shadow-sm">
-                <div class="card-header bg-light">
-                    <h1 class="h4 mb-0 text-center">Bước 1: Thông tin cơ bản về bé</h1>
+            <div class="card">
+                <div class="card-header">
+                    <h1>Thông tin cơ bản về bé</h1>
+                    <p class="text-muted mb-0">Hãy bắt đầu bằng những thông tin đáng yêu nhất.</p>
                 </div>
-                <div class="card-body p-4">
+                
+                <div class="card-body">
                     <form method="post" enctype="multipart/form-data">
                         {% csrf_token %}
 
-                        <!-- Khu vực upload ảnh -->
-                        <div class="form-group mb-4">
-                            <label class="form-label">Ảnh của bé *</label>
-                            {% if existing_image %}
-                        <div class="alert alert-info py-2">
-                            <strong>Đã tải lên:</strong> {{ existing_image.name }}
-                            <br>
-                            <small>Bạn có thể chọn file mới bên dưới để thay thế.</small>
-                        </div>
-                        {% endif %}
-                            <div class="upload-area text-center" onclick="document.getElementById('id_profile_image').click();">
-                                <img id="image-preview" src="#" alt="Xem trước ảnh bé" class="image-preview"/>
+                        <div class="mb-4 text-center">
+                            <label class="form-label d-block mb-3">Ảnh đại diện của bé</label>
+                            
+                            {{ form.profile_image }}
+                            
+                            <div class="upload-area" onclick="document.getElementById('id_profile_image').click();">
+                                <img id="image-preview" src="#" class="image-preview">
                                 <div id="upload-text">
-                                    <div class="upload-icon">↑</div>
-                                    <div>Nhấn để tải lên ảnh của bé</div>
-                                    <small class="text-muted">(PNG, JPG, JPEG)</small>
+                                    <div class="upload-icon"><i class="fas fa-camera"></i></div>
+                                    <div class="upload-text">Nhấn để chọn ảnh</div>
                                 </div>
                             </div>
-                            {{ form.profile_image }} <!-- Input file ẩn -->
                         </div>
 
-                        <!-- Các trường thông tin -->
-              <div class="row">
+                        <div class="mb-3">
+                            <label class="form-label">Tên gọi ở nhà (Nickname)</label>
+                            {{ form.nickname }}
+                        </div>
+
+                        <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label for="{{ form.nickname.id_for_label }}" class="form-label">Tên hoặc biệt danh *</label>
-                                {{ form.nickname }}
-                                {% for error in form.nickname.errors %}
-                                    <div class="invalid-feedback d-block">{{ error }}</div>
-                                {% endfor %}
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="{{ form.date_of_birth.id_for_label }}" class="form-label">Ngày sinh *</label>
+                                <label class="form-label">Ngày sinh</label>
                                 {{ form.date_of_birth }}
-                                {% for error in form.date_of_birth.errors %}
-                                    <div class="invalid-feedback d-block">{{ error }}</div>
-                                {% endfor %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Tỉnh/Thành phố</label>
+                                {{ form.location }}
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="{{ form.location.id_for_label }}" class="form-label">Địa điểm (Tỉnh/Thành phố) *</label>
-                            {{ form.location }}
-                            {% for error in form.location.errors %}
-                                <div class="invalid-feedback d-block">{{ error }}</div>
-                            {% endfor %}
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="{{ form.condition_category.id_for_label }}" class="form-label">Tình trạng bệnh lý *</label>
+                            <label class="form-label">Tình trạng bệnh lý</label>
                             {{ form.condition_category }}
-                            {% for error in form.condition_category.errors %}
-                                <div class="invalid-feedback d-block">{{ error }}</div>
-                            {% endfor %}
                         </div>
-                        
+
                         <div class="mb-3" id="condition_details_wrapper" style="display: none;">
-                            <label for="{{ form.condition_details.id_for_label }}" class="form-label">Mô tả chi tiết tình trạng bệnh *</label>
+                            <label class="form-label">Mô tả chi tiết</label>
                             {{ form.condition_details }}
-                            {% for error in form.condition_details.errors %}
-                                <div class="invalid-feedback d-block">{{ error }}</div>
-                            {% endfor %}
                         </div>
 
-                        <div class="mb-3">
-                            <label for="{{ form.story.id_for_label }}" class="form-label">Câu chuyện của bé</label>
+                        <div class="mb-4">
+                            <label class="form-label">Câu chuyện của bé</label>
                             {{ form.story }}
-                            {% for error in form.story.errors %}
-                                <div class="invalid-feedback d-block">{{ error }}</div>
-                            {% endfor %}
+                            <div class="form-text">Một vài dòng chia sẻ về hành trình của con...</div>
                         </div>
 
-                        <!-- Nút hành động -->
-                        <hr class="my-4">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <a href="{% url 'users:dashboard' %}" class="btn btn-outline-secondary">Quay lại</a>
-                            <button type="submit" class="btn btn-primary btn-lg">Tiếp theo <i class="fas fa-arrow-right ms-1"></i></button>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">Tiếp theo <i class="fas fa-arrow-right ms-2"></i></button>
                         </div>
                     </form>
                 </div>

@@ -1,64 +1,110 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Cập nhật hành trình của bé {{ profile.nickname }}{% endblock %}
+{% block title %}Cập nhật hành trình - {{ profile.nickname }}{% endblock %}
 
 {% block extra_head %}
-    <link rel="stylesheet" href="{% static 'css/form_update.css' %}">
+    <link rel="stylesheet" href="{% static 'css/form_update.css' %}?v=3.0">
 {% endblock extra_head %}
 
 {% block content %}
-<div class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="card shadow-sm">
-                <div class="card-body p-5">
-                    <h2 class="card-title text-center fw-bold mb-4">Cập nhật hành trình của bé {{ profile.nickname }}</h2>
-                    <form method="POST" enctype="multipart/form-data">
+<div class="update-page-container">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-9 col-xl-8">
+                
+                <div class="form-card">
+                    <div class="form-header text-center mb-5">
+                        <div class="header-icon">
+                            <i class="fas fa-feather-alt"></i>
+                        </div>
+                        <h2 class="form-title display-6">Viết tiếp hành trình</h2>
+                        <p class="text-muted">Cập nhật thông tin mới nhất cho bé <strong>{{ profile.nickname }}</strong></p>
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data" class="dreamy-form">
                         {% csrf_token %}
                         
-                        <div class="mb-4">
-                            <label for="{{ form.nickname.id_for_label }}" class="form-label">{{ form.nickname.label }}</label>
-                            {{ form.nickname }}
-                        </div>
-                        <div class="mb-4">
-                            <label for="{{ form.profile_image.id_for_label }}" class="form-label">{{ form.profile_image.label }}</label>
-                            {% if profile.profile_image %}
-                            <p class="small text-muted mb-1">Ảnh hiện tại: <a href="{{ profile.profile_image.url }}" target="_blank">{{ profile.profile_image.name|truncatechars:30 }}</a></p>
-                            {% endif %}
-                            {{ form.profile_image }}
-                        </div>
-                        <div class="mb-4">
-                            <label for="{{ form.story.id_for_label }}" class="form-label">{{ form.story.label }}</label>
-                            {{ form.story }}
-                        </div>
-                        
-                        <hr>
-                        
-                        <div class="row">
-                            <div class="col-md-6 mb-4">
-                                <label for="{{ form.hospital_name.id_for_label }}" class="form-label">{{ form.hospital_name.label }}</label>
-                                {{ form.hospital_name }}
-                            </div>
-                            <div class="col-md-6 mb-4">
-                                <label for="{{ form.doctor_name.id_for_label }}" class="form-label">{{ form.doctor_name.label }}</label>
-                                {{ form.doctor_name }}
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-4">
-                                <label for="{{ form.treatment_status.id_for_label }}" class="form-label">{{ form.treatment_status.label }}</label>
-                                {{ form.treatment_status }}
-                            </div>
-                            <div class="col-md-6 mb-4">
-                                <label for="{{ form.privacy_level.id_for_label }}" class="form-label">{{ form.privacy_level.label }}</label>
-                                {{ form.privacy_level }}
+                        <div class="form-section mb-5">
+                            <h5 class="section-label"><i class="fas fa-child me-2"></i>Thông tin của bé</h5>
+                            
+                            <div class="row g-4">
+                                <div class="col-12 text-center mb-3">
+                                    <div class="current-image-wrapper">
+                                        {% if profile.profile_image %}
+                                            <img src="{{ profile.profile_image.url }}" alt="Current Avatar" class="img-preview">
+                                        {% else %}
+                                            <div class="img-placeholder"><i class="fas fa-camera"></i></div>
+                                        {% endif %}
+                                        
+                                        <div class="upload-btn-wrapper">
+                                            <div class="btn-upload-visual">
+                                                <i class="fas fa-camera"></i>
+                                            </div>
+                                            <div class="django-input-overlay">
+                                                {{ form.profile_image }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <small class="text-muted d-block mt-2">Nhấp vào máy ảnh để thay đổi ảnh đại diện</small>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <div class="form-floating custom-floating">
+                                        {{ form.nickname }}
+                                        <label for="{{ form.nickname.id_for_label }}">{{ form.nickname.label }}</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label class="form-label fw-bold mb-2">{{ form.story.label }}</label>
+                                        {{ form.story }}
+                                        <div class="form-text">Hãy chia sẻ câu chuyện đầy cảm hứng của bé...</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
-                            <a href="{% url 'journeys:journey_detail' pk=profile.pk %}" class="btn btn-secondary me-md-2">Hủy</a>
-                            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                        <hr class="dashed-line">
+
+                        <div class="form-section mb-5">
+                            <h5 class="section-label"><i class="fas fa-hospital-user me-2"></i>Thông tin điều trị</h5>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="form-floating custom-floating">
+                                        {{ form.hospital_name }}
+                                        <label>{{ form.hospital_name.label }}</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating custom-floating">
+                                        {{ form.doctor_name }}
+                                        <label>{{ form.doctor_name.label }}</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label fw-bold">{{ form.treatment_status.label }}</label>
+                                        {{ form.treatment_status }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label fw-bold">{{ form.privacy_level.label }}</label>
+                                        {{ form.privacy_level }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-5 pt-3 border-top">
+                            <a href="{% url 'journeys:journey_detail' pk=profile.pk %}" class="btn btn-link text-muted text-decoration-none">
+                                <i class="fas fa-arrow-left me-2"></i>Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 shadow-dream">
+                                <i class="fas fa-save me-2"></i> Lưu Thay Đổi
+                            </button>
                         </div>
                     </form>
                 </div>

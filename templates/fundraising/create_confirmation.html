@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static %}  {% load humanize %} {% block title %}Bước 2: Chi tiết điều trị - Trái Tim Dũng Cảm{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/create_campaign.css' %}?v=1.0">
+{% endblock %}
+{% load humanize %}
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-header">
+        <div class="icon-wrapper"><i class="fas fa-dollar-sign fa-2x"></i></div>
+        <h2>Tạo Chiến Dịch Gây Quỹ</h2>
+    </div>
+
+    <div class="stepper-wrapper">
+        <div class="step-item active"><div class="step-circle">1</div></div>
+        <div class="step-item active"><div class="step-circle">2</div></div>
+        <div class="step-item active"><div class="step-circle">3</div></div>
+        <div class="step-item active"><div class="step-circle">4</div></div>
+    </div>
+
+    <div class="form-card">
+        <h4 class="mb-4 text-center">Xác nhận thông tin và gửi</h4>
+        <p class="text-center text-muted">Vui lòng xem lại thông tin lần cuối trước khi gửi để xét duyệt.</p>
+        
+        <div class="confirmation-box">
+            <div class="summary-item">
+                <span class="summary-label">Tiêu đề:</span>
+                <span class="summary-value">{{ step1_data.title }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Tên bé:</span>
+                <span class="summary-value">{{ step1_data.patient_name }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Mục tiêu:</span>
+                <span class="summary-value">{{ step1_data.goal_amount|intcomma }} VNĐ</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Bệnh viện:</span>
+                <span class="summary-value">{{ step2_data.hospital_name }}</span>
+            </div>
+        </div>
+
+        <div class="approval-info">
+            <h6><i class="fas fa-info-circle"></i> Quy trình xét duyệt</h6>
+            <p class="small">Chiến dịch của bạn sẽ được xem xét trong vòng 2-3 ngày làm việc. Chúng tôi sẽ liên hệ qua email để thông báo kết quả.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <!-- Ta cần post lại các file một lần nữa để server xử lý -->
+            <!-- Cách tốt nhất là dùng JS, nhưng đây là cách đơn giản -->
+            <div class="alert alert-warning mt-4 small">
+                <strong>Lưu ý:</strong> Để hoàn tất, bạn cần chọn lại các tệp đã tải lên ở bước 3.
+                {{ form3.as_p }}
+            </div>
+
+            <div class="form-check mt-4">
+                <input class="form-check-input" type="checkbox" id="agree_terms" required>
+                <label class="form-check-label small" for="agree_terms">
+                    Tôi đồng ý với <a href="#">điều khoản sử dụng</a>
+                </label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="agree_commitment" required>
+                <label class="form-check-label small" for="agree_commitment">
+                    Và cam kết sử dụng số tiền gây quỹ đúng mục đích
+                </label>
+            </div>
+            
+            <div class="form-navigation">
+                <a href="{% url 'fundraising:create_campaign_step3' journey_pk=profile.pk %}" class="btn btn-back"> 
+    <i class="fas fa-arrow-left"></i> Quay lại
+</a>
+                <button type="submit" class="btn btn-main">Xác nhận & Gửi duyệt <i class="fas fa-paper-plane"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

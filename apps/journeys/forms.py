@@ -19,7 +19,7 @@ class ProfileStep1Form(forms.ModelForm):
             'date_of_birth': 'Ngày sinh của bé',
             'profile_image': 'Ảnh đại diện của bé',
             'location': 'Tỉnh/Thành phố',
-            'condition_category': 'Tình trạng bệnh lý (chọn từ danh sách)',
+            'condition_category': 'Tình trạng bệnh lý',
             'condition_details': 'Mô tả chi tiết tình trạng bệnh',
             'story': 'Câu chuyện của bé và gia đình',
         }
@@ -30,7 +30,8 @@ class ProfileStep1Form(forms.ModelForm):
             'condition_category': forms.Select(attrs={'class': 'form-select'}),
             'condition_details': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Giải thích rõ hơn nếu chọn "Khác" hoặc cung cấp thêm thông tin về chẩn đoán của bác sĩ.'}),
             'story': forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Chia sẻ về tính cách, sở thích của bé và hoàn cảnh gia đình...'}),
-            'profile_image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            # Dùng FileInput để tránh hiện text mặc định của Django
+            'profile_image': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
         }
 
 
@@ -47,7 +48,7 @@ class ProfileStep2Form(forms.ModelForm):
         widgets = {
             'hospital_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ví dụ: Bệnh viện Tim Hà Nội'}),
             'doctor_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ví dụ: BS. Nguyễn Văn A'}),
-            'medical_documents': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'medical_documents': forms.FileInput(attrs={'class': 'form-control'}),
         }
 
 
@@ -81,12 +82,12 @@ class JournalEntryForm(forms.ModelForm):
             'title': 'Tiêu đề bài viết',
             'content': 'Nội dung cập nhật',
             'photo': 'Đính kèm hình ảnh (tùy chọn)',
-            'is_milestone': 'Đánh dấu đây là một mốc quan trọng (ví dụ: ngày phẫu thuật, ngày xuất viện)',
+            'is_milestone': 'Đánh dấu đây là một mốc quan trọng',
         }
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Hôm nay có gì mới?'}),
-            'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 8, 'placeholder': 'Hôm nay bé thế nào? Hãy chia sẻ một khoảnh khắc, một cột mốc, hoặc những cảm xúc của gia đình...'}),
-            'photo': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Hôm nay bé thế nào? Hãy chia sẻ một khoảnh khắc...'}),
+            'photo': forms.FileInput(attrs={'class': 'form-control'}),
             'is_milestone': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
@@ -100,7 +101,6 @@ class PatientProfileUpdateForm(forms.ModelForm):
     """
     class Meta:
         model = PatientProfile
-        # Liệt kê các trường bạn muốn cho phép chỉnh sửa
         fields = [
             'nickname', 'profile_image', 'story', 'hospital_name', 
             'doctor_name', 'treatment_status', 'privacy_level'
@@ -115,11 +115,12 @@ class PatientProfileUpdateForm(forms.ModelForm):
             'privacy_level': 'Mức độ hiển thị hành trình',
         }
         widgets = {
+            # QUAN TRỌNG: Chỉ dùng FileInput, không dùng ClearableFileInput để tránh lỗi hiển thị
+            'profile_image': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
             'nickname': forms.TextInput(attrs={'class': 'form-control'}),
             'story': forms.Textarea(attrs={'class': 'form-control', 'rows': 5}),
             'hospital_name': forms.TextInput(attrs={'class': 'form-control'}),
             'doctor_name': forms.TextInput(attrs={'class': 'form-control'}),
             'treatment_status': forms.Select(attrs={'class': 'form-select'}),
             'privacy_level': forms.Select(attrs={'class': 'form-select'}),
-            'profile_image': forms.ClearableFileInput(attrs={'class': 'form-control'}),
         }

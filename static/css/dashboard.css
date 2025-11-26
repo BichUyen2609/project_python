@@ -1,325 +1,189 @@
-/* Custom styles for dashboard cards */
-.bg-light-primary { 
-    background-color: #e7f3ff !important; 
+/* static/css/dashboard.css */
+
+/* =================================================================== */
+/* 1. SETUP: VARIABLES & FONT (DREAMY THEME)
+/* =================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap');
+
+:root {
+    /* Brand Colors */
+    --primary: #00897b;       /* Teal đậm */
+    --primary-hover: #00695c;
+    --primary-light: #e0f2f1; /* Nền xanh rất nhạt */
+    --primary-pop: #26a69a;   /* Teal sáng điểm nhấn */
+    
+    /* Palette */
+    --bg-page: #f4fcfc;
+    --white: #ffffff;
+    --text-main: #37474f;
+    --text-muted: #78909c;
+    --border-color: #cfd8dc;
+    
+    /* UI Config */
+    --radius-card: 24px;
+    --radius-pill: 50px;
+    --shadow-soft: 0 10px 40px -5px rgba(0, 137, 123, 0.08);
+    --shadow-hover: 0 15px 35px rgba(0, 137, 123, 0.15);
 }
 
-.text-primary {
-    color: #00a99d !important;
+body {
+    font-family: 'Quicksand', sans-serif;
+    background-color: var(--bg-page);
+    background-image: url("https://www.transparenttextures.com/patterns/snow.png");
+    color: var(--text-main);
 }
 
-.bg-light-info { 
-    background-color: #e2f7f8 !important; 
+h1, h2, h3, h4, h5 { color: var(--primary); font-weight: 700; }
+
+/* =================================================================== */
+/* 2. DASHBOARD CARDS (STATS)
+/* =================================================================== */
+.card {
+    border: none;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+    background: var(--white);
+    transition: transform 0.3s, box-shadow 0.3s;
+    overflow: hidden;
 }
 
-.text-info { 
-    color: #0dcaf0 !important; 
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover);
 }
 
-.bg-light-success { 
-    background-color: #e2f8f0 !important; 
-}
+/* Stats Icon Backgrounds */
+.bg-light-primary { background-color: #e0f2f1 !important; color: #00897b !important; }
+.bg-light-info { background-color: #e1f5fe !important; color: #0288d1 !important; }
+.bg-light-success { background-color: #e8f5e9 !important; color: #2e7d32 !important; }
+.bg-light-warning { background-color: #fff3e0 !important; color: #ef6c00 !important; }
 
-.text-success { 
-    color: #198754 !important; 
+/* Rounded Icons */
+.rounded-circle {
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.3s;
 }
+.card:hover .rounded-circle { transform: scale(1.1) rotate(10deg); }
 
-.bg-light-warning { 
-    background-color: #fff8e1 !important; 
-}
-
-.text-warning { 
-    color: #ffc107 !important; 
-}
-
-/* Stats Cards - Giống như hình mẫu */
-.stats-card {
-    background: linear-gradient(135deg, #e3f9f6 0%, #f0fffe 100%);
-    border-radius: 16px;
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.stats-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(0, 169, 157, 0.15) !important;
-}
-
-/* Recent Activities Section */
-.activity-item {
-    transition: background-color 0.2s;
-    border-radius: 8px;
-    padding: 12px;
-}
-
-.activity-item:hover {
-    background-color: #f8f9fa;
-}
-
-.activity-icon {
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background-color: #ffe5e5;
-}
-
-/* Timeline Styles - Giống như hình mẫu */
+/* =================================================================== */
+/* 3. TIMELINE (TIẾN TRÌNH)
+/* =================================================================== */
 .timeline-container {
     position: relative;
-    padding: 20px 0;
+    padding-left: 30px;
+    margin-top: 1rem;
+}
+
+/* Đường kẻ dọc (Nét đứt) */
+.timeline-container::before {
+    content: ''; position: absolute; left: 7px; top: 5px; bottom: 0;
+    width: 2px;
+    background-image: linear-gradient(to bottom, var(--primary-light) 60%, transparent 40%);
+    background-size: 2px 15px; /* Nét đứt */
+    background-repeat: repeat-y;
 }
 
 .timeline-item {
     position: relative;
     display: flex;
     align-items: flex-start;
-    margin-bottom: 24px;
-    padding-left: 0;
+    margin-bottom: 1.5rem;
 }
 
-.timeline-item:not(:last-child)::before {
-    content: '';
-    position: absolute;
-    left: 15px;
-    top: 32px;
-    width: 2px;
-    height: calc(100% + 8px);
-    background: linear-gradient(180deg, #00a99d 0%, #e0e0e0 100%);
-}
-
+/* Dấu chấm tròn (Dot) */
 .timeline-dot {
-    width: 32px;
-    height: 32px;
+    width: 16px; height: 16px;
     border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    margin-right: 16px;
-    z-index: 1;
-    font-size: 14px;
+    margin-right: 15px;
+    flex-shrink: 0; z-index: 1;
+    box-shadow: 0 0 0 4px var(--white); /* Viền trắng để tách nền */
 }
 
-.timeline-dot.completed {
-    background-color: #00a99d;
-    color: white;
-    box-shadow: 0 0 0 4px rgba(0, 169, 157, 0.2);
+.timeline-dot.completed { background-color: #00897b; }
+.timeline-dot.current { 
+    background-color: #fff; border: 4px solid #26a69a; 
+    width: 18px; height: 18px; /* Lớn hơn chút */
 }
+.timeline-dot.future { background-color: #e0e0e0; }
 
-.timeline-dot.current {
-    background-color: #4a90e2;
-    box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.2);
-    position: relative;
-}
+.timeline-content h6 { font-size: 0.95rem; margin-bottom: 2px; color: var(--text-main); }
+.timeline-content small { font-size: 0.8rem; color: var(--text-muted); }
 
-.timeline-dot.current::before {
-    content: '';
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    background-color: white;
-    border-radius: 50%;
-}
-
-.timeline-dot.future {
-    background-color: #e0e0e0;
-    box-shadow: 0 0 0 4px rgba(224, 224, 224, 0.3);
-}
-
-.timeline-content {
-    flex: 1;
-    padding-top: 2px;
-}
-
-.timeline-content h6 {
-    color: #2c3e50;
-    font-size: 15px;
-    margin-bottom: 4px;
-}
-
-.timeline-content small {
-    color: #7f8c8d;
-    font-size: 13px;
-}
-
-/* Support Network - Avatar overlap */
+/* =================================================================== */
+/* 4. SUPPORT NETWORK (AVATARS)
+/* =================================================================== */
 .supporter-avatars {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 20px 0;
+    display: flex; justify-content: center; align-items: center;
+    margin-bottom: 1.5rem;
 }
 
-.supporter-avatars img,
-.supporter-avatars .avatar-placeholder {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 3px solid white;
-    margin-left: -12px;
-    object-fit: cover;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.supporter-avatars img {
+    width: 45px; height: 45px;
+    border-radius: 50%; object-fit: cover;
+    border: 3px solid var(--white);
+    margin-left: -15px; /* Chồng lên nhau */
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
 }
 
-.supporter-avatars img:first-child,
-.supporter-avatars .avatar-placeholder:first-child {
-    margin-left: 0;
-}
+.supporter-avatars img:first-child { margin-left: 0; }
+.supporter-avatars img:hover { transform: translateY(-5px) scale(1.1); z-index: 10; }
 
-.avatar-placeholder {
-    background-color: #f0f0f0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    color: #666;
-    font-size: 14px;
-}
-
-/* Schedule Card */
-.schedule-item {
+/* =================================================================== */
+/* 5. LIST GROUPS & ACTIONS
+/* =================================================================== */
+.list-group-item {
+    border: none; padding: 1rem;
+    border-radius: 15px !important;
+    margin-bottom: 0.5rem;
+    background-color: transparent;
     transition: background-color 0.2s;
-    padding: 12px;
-    border-radius: 8px;
 }
 
-.schedule-item:hover {
-    background-color: #f8f9fa;
+.list-group-item:hover {
+    background-color: #f1f8e9; /* Xanh lá mạ nhạt */
 }
 
-.schedule-date {
-    min-width: 60px;
-}
+.list-group-item i { width: 25px; text-align: center; }
 
-/* Quick Actions */
-.list-group-item-action {
-    transition: all 0.2s;
-}
-
-.list-group-item-action:hover {
-    background-color: #f8f9fa;
-    padding-left: 8px !important;
-}
-
-/* Badge Styles */
-.badge.bg-light-success {
-    background-color: #d4edda !important;
-    color: #155724 !important;
-    font-weight: 600;
-    padding: 6px 12px;
-}
-
-/* Card Shadows */
-.card.shadow-sm {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
-    border-radius: 12px;
-}
-
-/* Button Styles */
+/* =================================================================== */
+/* 6. BUTTONS & FORMS (LOGIN/REGISTER)
+/* =================================================================== */
 .btn-primary {
-    background-color: #00a99d;
-    border-color: #00a99d;
-    transition: all 0.2s;
+    background-color: var(--primary); border: none;
+    border-radius: var(--radius-pill); padding: 10px 24px;
+    font-weight: 600; box-shadow: 0 4px 12px rgba(0, 137, 123, 0.25);
+    transition: all 0.3s;
 }
 
 .btn-primary:hover {
-    background-color: #008d84;
-    border-color: #008d84;
-    transform: translateY(-1px);
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 137, 123, 0.35);
 }
 
-.btn-outline-primary {
-    color: #00a99d;
-    border-color: #00a99d;
+.form-control {
+    border-radius: 12px; padding: 12px 15px;
+    border: 1px solid #e0e0e0;
+    background-color: #fafafa;
+    transition: all 0.3s;
 }
 
-.btn-outline-primary:hover {
-    background-color: #00a99d;
-    border-color: #00a99d;
+.form-control:focus {
+    background-color: var(--white);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(0, 137, 123, 0.1);
 }
 
-/* Stats Display - Large Numbers */
-.display-4 {
-    font-size: 3.5rem;
-    font-weight: 700;
-    color: #00a99d;
-}
+.form-label { font-weight: 600; color: var(--text-main); margin-bottom: 0.5rem; }
 
-/* Notification Badge */
-.notification-badge {
-    background-color: #ff4757;
-    color: white;
-    border-radius: 12px;
-    padding: 4px 10px;
-    font-size: 12px;
-    font-weight: 600;
-}
+/* Header Login/Register */
+.auth-header i { color: var(--primary); margin-bottom: 1rem; }
+.auth-card { padding: 2rem; border-radius: var(--radius-card); }
 
-/* Header Section */
-.dashboard-header {
-    margin-bottom: 32px;
-}
-
-.dashboard-header h1 {
-    color: #2c3e50;
-    font-weight: 700;
-}
-
-.dashboard-header p {
-    color: #7f8c8d;
-    font-size: 16px;
-}
-
-/* Modal Styles */
-.modal-content {
-    border-radius: 16px;
-    border: none;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-}
-
-.modal-header {
-    border-bottom: 1px solid #e9ecef;
-    padding: 24px;
-}
-
-.modal-body {
-    padding: 24px;
-}
-
-/* Form Styles */
-.form-label.fw-bold {
-    color: #2c3e50;
-    margin-bottom: 8px;
-}
-
-.form-control,
-.form-select {
-    border-radius: 8px;
-    border: 1px solid #dee2e6;
-    padding: 10px 14px;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.form-control:focus,
-.form-select:focus {
-    border-color: #00a99d;
-    box-shadow: 0 0 0 3px rgba(0, 169, 157, 0.1);
-}
-
-/* Responsive adjustments */
+/* =================================================================== */
+/* 7. RESPONSIVE
+/* =================================================================== */
 @media (max-width: 768px) {
-    .display-4 {
-        font-size: 2.5rem;
-    }
-    
-    .timeline-item {
-        margin-bottom: 20px;
-    }
-    
-    .supporter-avatars img,
-    .supporter-avatars .avatar-placeholder {
-        width: 40px;
-        height: 40px;
-    }
+    .display-4 { font-size: 2.5rem; }
 }

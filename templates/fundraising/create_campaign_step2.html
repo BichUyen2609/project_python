@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}  {% load humanize %} {% block title %}Bước 2: Chi tiết y tế - Trái Tim Dũng Cảm{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/create_campaign.css' %}?v=1.0">
+{% endblock %}
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-header">
+        <div class="icon-wrapper"><i class="fas fa-dollar-sign fa-2x"></i></div>
+        <h2>Tạo Chiến Dịch Gây Quỹ</h2>
+    </div>
+
+    <div class="stepper-wrapper">
+        <div class="step-item active"> <div class="step-circle">1</div> </div>
+        <div class="step-item active"> <div class="step-circle">2</div> </div>
+        <div class="step-item"> <div class="step-circle">3</div> </div>
+        <div class="step-item"> <div class="step-circle">4</div> </div>
+    </div>
+
+    <div class="form-card">
+        <h4 class="mb-4 text-center">Chi tiết y tế</h4>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ form.hospital_name.id_for_label }}">Bệnh viện điều trị <span class="required">*</span></label>
+                {{ form.hospital_name }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.doctor_name.id_for_label }}">Bác sĩ điều trị <span class="required">*</span></label>
+                {{ form.doctor_name }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.treatment_date.id_for_label }}">Ngày phẫu thuật dự kiến</label>
+                {{ form.treatment_date }}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.contact_phone.id_for_label }}">Số điện thoại liên hệ <span class="required">*</span></label>
+                        {{ form.contact_phone }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.contact_email.id_for_label }}">Email liên hệ <span class="required">*</span></label>
+                        {{ form.contact_email }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-navigation">
+                <a href="{% url 'fundraising:create_campaign_step1' journey_pk=profile.pk %}" class="btn btn-back"> <i class="fas fa-arrow-left"></i> Quay lại</a>
+                <button type="submit" class="btn btn-main">Tiếp theo <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

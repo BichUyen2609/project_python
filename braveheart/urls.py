@@ -12,7 +12,7 @@ urlpatterns = [
     path('', include('apps.core.urls')), # URL cho app core
     path('users/', include('apps.users.urls')), # URL cho app users
     path('journeys/', include('apps.journeys.urls')), # URL cho app journeys
-    # path('fundraising/', include('apps.fundraising.urls')), # Tương tự cho các app khác
+    path('fundraising/', include('apps.fundraising.urls')), # Tương tự cho các app khác
 ]
 
 

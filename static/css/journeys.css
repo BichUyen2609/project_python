@@ -1,164 +1,413 @@
-/* =================================================================== */
-/*  BASE & LAYOUT
-/* =================================================================== */
 /* static/css/journeys.css */
+
+/* =================================================================== */
+/* 1. SETUP: FONT & VARIABLES (ĐỒNG BỘ VỚI HOME)
+/* =================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&family=Patrick+Hand&display=swap');
+
+:root {
+    /* Brand Colors */
+    --primary-color: #00897b;        /* Teal đậm */
+    --primary-hover: #00695c;
+    --primary-light: #e0f2f1;        /* Nền xanh rất nhạt */
+    --primary-pop: #26a69a;          /* Teal sáng điểm nhấn */
+    
+    /* Fairytale Palette */
+    --sunshine: #fff9c4;             /* Vàng nắng */
+    --warm-paper: #fffbf0;           /* Giấy trắng ngà */
+    --danger-soft: #ff8a80;          /* Đỏ hồng */
+    --text-dark: #37474f;
+    --text-body: #546e7a;
+    
+    /* Effects */
+    --shadow-soft: 0 10px 30px rgba(0, 137, 123, 0.08);
+    --shadow-hover: 0 15px 35px rgba(0, 137, 123, 0.15);
+    --radius-card: 25px;             /* Bo góc lớn */
+}
+
 body {
-    --primary-color: #00897b;; /* Nền trắng cho toàn trang */
+    font-family: 'Quicksand', sans-serif;
+    color: var(--text-body);
+    background-color: #fcfcfc;
+    background-image: url("https://www.transparenttextures.com/patterns/snow.png"); /* Texture giấy nhẹ */
+    line-height: 1.6;
 }
 
-/* =================================================================== */
-/*  HERO SECTION (PHẦN GIỚI THIỆU ĐẦU TRANG)
-/* =================================================================== */
-/* =================================================================== */
-/*  HERO SECTION (ĐÃ TINH CHỈNH)
-/* =================================================================== */
-.hero-section {
-    background-color: #e0f2f1; /* Màu nền xanh ngọc rất nhạt */
-    padding: 4rem 0;
-    text-align: center;
-}
-.hero-section .heart-icon {
-    width: 60px; height: 60px; border-radius: 50%; background-color: #fff;
-    color: #00A99D; display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 1.5rem; font-size: 2rem;
-    box-shadow: 0 4px 15px rgba(0, 169, 157, 0.1);
-}
-.hero-section h1 { font-weight: 700; font-size: 2.5rem; color: #212529; }
-.hero-section p { max-width: 600px; margin-left: auto; margin-right: auto; }
-.hero-section .btn-primary {
-    background-color: #00A99D; border-color: #00A99D; border-radius: 8px;
-    padding: 0.75rem 1.5rem; font-weight: 500;
-}
-.hero-section .btn-outline-secondary {
-    background-color: #fff; border-color: #ced4da; color: #333;
-    border-radius: 8px; padding: 0.75rem 1.5rem; font-weight: 500;
-}
-.hero-section .btn-outline-secondary:hover {
-    background-color: #00A99D; border-color: #00A99D; color: #fff;
-}
-
-/* =================================================================== */
-/*  JOURNEYS SECTION (PHẦN QUAN TRỌNG NHẤT)
-/* =================================================================== */
-.journeys-section {
-    padding: 3rem 0;
-    background-color: #F8FCFB; /* Nền chung cho section */
-}
-.journeys-section h2 { font-weight: 700; }
-
-.journey-card {
-    background-color: #fff !important; /* Nền card màu trắng */
-    border: 1px solid #e9ecef !important;
-    border-radius: 24px !important; /* Bo tròn mạnh hơn */
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    height: 100%;
-}
-.journey-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-}
-.journey-card .card-body {
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column; /* Quan trọng để đẩy footer xuống */
-}
-
-/* --- Phần Header của Card --- */
-.journey-card-header {
-    display: flex; align-items: center; margin-bottom: 1.5rem;
-}
-.journey-card-img-wrapper {
-    position: relative; width: 60px; height: 60px;
-    flex-shrink: 0; margin-right: 1rem;
-}
-.journey-card-img {
-    width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
-}
-.journey-card-img-wrapper::after {
-    content: "\f004"; /* Icon trái tim của FontAwesome */
-    font-family: "Font Awesome 6 Free"; font-weight: 900;
-    position: absolute; bottom: -2px; right: -2px;
-    width: 24px; height: 24px; background-color: #00A99D; /* Màu xanh teal */
-    color: #fff; border-radius: 50%; display: flex;
-    align-items: center; justify-content: center; font-size: 0.75rem;
-    border: 2px solid #fff; /* Viền trắng */
-}
-.journey-card .status-badge {
-    margin-left: auto; font-size: 0.75rem; font-weight: 500;
-    padding: 0.4rem 0.8rem; border-radius: 50px;
-}
-.badge-treating { background-color: #FFEBEB; color: #E64942; }
-.badge-success { background-color: #E6F6F5; color: #00A99D; }
-.badge-preparing { background-color: #FFF2E5; color: #FFA500; }
-
-/* --- Phần thông tin chi tiết --- */
-.journey-card-info .info-label {
-    font-size: 1rem; font-weight: bold; color: #333; margin-bottom: 0.25rem;
-}
-.journey-card-info .info-value {
-    font-size: 0.9rem; color: #555; margin-bottom: 0;
-}
-.journey-card-info .info-item {
-    font-size: 0.9rem; color: #555; margin-bottom: 0.5rem;
-    display: flex; align-items: center;
-}
-.journey-card-info .info-item i {
-    color: #adb5bd; margin-right: 0.5rem;
-}
-
-/* --- Phần Footer của Card --- */
-.journey-card-footer {
-    margin-top: auto; /* Đẩy footer xuống đáy card */
-}
-.journey-card-footer .progress-label {
-    font-size: 0.9rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between;
-}
-.journey-card-footer .progress {
-    height: 8px; border-radius: 50px; background-color: #e9ecef;
-}
-.journey-card-footer .progress-bar { background-color: #00A99D; }
-.journey-card-footer .btn-view {
-    background-color: #00A99D; color: white; font-weight: 500;
-    border-radius: 12px; width: 100%; padding: 0.8rem;
-    transition: background-color 0.2s ease;
-}
-.journey-card-footer .btn-view:hover { background-color: #008a7e; }
-
-/* =================================================================== */
-/*  HOW-TO & CTA SECTIONS
-/* =================================================================== */
-.how-to-section {
-    background-color: #e0f2f1;
-    padding: 4rem 0;
-    text-align: center;
-}
-.step-item {
-    padding: 1rem;
-}
-.step-number {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background-color: #E6F6F5;
-    color: #00A99D;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 1.5rem;
-    font-size: 1.5rem;
+h1, h2, h3, h4, h5 {
+    color: var(--primary-color);
     font-weight: 700;
 }
 
-.cta-section {
-    padding: 4rem 0;
-    text-align: center;
-    background-color: #fff;
+.display-5 {
+    font-family: 'Playfair Display', serif;
+    color: var(--text-dark);
 }
-.cta-section .btn-primary {
-    background-color: #00A99D;
-    border-color: #00A99D;
-    border-radius: 8px;
-    padding: 0.75rem 1.5rem;
-    font-weight: 500;
+
+/* =================================================================== */
+/* 2. HERO SECTION: BẦU TRỜI MƠ MỘNG
+/* =================================================================== */
+.hero-section {
+    position: relative;
+    background: linear-gradient(180deg, #b2dfdb 0%, #ffffff 100%);
+    padding: 6rem 0 5rem;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* Tạo đám mây bằng CSS */
+.hero-section::before, .hero-section::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    z-index: 0;
+}
+.hero-section::before {
+    width: 300px; height: 300px; top: -100px; left: -50px;
+    filter: blur(40px);
+    animation: cloudMove 20s ease-in-out infinite alternate;
+}
+.hero-section::after {
+    width: 200px; height: 200px; bottom: 20px; right: -20px;
+    background: #e0f2f1; filter: blur(30px);
+    animation: cloudMove 25s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes cloudMove {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(20px, 10px); }
+}
+
+.hero-section .container { position: relative; z-index: 1; }
+
+.hero-section .heart-icon {
+    width: 80px; height: 80px;
+    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; /* Hình Blob */
+    background: white;
+    color: var(--danger-soft);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2.5rem;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    animation: float 4s ease-in-out infinite, heartBeat 1.5s ease-in-out infinite; /* THÊM HIỆU ỨNG ĐẬP */
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* HIỆU ỨNG TRÁI TIM ĐẬP */
+@keyframes heartBeat {
+    0% { transform: scale(1); }
+    15% { transform: scale(1.05); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.05); }
+    60% { transform: scale(1); }
+    100% { transform: scale(1); }
+}
+
+
+.hero-section .btn {
+    border-radius: 50px; font-weight: 700;
+    transition: all 0.3s;
+}
+.hero-section .btn-primary {
+    background-color: var(--primary-color); border: none;
+    box-shadow: 0 4px 15px rgba(0, 137, 123, 0.3);
+}
+.hero-section .btn-primary:hover {
+    transform: translateY(-3px);
+    background-color: var(--primary-hover);
+}
+.hero-section .btn-outline-secondary {
+    border: 2px solid #cfd8dc; color: var(--text-body);
+}
+.hero-section .btn-outline-secondary:hover {
+    background: white; color: var(--primary-color); border-color: var(--primary-color);
+}
+
+/* =================================================================== */
+/* 3. JOURNEYS LIST: THẺ THÔNG HÀNH HY VỌNG
+/* =================================================================== */
+.journeys-section {
+    padding: 6rem 0;
+    background-color: #f4fcfc;
+    margin-top: -50px; /* Kéo lên để chồng với hero section */
+    padding-top: 6rem;
+}
+
+.journey-card {
+    background: white !important;
+    border: 1px solid #e0f2f1 !important;
+    border-radius: var(--radius-card) !important; /* Dùng biến */
+    box-shadow: var(--shadow-soft); /* Dùng biến */
+    transition: all 0.3s ease;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    display: flex; /* Dùng flex cho card để footer luôn ở dưới */
+    flex-direction: column;
+}
+
+.journey-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover); /* Dùng biến */
+    border-color: var(--primary-color) !important;
+}
+
+/* Dải màu trên cùng */
+.journey-card::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+    background: var(--primary-color);
+    border-top-left-radius: var(--radius-card); /* Bo góc dải màu */
+    border-top-right-radius: var(--radius-card);
+}
+
+.journey-card .card-body {
+    padding: 1.5rem;
+    display: flex; flex-direction: column;
+    flex-grow: 1; /* Để card-body mở rộng */
+}
+
+/* --- HEADER --- */
+.journey-card-header {
+    display: flex; align-items: center; margin-bottom: 1.5rem;
+    padding-right: 20px;
+}
+
+.journey-card-img-wrapper {
+    position: relative; width: 70px; height: 70px; /* To hơn một chút */
+    margin-right: 15px;
+    flex-shrink: 0; /* Đảm bảo ảnh không bị co lại */
+}
+
+.journey-card-img {
+    width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+    border: 4px solid white; /* Viền dày hơn */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15); /* Đổ bóng rõ hơn */
+}
+
+/* Icon tim ở avatar */
+.journey-card-img-wrapper::after {
+    content: "\f004"; font-family: "Font Awesome 6 Free"; font-weight: 900;
+    position: absolute; bottom: -5px; right: -5px; /* Dịch ra ngoài một chút */
+    width: 28px; height: 28px; /* Lớn hơn */
+    background: var(--danger-soft); color: #fff; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; border: 3px solid white; /* Viền dày hơn */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.card-title {
+    font-family: 'Quicksand', sans-serif; font-weight: 700;
+    color: var(--text-dark); font-size: 1.3rem; margin-bottom: 2px; /* Lớn hơn */
+    line-height: 1.3;
+}
+.card-title + small {
+    font-size: 0.85rem;
+}
+
+/* --- BADGE (TREO GÓC PHẢI) --- */
+.status-badge {
+    position: absolute;
+    top: 20px; right: 20px;
+    font-size: 0.7rem; font-weight: 700;
+    padding: 6px 12px; border-radius: 20px; /* Bo tròn hoàn toàn */
+    text-transform: uppercase; letter-spacing: 0.5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.badge-treating { background: #fee7e7; color: #c62828; } /* Đỏ đậm hơn */
+.badge-success { background: #e0f2f1; color: #00796b; }
+.badge-preparing { background: #fff8e1; color: #fb8c00; } /* Cam đậm hơn */
+
+/* --- INFO --- */
+.journey-card-info {
+    flex-grow: 1; /* Đảm bảo chiếm đủ không gian */
+    margin-bottom: 1.5rem;
+}
+.journey-card-info .info-item {
+    font-size: 0.95rem; color: var(--text-body);
+    margin-bottom: 0.8rem; display: flex; align-items: flex-start;
+}
+.journey-card-info i {
+    color: var(--primary-pop); /* Màu sáng hơn */
+    margin-right: 12px; margin-top: 4px;
+    width: 24px; text-align: center;
+    font-size: 1.1rem; /* Icon lớn hơn */
+}
+.info-label { font-weight: 600; color: var(--text-dark); margin-right: 5px; } /* Đậm vừa */
+.info-value { margin-bottom: 0; } /* Xóa margin dưới của p */
+
+/* --- FOOTER --- */
+.journey-card-footer { 
+    margin-top: auto; 
+    padding-top: 1rem; 
+    border-top: 1px solid #eceff1; /* Dùng border-top solid thay vì dashed */
+}
+
+.journey-card-footer .d-flex {
+    font-size: 0.85rem;
+    color: #78909c;
+    margin-bottom: 10px;
+}
+
+/* Progress bar */
+.progress-label {
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    margin-bottom: 5px;
+}
+.progress {
+    height: 10px; /* Cao hơn một chút */
+    border-radius: 5px;
+    background-color: var(--primary-light);
+}
+.progress-bar {
+    background-color: var(--primary-color);
+    border-radius: 5px;
+}
+
+/* Nút xem hành trình */
+.btn-view {
+    display: block; width: 100%; padding: 0.8rem; /* Đệm lớn hơn */
+    background: var(--primary-color); /* Nền xanh luôn */
+    color: white; /* Chữ trắng */
+    border: 1px solid var(--primary-color);
+    font-weight: 700; border-radius: 50px;
+    text-align: center; transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 137, 123, 0.3);
+}
+
+.btn-view:hover {
+    background: var(--primary-hover);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgba(0, 137, 123, 0.4);
+}
+
+
+/* =================================================================== */
+/* 4. HOW-TO SECTION: BƯỚC ĐI NHỎ
+/* =================================================================== */
+.how-to-section {
+    background-color: #fff;
+    padding: 5rem 0;
+    position: relative;
+}
+
+.how-to-section h2 {
+    color: var(--text-dark);
+    font-family: 'Playfair Display', serif;
+}
+
+.step-item {
+    background: white;
+    padding: 2.5rem; /* Đệm lớn hơn */
+    border-radius: var(--radius-card); /* Dùng biến */
+    border: 2px solid var(--primary-light); /* Viền màu xanh nhạt */
+    transition: 0.3s ease;
+    height: 100%; /* Đảm bảo chiều cao đồng đều */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.step-item:hover {
+    border-color: var(--primary-pop);
+    transform: translateY(-8px); /* Nhấc cao hơn */
+    box-shadow: 0 15px 35px rgba(0, 137, 123, 0.1);
+}
+
+.step-number {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    background: var(--sunshine) !important;
+    color: #f57f17;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2rem; font-weight: 800;
+    font-family: 'Quicksand', sans-serif;
+    box-shadow: 0 5px 15px rgba(255, 241, 118, 0.4);
+}
+
+.how-to-section h4 { 
+    color: var(--text-dark); 
+    margin-bottom: 1rem; 
+    font-size: 1.5rem; /* Lớn hơn */
+}
+
+/* =================================================================== */
+/* 5. CTA SECTION
+/* =================================================================== */
+.cta-section {
+    padding: 5rem 0;
+    background-color: var(--primary-light);
+    text-align: center;
+    border-top-left-radius: var(--radius-card); /* Dùng biến */
+    border-top-right-radius: var(--radius-card); /* Dùng biến */
+    margin-top: 5rem; /* Thêm khoảng cách với section trên */
+}
+
+.cta-section h2 { 
+    font-family: 'Playfair Display', serif; 
+    color: var(--text-dark); 
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+}
+.cta-section p.lead {
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 1.15rem;
+}
+
+/* =================================================================== */
+/* MEDIA QUERIES (RESPONSIVE DESIGN)
+/* =================================================================== */
+@media (max-width: 767.98px) {
+    .hero-section {
+        padding: 4rem 0 3rem;
+    }
+    .hero-section h1 {
+        font-size: 2.5rem;
+    }
+    .hero-section p.lead {
+        font-size: 1rem;
+    }
+    .heart-icon {
+        width: 60px; height: 60px; font-size: 2rem;
+    }
+    .journeys-section {
+        padding-top: 4rem;
+    }
+    .journey-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+    .journey-card-img-wrapper {
+        margin-bottom: 10px;
+    }
+    .status-badge {
+        position: static;
+        margin-top: 10px;
+        align-self: flex-start;
+    }
+    .how-to-section h2, .cta-section h2 {
+        font-size: 2rem;
+    }
+    .step-item {
+        padding: 1.5rem;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .hero-section h1 {
+        font-size: 3rem;
+    }
+    .status-badge {
+        top: 15px; right: 15px;
+    }
 }

@@ -5,11 +5,10 @@
 {% block title %}Hành Trình Của Các Bé{% endblock %}
 
 {% block extra_head %}
-    <link rel="stylesheet" href="{% static 'css/journeys.css' %}">
+    <link rel="stylesheet" href="{% static 'css/journeys.css' %}?v=1.1"> 
 {% endblock extra_head %}
 
 {% block content %}
-<!-- =========== Hero Section =========== -->
 <section class="hero-section">
     <div class="container">
         <div class="heart-icon">
@@ -21,11 +20,11 @@
         </p>
         <div class="d-flex justify-content-center gap-2 mt-4">
             {% if user.is_authenticated and user.profile.user_type == 'family' and not user.patient_profile %}
-                 <a href="{% url 'journeys:create_profile_step1' %}" class="btn btn-primary btn-lg rounded-pill px-4">
+                <a href="{% url 'journeys:create_profile_step1' %}" class="btn btn-primary btn-lg rounded-pill px-4">
                     <i class="fas fa-plus me-2"></i> Tạo hành trình mới
                 </a>
             {% elif not user.is_authenticated %}
-                 <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg rounded-pill px-4">
+                <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg rounded-pill px-4">
                     <i class="fas fa-plus me-2"></i> Tạo hành trình mới
                 </a>
             {% endif %}
@@ -36,20 +35,18 @@
     </div>
 </section>
 
-<!-- =========== Journeys List Section =========== -->
 <section class="journeys-section py-5">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2 class="fw-bold mb-0">Hành Trình Nổi Bật</h2>
-            <a href="#" class="btn btn-light rounded-pill">Xem tất cả</a>
+            <a href="{% url 'journeys:journey_list' %}" class="btn btn-light rounded-pill">Xem tất cả</a>
         </div>
 
-        <div class="row">
+        <div class="row g-4">
             {% for journey in journeys %}
-            <div class="col-lg-4 col-md-6 mb-4">
+            <div class="col-lg-4 col-md-6">
                 <div class="card journey-card h-100">
                     <div class="card-body">
-                        <!-- Card Header -->
                         <div class="journey-card-header">
                             <div class="journey-card-img-wrapper">
                                 <img src="{{ journey.profile_image.url }}" alt="Bé {{ journey.nickname }}" class="journey-card-img">
@@ -67,7 +64,6 @@
                             {% endif %}
                         </div>
 
-                        <!-- Card Info -->
                         <div class="journey-card-info mb-4">
                             <div class="info-item mb-2">
                                 <i class="fas fa-notes-medical fa-fw"></i>
@@ -85,7 +81,6 @@
                             </div>
                         </div>
 
-                        <!-- Card Footer -->
                         <div class="journey-card-footer mt-auto">
                             <div class="d-flex justify-content-between text-muted small mb-2">
                                 <span><i class="fas fa-users"></i> {{ journey.supporter_count }} người hỗ trợ</span>
@@ -93,9 +88,10 @@
                                 <span><i class="far fa-clock"></i> Cập nhật {{ journey.latest_update_timestamp|naturaltime }}</span>
                                 {% endif %}
                             </div>
-                              {% with campaign=journey.active_campaign %}
+                            
+                            {% with campaign=journey.active_campaign %}
                                 {% if campaign %}
-                                    <div class="progress-label">
+                                    <div class="progress-label d-flex justify-content-between small fw-bold mt-2">
                                         <span>Tiến độ gây quỹ</span>
                                         <span class="fw-bold">{{ campaign.progress_percentage }}%</span>
                                     </div>
@@ -104,46 +100,19 @@
                                     </div>
                                 {% else %}
                                     <div class="text-center text-muted small py-3">
-                                        <p class="mb-0">Chưa có chiến dịch gây quỹ đang hoạt động.</p>
+                                        <p class="mb-0">Đang trong giai đoạn theo dõi.</p>
                                     </div>
                                 {% endif %}
                             {% endwith %}
-                             {# === BẮT ĐẦU PHẦN SỬA LỖI TẠI ĐÂY === #}
-                
-                {# 1. Tạo biến 'campaign' tạm thời để dễ sử dụng #}
-                {% with campaign=journey.active_campaign %}
-                    {# 2. Chỉ hiển thị thanh tiến độ NẾU có chiến dịch đang hoạt động #}
-                    {% if campaign %}
-                        <div class="progress-label">
-                            <span>Tiến độ gây quỹ</span>
-                            {# 3. Dùng biến động thay cho số 75% #}
-                            <span class="fw-bold">{{ campaign.progress_percentage }}%</span>
-                        </div>
-                        <div class="progress">
-                            {# 4. Dùng biến động trong cả style và aria-valuenow #}
-                            <div class="progress-bar" 
-                                 role="progressbar" 
-                                 style="width: {{ campaign.progress_percentage }}%;" 
-                                 aria-valuenow="{{ campaign.progress_percentage }}" 
-                                 aria-valuemin="0" 
-                                 aria-valuemax="100">
-                            </div>
-                        </div>
-                    {% else %}
-                        {# Hiển thị thông báo nếu không có chiến dịch nào #}
-                        <div class="text-center text-muted small py-3">
-                            <p class="mb-0">Chưa có chiến dịch gây quỹ.</p>
-                        </div>
-                    {% endif %}
-                {% endwith %}
-                            <a href="{% url 'journeys:journey_detail' pk=journey.pk %}" class="btn btn-view mt-3">Xem hành trình</a>
+                            
+                            <a href="{% url 'journeys:journey_detail' pk=journey.pk %}" class="btn btn-primary btn-view w-100 mt-3">Xem hành trình</a>
                         </div>
                     </div>
                 </div>
             </div>
             {% empty %}
             <div class="col-12 text-center py-5">
-                <i class="fas fa-route fa-3x text-light mb-3"></i>
+                <i class="fas fa-route fa-3x text-muted mb-3"></i>
                 <p class="text-muted fs-5">Hiện tại chưa có hành trình nào được chia sẻ công khai.</p>
                 {% if not user.is_authenticated %}
                     <p class="text-muted">Hãy đăng ký và trở thành người đầu tiên chia sẻ câu chuyện!</p>
@@ -154,29 +123,28 @@
     </div>
 </section>
 
-<!-- How-to Section -->
 <section id="how-to-section" class="how-to-section py-5">
     <div class="container">
         <div class="text-center mb-5">
             <h2 class="fw-bold">Cách Tạo Hành Trình</h2>
             <p class="text-muted">Chỉ với vài bước đơn giản, bạn có thể tạo và chia sẻ hành trình điều trị của con mình.</p>
         </div>
-        <div class="row text-center">
-            <div class="col-md-4 mb-4 mb-md-0">
+        <div class="row text-center g-4">
+            <div class="col-md-4">
                 <div class="step-item p-4">
                     <div class="step-number">1</div>
                     <h4>Tạo hồ sơ</h4>
                     <p class="text-muted">Điền thông tin cơ bản về con em mình và tình trạng bệnh lý hiện tại.</p>
                 </div>
             </div>
-            <div class="col-md-4 mb-4 mb-md-0">
+            <div class="col-md-4">
                 <div class="step-item p-4">
                     <div class="step-number">2</div>
                     <h4>Cập nhật tiến trình</h4>
                     <p class="text-muted">Chia sẻ những cập nhật về quá trình điều trị, các mốc quan trọng.</p>
                 </div>
             </div>
-            <div class="col-md-4 mb-4 mb-md-0">
+            <div class="col-md-4">
                 <div class="step-item p-4">
                     <div class="step-number">3</div>
                     <h4>Nhận hỗ trợ</h4>
@@ -187,7 +155,6 @@
     </div>
 </section>
 
-<!-- Final CTA Section -->
 {% if not user.is_authenticated or user.is_authenticated and user.profile.user_type == 'family' and not user.patient_profile %}
 <section class="cta-section py-5">
     <div class="container text-center">

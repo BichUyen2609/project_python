@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}  {% load humanize %} {% block title %}Bước 2: Chi tiết điều trị - Trái Tim Dũng Cảm{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/create_campaign.css' %}?v=1.0">
+{% endblock %}
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-header">
+        <div class="icon-wrapper"><i class="fas fa-dollar-sign fa-2x"></i></div>
+        <h2>Tạo Chiến Dịch Gây Quỹ</h2>
+    </div>
+
+    <div class="stepper-wrapper">
+        <div class="step-item active"><div class="step-circle">1</div></div>
+        <div class="step-item active"><div class="step-circle">2</div></div>
+        <div class="step-item active"><div class="step-circle">3</div></div>
+        <div class="step-item"><div class="step-circle">4</div></div>
+    </div>
+
+    <div class="form-card">
+        <h4 class="mb-4 text-center">Tải lên các tài liệu xác thực</h4>
+        <div class="alert alert-info" role="alert">
+            Để đảm bảo tính minh bạch, vui lòng tải lên các tài liệu sau:
+        </div>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="upload-box">
+                <h6>1. Kết quả chẩn đoán từ bác sĩ <span class="required">*</span></h6>
+                <p class="form-text">Tải lên kết quả chẩn đoán</p>
+                <div class="file-upload-wrapper">
+                    <button class="btn btn-upload" type="button"><i class="fas fa-upload"></i> Chọn tệp</button>
+                    {{ form.diagnosis_document }}
+                </div>
+            </div>
+
+            <div class="upload-box">
+                <h6>2. Dự toán chi phí từ bệnh viện <span class="required">*</span></h6>
+                <p class="form-text">Tải lên dự toán chi phí</p>
+                <div class="file-upload-wrapper">
+                    <button class="btn btn-upload" type="button"><i class="fas fa-upload"></i> Chọn tệp</button>
+                    {{ form.cost_estimate_document }}
+                </div>
+            </div>
+
+            <div class="upload-box">
+                <h6>3. Giấy tờ tùy thân của người đại diện <span class="required">*</span></h6>
+                <p class="form-text">CMND/CCCD của bố mẹ</p>
+                <div class="file-upload-wrapper">
+                    <button class="btn btn-upload" type="button"><i class="fas fa-upload"></i> Chọn tệp</button>
+                    {{ form.personal_id_document }}
+                </div>
+            </div>
+
+            <div class="upload-box">
+                <h6>4. Hình ảnh của bé (tùy chọn)</h6>
+                <p class="form-text">Hình ảnh để chia sẻ với cộng đồng</p>
+                <div class="file-upload-wrapper">
+                    <button class="btn btn-upload" type="button"><i class="fas fa-upload"></i> Chọn ảnh</button>
+                    {{ form.child_photo }}
+                </div>
+            </div>
+            
+            <div class="form-navigation">
+                 <a href="{% url 'fundraising:create_campaign_step2' journey_pk=profile.pk %}" class="btn btn-back"> <i class="fas fa-arrow-left"></i> Quay lại</a>
+                <button type="submit" class="btn btn-main">Tiếp theo <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
