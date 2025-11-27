@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center fw-bold fs-5" style="width: 50px; height: 50px;">
+                                {{ post.author.username|slice:":1"|upper }}
+                            </div>
+                            <div class="ms-3">
+                                <h5 class="mb-0 fw-bold">{{ post.author.username }}</h5>
+                                <small class="text-muted">
+    {{ post.created_at|date:"d/m/Y" }} lúc {{ post.created_at|date:"H:i" }}
+</small>
+                            </div>
+                        </div>
+                        
+                        {% if user.is_authenticated and user != post.author %}
+                            <a href="{% url 'community:toggle_follow' post.author.username %}" 
+                               class="btn btn-sm {% if is_following_author %}btn-outline-secondary{% else %}btn-outline-primary{% endif %} rounded-pill">
+                                {% if is_following_author %}
+                                    <i class="fas fa-check me-1"></i>Đang theo dõi
+                                {% else %}
+                                    <i class="fas fa-plus me-1"></i>Theo dõi
+                                {% endif %}
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <h2 class="fw-bold mb-3">{{ post.title }}</h2>
+                    <div class="post-content mb-4" style="line-height: 1.8; color: #333;">
+                        {{ post.content|linebreaks }}
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex align-items-center">
+                        <a href="{% url 'community:toggle_like' post.slug %}" class="text-decoration-none me-4">
+                            {% if is_liked %}
+                                <i class="fas fa-heart text-danger fa-lg"></i>
+                            {% else %}
+                                <i class="far fa-heart text-secondary fa-lg"></i>
+                            {% endif %}
+                            <span class="ms-1 text-dark fw-bold">{{ post.total_likes }}</span>
+                        </a>
+                        <span class="text-muted"><i class="far fa-comment me-2"></i>{{ post.total_comments }} Bình luận</span>
+                        <span class="ms-auto text-muted small"><i class="far fa-eye me-1"></i> {{ post.views }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-light fw-bold">Bình luận</div>
+                <div class="card-body">
+                    <form method="post" class="mb-4">
+                        {% csrf_token %}
+                        {{ form.content }}
+                        <div class="text-end mt-2">
+                            <button type="submit" class="btn btn-primary px-4">Gửi bình luận</button>
+                        </div>
+                    </form>
+
+                    {% for comment in comments %}
+                        <div class="d-flex mb-3">
+                            <div class="flex-shrink-0">
+                                <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center small" style="width: 32px; height: 32px;">
+                                    {{ comment.author.username|slice:":1"|upper }}
+                                </div>
+                            </div>
+                            <div class="ms-2 flex-grow-1">
+                                <div class="bg-light p-3 rounded-3">
+                                    <div class="fw-bold">{{ comment.author.username }}</div>
+                                    <div class="text-dark">{{ comment.content|linebreaksbr }}</div>
+                                </div>
+                                <div class="d-flex align-items-center mt-1 ms-1">
+                                    <small class="text-muted me-3">{{ comment.created_at|naturaltime }}</small>
+                                    <a href="#" class="text-decoration-none small fw-bold text-secondary" onclick="toggleReplyForm('reply-form-{{ comment.id }}'); return false;">Trả lời</a>
+                                </div>
+
+                                <div id="reply-form-{{ comment.id }}" class="mt-2 d-none">
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                                        <textarea name="content" class="form-control form-control-sm mb-2" rows="2" placeholder="Trả lời {{ comment.author.username }}..."></textarea>
+                                        <button type="submit" class="btn btn-sm btn-primary">Gửi phản hồi</button>
+                                    </form>
+                                </div>
+
+                                {% for reply in comment.replies.all %}
+                                    <div class="d-flex mt-3">
+                                        <div class="flex-shrink-0">
+                                            <div class="rounded-circle bg-light border text-secondary d-flex justify-content-center align-items-center small" style="width: 28px; height: 28px;">
+                                                {{ reply.author.username|slice:":1"|upper }}
+                                            </div>
+                                        </div>
+                                        <div class="ms-2">
+                                            <div class="bg-white border p-2 rounded-3">
+                                                <span class="fw-bold small">{{ reply.author.username }}</span>
+                                                <span class="text-dark small ms-1">{{ reply.content }}</span>
+                                            </div>
+                                            <small class="text-muted ms-1">{{ reply.created_at|naturaltime }}</small>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-center text-muted">Chưa có bình luận nào. Hãy là người đầu tiên!</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleReplyForm(id) {
+        var form = document.getElementById(id);
+        if (form.classList.contains('d-none')) {
+            form.classList.remove('d-none');
+        } else {
+            form.classList.add('d-none');
+        }
+    }
+</script>
+{% endblock %}

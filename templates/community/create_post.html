@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow border-0">
+                
+                <div class="card-header {% if target_group %}{% else %}{% endif %} text-white text-center py-3">
+                    <h4 class="mb-0 fw-bold">
+                        {% if target_group %}
+                            <i class="fas fa-users me-2"></i>Thảo luận trong nhóm
+                        {% else %}
+                            <i class="fas fa-pen-fancy me-2"></i>Tạo Bài Viết Mới
+                        {% endif %}
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+                    
+                    {% if target_group %}
+                        <div class="alert alert-success d-flex align-items-center mb-4">
+                            <i class="fas fa-info-circle me-3 fs-4"></i>
+                            <div>
+                                Bạn đang đăng bài vào nhóm: <strong>{{ target_group.name }}</strong>.
+                                <br><small class="fst-italic">Bài viết có thể cần Admin duyệt trước khi hiển thị với thành viên khác.</small>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-triangle me-1"></i> Vui lòng kiểm tra lại thông tin nhập.
+                            </div>
+                        {% endif %}
+
+                        {% if not target_group %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Chủ đề thảo luận <span class="text-danger">*</span></label>
+                                {{ form.topic }}
+                                <div class="form-text text-muted">Chọn chủ đề phù hợp giúp bài viết dễ dàng được tìm thấy.</div>
+                            </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tiêu đề bài viết <span class="text-danger">*</span></label>
+                            {{ form.title }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Nội dung chi tiết <span class="text-danger">*</span></label>
+                            {{ form.content }}
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn {% if target_group %}btn-success{% else %}btn-primary{% endif %} btn-lg fw-bold shadow-sm">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                {% if target_group %}Gửi bài vào nhóm{% else %}Đăng bài viết{% endif %}
+                            </button>
+                            
+                            {% if target_group %}
+                                <a href="{% url 'community:group_detail' target_group.slug %}" class="btn btn-light text-secondary">
+                                    <i class="fas fa-arrow-left me-1"></i> Hủy bỏ & Quay lại nhóm
+                                </a>
+                            {% else %}
+                                <a href="{% url 'community:dashboard' %}" class="btn btn-light text-secondary">
+                                    <i class="fas fa-times me-1"></i> Hủy bỏ
+                                </a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+/* static/css/knowledge_dashboard.css */
+
+/* =================================================================== */
+/* 1. KHAI BÁO BIẾN (Dùng lại từ file custom.css)
+/* =================================================================== */
+:root {
+    --primary: #00897b; 
+    --primary-dark: #00695c;
+    --primary-light: #e0f2f1;
+    --text-main: #37474f;
+    --border-color: #eceff1;
+    --radius-card: 16px; 
+    
+    --shadow-soft: 0 10px 30px -5px rgba(0, 137, 123, 0.08);
+    --shadow-hover: 0 15px 35px -5px rgba(0, 137, 123, 0.15);
+    --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* [NEW] STYLE NỀN GIẤY CHO TOÀN BỘ TRANG */
+body {
+    /* Đảm bảo nền màu nhạt */
+    background-color: #f9fbfd; 
+    /* Thêm họa tiết giấy mờ */
+    background-image: url("https://www.transparenttextures.com/patterns/paper.png") !important; 
+    color: var(--text-main);
+}
+
+/* =================================================================== */
+/* 2. HEADER & SEARCH BAR (Upgrade: Prominence)
+/* =================================================================== */
+
+.knowledge-hero {
+    /* Tạo gradient nhẹ nhàng ở phần hero (trên nền giấy) */
+    background: linear-gradient(180deg, var(--primary-light) 0%, #f9fbfd 100%) !important;
+    padding: 5rem 0 4rem;
+}
+
+/* Search Input */
+.knowledge-search input {
+    border: none;
+    background: #ffffff;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    height: 60px; /* Tăng chiều cao */
+    font-size: 1rem;
+    padding-left: 3.5rem !important;
+    transition: var(--transition);
+}
+
+.knowledge-search input:focus {
+    box-shadow: 0 8px 25px rgba(0, 137, 123, 0.15);
+    outline: none;
+}
+
+/* Icon Search */
+.knowledge-search .btn { 
+    color: var(--primary-dark); 
+    z-index: 2;
+    font-size: 1.3rem; 
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    transform: translateY(-50%);
+}
+
+/* =================================================================== */
+/* 3. CATEGORY CARDS (Upgrade: Transition & Shadow)
+/* =================================================================== */
+.category-card-grid {
+    border-radius: var(--radius-card) !important;
+    transition: var(--transition);
+    border: 1px solid var(--border-color);
+}
+
+.category-card-grid:hover {
+    transform: translateY(-5px); /* Bay lên nhẹ */
+    box-shadow: 0 12px 30px -5px rgba(0, 137, 123, 0.1) !important; /* Đổ bóng mạnh hơn */
+    border-color: transparent;
+}
+
+/* =================================================================== */
+/* 4. UTILITIES & ARTICLE CARDS
+/* =================================================================== */
+
+/* [NEW UTILITY] Màu thương hiệu để dùng thay cho primary */
+.text-brand-teal {
+    color: var(--primary) !important; 
+}
+.bg-brand-teal {
+    background-color: var(--primary) !important;
+}
+
+/* Màu tiêu đề và tiêu đề chính */
+.text-primary-dark { 
+    color: var(--primary-dark) !important; 
+}
+
+/* Hiệu ứng bay lên nhẹ cho card (Dùng cho category và video) */
+.hover-lift {
+    transition: var(--transition);
+}
+.hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover) !important;
+}
+
+/* Link Hover Color */
+.text-dark:hover.stretched-link {
+    color: var(--primary) !important;
+}
+
+/* Featured Article Image Corner */
+.col-md-4 img.object-fit-cover {
+    border-top-left-radius: var(--radius-card);
+    border-bottom-left-radius: var(--radius-card);
+}
+
+/* =================================================================== */
+/* 5. SIDEBAR (Quick Links Upgrade)
+/* =================================================================== */
+
+/* Base style cho Sidebar Links */
+.list-group-item-action {
+    border: none !important;
+    padding: 1rem 0; 
+    transition: var(--transition);
+    color: var(--text-main);
+}
+
+.list-group-item-action:hover {
+    background-color: var(--primary-light);
+    color: var(--primary-dark) !important;
+    padding-left: 10px; /* Hiệu ứng trượt */
+}
+
+/* Đảm bảo icon Quick Links có màu thương hiệu */
+.list-group-item-action i {
+    color: var(--primary);
+}

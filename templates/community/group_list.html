@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="bg-light py-5 mb-4">
+    <div class="container text-center">
+        <h1 class="fw-bold mb-3">Các Nhóm Cộng Đồng</h1>
+        <p class="text-muted lead mb-4">Kết nối với những gia đình cùng khu vực hoặc cùng mối quan tâm</p>
+        
+        <a href="{% url 'community:create_group' %}" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm">
+            <i class="fas fa-plus me-2"></i>Tạo Nhóm Mới
+        </a>
+    </div>
+</div>
+
+<div class="container pb-5">
+    
+    {% if user.is_authenticated and my_groups %}
+    <div class="mb-5">
+        <h4 class="fw-bold mb-4 ps-2 border-start border-4 border-success text-success">
+            <i class="fas fa-user-check me-2"></i>Nhóm Của Tôi
+        </h4>
+        <div class="row g-4">
+            {% for group in my_groups %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 border-top border-4 border-success bg-light bg-opacity-25">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            {% if group.cover_image %}
+                                <img src="{{ group.cover_image.url }}" class="rounded-circle me-3" width="50" height="50" style="object-fit: cover;">
+                            {% else %}
+                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-3 fs-4" style="width: 50px; height: 50px;">
+                                    {{ group.name|slice:":1" }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h5 class="card-title fw-bold mb-0">
+                                    <a href="{% url 'community:group_detail' group.slug %}" class="text-decoration-none text-dark stretched-link">
+                                        {{ group.name }}
+                                    </a>
+                                </h5>
+                                <small class="text-muted"><i class="fas fa-check-circle me-1 text-success"></i> Đã tham gia</small>
+                            </div>
+                        </div>
+                        <p class="card-text text-muted small line-clamp-2 mb-0">{{ group.description }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <hr class="my-5">
+    {% endif %}
+
+
+    <h4 class="fw-bold mb-4 ps-2 border-start border-4 border-primary">
+        <i class="fas fa-search-location me-2"></i>Khám Phá Nhóm Mới
+    </h4>
+
+    <div class="row g-4">
+        {% for group in groups %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0 hover-card">
+                <div class="position-relative" style="height: 140px; overflow: hidden; background-color: #e0f2f1;">
+                    {% if group.cover_image %}
+                        <img src="{{ group.cover_image.url }}" class="w-100 h-100" style="object-fit: cover;">
+                    {% else %}
+                        <div class="w-100 h-100 d-flex align-items-center justify-content-center text-secondary">
+                            <i class="fas fa-users fa-3x opacity-25"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <span class="badge bg-white text-dark position-absolute top-0 end-0 m-3 shadow-sm">
+                        {{ group.num_members }} thành viên
+                    </span>
+                    
+                    {% if group.privacy == 'private' %}
+                        <span class="badge bg-dark position-absolute top-0 start-0 m-3 shadow-sm">
+                            <i class="fas fa-lock"></i> Kín
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="card-body">
+                    <div class="mb-2">
+                        {% if group.is_official %}
+                            <span class="badge bg-primary me-1">Chính thức</span>
+                        {% endif %}
+                        <span class="badge bg-light text-dark border">{{ group.get_target_audience_display }}</span>
+                    </div>
+
+                    <h5 class="card-title fw-bold">
+                        <a href="{% url 'community:group_detail' group.slug %}" class="text-decoration-none text-dark stretched-link">
+                            {{ group.name }}
+                        </a>
+                    </h5>
+                    <p class="card-text text-muted small mb-2">
+                        <i class="fas fa-map-marker-alt me-1 text-danger"></i> {{ group.location|default:"Toàn quốc" }}
+                    </p>
+                    <p class="card-text text-secondary small line-clamp-2">{{ group.description }}</p>
+                </div>
+                
+                <div class="card-footer bg-white border-0 pt-0 pb-3">
+                    <a href="{% url 'community:group_detail' group.slug %}" class="btn btn-outline-success w-100 rounded-pill fw-bold">Truy cập</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

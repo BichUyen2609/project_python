@@ -53,9 +53,9 @@
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" href="#">
-            <i class="fas fa-book-open me-1"></i> Kiến thức
-        </a>
+    <a class="nav-link {% if request.resolver_match.app_name == 'knowledge' %}active{% endif %}" href="{% url 'knowledge:dashboard' %}">
+        <i class="fas fa-book-medical me-1"></i>Kiến thức
+    </a>
     </li>
 </ul>
                 <ul class="navbar-nav align-items-center">

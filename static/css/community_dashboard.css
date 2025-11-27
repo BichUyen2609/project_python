@@ -1,7 +1,7 @@
 /* static/css/community_dashboard.css */
 
 /* =================================================================== */
-/* 1. SETUP: THEME RUSTIC TEAL (Đồng bộ toàn dự án)
+/* 1. SETUP: THEME RUSTIC TEAL
 /* =================================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Playfair+Display:wght@700&display=swap');
 
@@ -17,7 +17,7 @@
     --border-color: #eceff1;
     
     /* Shapes */
-    --radius-card: 20px;
+    --radius-card: 16px;
     --radius-pill: 50px;
     
     /* Effects */
@@ -41,25 +41,28 @@ h1, h2, h3, h4, h5, h6 {
     letter-spacing: -0.5px;
 }
 
+a {
+    transition: var(--transition);
+}
+
 /* =================================================================== */
-/* 2. HERO SECTION & BLOB LOGO (Đồng bộ Hành trình)
+/* 2. HERO SECTION & BLOB LOGO
 /* =================================================================== */
 .hero-section {
     position: relative;
-    /* Gradient nhẹ nhàng */
     background: linear-gradient(180deg, var(--primary-light) 0%, #f9fbfd 100%) !important;
-    padding: 6rem 0 5rem;
+    padding: 5rem 0 4rem;
     text-align: center;
     overflow: hidden;
     border-bottom: none;
 }
 
-/* LOGO BLOB (Hình giọt nước động - To đẹp) */
+/* LOGO BLOB */
 .icon-wrapper {
-    width: 90px;  /* [ĐIỀU CHỈNH] Nhỏ lại cho cân đối */
+    width: 90px;
     height: 90px;
     background: #ffffff;
-    color: var(--primary); /* Màu cam san hô (giống icon trái tim) */
+    color: var(--primary);
     
     display: flex;
     align-items: center;
@@ -69,15 +72,12 @@ h1, h2, h3, h4, h5, h6 {
     box-shadow: 0 10px 25px rgba(0, 137, 123, 0.15);
     border: none;
     
-    /* Hình dạng Blob */
     border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
     animation: blob-bounce 6s ease-in-out infinite;
     transition: var(--transition);
 }
 
-.icon-wrapper i {
-    font-size: 2rem; /* Icon nhỏ lại tương ứng */
-}
+.icon-wrapper i { font-size: 2.5rem; }
 
 .icon-wrapper:hover {
     transform: scale(1.05);
@@ -105,9 +105,9 @@ h1, h2, h3, h4, h5, h6 {
     border: none;
     background: #ffffff;
     box-shadow: 0 5px 20px rgba(0,0,0,0.05);
-    height: 60px;
-    font-size: 1.05rem;
-    padding-left: 3.5rem !important;
+    height: 55px;
+    font-size: 1rem;
+    padding-left: 3rem !important;
     transition: var(--transition);
 }
 
@@ -119,11 +119,10 @@ h1, h2, h3, h4, h5, h6 {
 .search-box i { 
     color: var(--primary); 
     z-index: 2;
-    font-size: 1.2rem;
 }
 
 /* =================================================================== */
-/* 3. TOPIC CARDS (Grid 4 ô)
+/* 3. TOPIC CARDS
 /* =================================================================== */
 .card {
     border: 1px solid var(--border-color);
@@ -134,7 +133,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .hover-card:hover {
-    transform: translateY(-8px);
+    transform: translateY(-5px);
     box-shadow: var(--shadow-hover) !important;
     border-color: transparent;
 }
@@ -151,21 +150,35 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* =================================================================== */
-/* 4. POST LIST
+/* 4. POST LIST & BADGES (UPDATED)
 /* =================================================================== */
+/* Badge cho Topic */
 .badge-topic {
     background-color: var(--primary-light);
     color: var(--primary-dark);
     font-weight: 700;
     border: 1px solid rgba(0, 137, 123, 0.1);
-    padding: 6px 14px;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+}
+
+/* [NEW] Override bg-success của Bootstrap để hợp theme hơn cho Group Badge */
+.bg-success {
+    background-color: #e8f5e9 !important; /* Xanh lá nhạt */
+    color: #2e7d32 !important;            /* Chữ xanh đậm */
+    border: 1px solid #c8e6c9;
 }
 
 .stretched-link {
     color: var(--text-main);
     transition: 0.2s;
 }
-.stretched-link:hover { color: var(--primary); }
+
+/* [NEW] Hiệu ứng hover cho link tiêu đề */
+.hover-primary:hover { 
+    color: var(--primary) !important;
+    text-decoration: underline !important;
+}
 
 .avatar-circle {
     font-family: 'Quicksand', sans-serif;
@@ -183,23 +196,26 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* =================================================================== */
-/* 5. SIDEBAR (Sticky)
+/* 5. SIDEBAR & WIDGETS (UPDATED)
 /* =================================================================== */
+/* Sticky Sidebar */
 .col-lg-4 {
+    /* position: sticky; không hoạt động tốt nếu cha là flex, cần check layout cha */
+    /* Dùng cách dưới nếu muốn sticky */
+    align-self: start; 
     position: sticky;
-    top: 20px; 
-    height: fit-content;
+    top: 20px;
     z-index: 10;
 }
 
 .card-header {
     border-bottom: 1px dashed var(--border-color) !important;
     background: transparent;
-    padding-top: 1.25rem;
-    padding-bottom: 1rem;
+    padding-top: 1rem;
+    padding-bottom: 0.8rem;
 }
 
-.card-header h6 { margin-bottom: 0; color: var(--primary); font-size: 1.1rem; }
+.card-header h6 { margin-bottom: 0; color: var(--primary); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.5px; }
 
 .stat-value {
     font-family: 'Quicksand', sans-serif;
@@ -208,38 +224,66 @@ h1, h2, h3, h4, h5, h6 {
     color: var(--text-main);
 }
 
+/* [NEW] Style cho List Group (Widget Nhóm) */
+.list-group-item {
+    border: none; /* Bỏ viền mặc định */
+    padding: 0.75rem 0.5rem;
+    margin-bottom: 4px;
+    border-radius: 8px !important;
+    transition: var(--transition);
+}
+
+.list-group-item:hover {
+    background-color: var(--primary-light);
+    transform: translateX(5px); /* Hiệu ứng trượt nhẹ */
+}
+
+/* Style cho danh sách sự kiện bên phải */
 .event-item {
     border-bottom: 1px dashed #eee;
-    padding-bottom: 1rem;
-    margin-bottom: 1rem;
+    padding-bottom: 0.8rem;
+    margin-bottom: 0.8rem;
     transition: var(--transition);
 }
 .event-item:last-child {
     border-bottom: none; padding-bottom: 0; margin-bottom: 0;
 }
-.event-item:hover { padding-left: 5px; }
+.event-item:hover { transform: translateX(3px); }
 
 /* =================================================================== */
-/* 6. BUTTONS & BADGES
+/* 6. BUTTONS & UI ELEMENTS
 /* =================================================================== */
 .btn-primary {
     background-color: var(--primary);
     border: none;
     font-weight: 600;
-    padding: 10px 25px;
-    box-shadow: 0 4px 15px rgba(0, 137, 123, 0.3);
+    padding: 8px 20px;
+    box-shadow: 0 4px 15px rgba(0, 137, 123, 0.2);
     transition: var(--transition);
 }
 
 .btn-primary:hover {
     background-color: var(--primary-dark);
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 137, 123, 0.4);
+    box-shadow: 0 6px 20px rgba(0, 137, 123, 0.3);
+}
+
+/* Custom cho nút Tham gia nhóm (Màu trắng) */
+.btn-outline-dark {
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    font-weight: 600;
+}
+.btn-outline-dark:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: #fff;
+    transform: translateY(-2px);
 }
 
 .btn-outline-primary {
     color: var(--primary);
-    border: 2px solid var(--primary);
+    border: 1px solid var(--primary);
     font-weight: 600;
 }
 .btn-outline-primary:hover {
@@ -247,21 +291,9 @@ h1, h2, h3, h4, h5, h6 {
     color: #fff;
 }
 
-.badge-online {
-    background-color: #e3f2fd; color: #1976d2;
-    border: 1px solid #bbdefb; border-radius: 6px; padding: 4px 10px;
-}
-
-.badge-offline {
-    background-color: #e8f5e9; color: #2e7d32;
-    border: 1px solid #c8e6c9; border-radius: 6px; padding: 4px 10px;
-}
-
 /* Mobile Responsive */
 @media (max-width: 991px) {
     .hero-section { padding-top: 3rem; padding-bottom: 2rem; }
-    .icon-wrapper { width: 100px; height: 100px; }
-    .icon-wrapper i { font-size: 2.5rem; }
-    h2.fw-bold { font-size: 1.8rem; }
-    .col-lg-4 { position: static; }
+    .icon-wrapper { width: 80px; height: 80px; }
+    .col-lg-4 { position: static; margin-top: 2rem; }
 }

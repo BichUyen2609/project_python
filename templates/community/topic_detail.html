@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="bg-light py-5 border-bottom mb-4">
+    <div class="container">
+        <div class="d-flex align-items-center">
+            <div class="rounded-circle me-4 d-flex align-items-center justify-content-center shadow-sm" 
+                 style="background-color: {{ topic.color }}20; color: {{ topic.color }}; width: 80px; height: 80px; font-size: 2rem;">
+                <i class="{{ topic.icon_class }}"></i>
+            </div>
+            <div>
+                <h1 class="fw-bold mb-2" style="color: {{ topic.color }}">{{ topic.name }}</h1>
+                <p class="text-muted lead mb-0">{{ topic.description }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <h5 class="fw-bold mb-4 ps-2 border-start border-4" style="border-color: {{ topic.color }} !important;">
+                Bài viết mới nhất
+            </h5>
+
+            {% for post in posts %}
+            <div class="card border-0 shadow-sm mb-3 hover-card">
+                <div class="card-body">
+                    <div class="d-flex mb-2 align-items-center">
+                        <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-size: 14px;">
+                            {{ post.author.username|slice:":1"|upper }}
+                        </div>
+                        <div>
+                            <span class="fw-bold text-dark">{{ post.author.username }}</span>
+                            <span class="text-muted small mx-1">•</span>
+                            <small class="text-muted">{{ post.created_at|naturaltime }}</small>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold">
+                        <a href="{% url 'community:post_detail' post.slug %}" class="text-decoration-none text-dark stretched-link">
+                            {{ post.title }}
+                        </a>
+                    </h5>
+                    <p class="text-muted text-truncate">{{ post.summary|default:post.content|truncatewords:30 }}</p>
+
+                    <div class="d-flex text-muted small mt-3">
+                        <span class="me-3"><i class="far fa-heart me-1"></i> {{ post.total_likes }}</span>
+                        <span><i class="far fa-comment me-1"></i> {{ post.comment_count }} bình luận</span>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+                <div class="alert alert-light text-center">Chưa có bài viết nào trong chủ đề này.</div>
+            {% endfor %}
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Chủ đề khác</h6>
+                    <a href="{% url 'community:dashboard' %}" class="btn btn-outline-primary w-100">Quay lại Cộng đồng</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

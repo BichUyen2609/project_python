@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="bg-white border-bottom shadow-sm">
+    <div class="container py-4">
+        <div class="row align-items-center">
+            <div class="col-md-9 d-flex align-items-center">
+                {% if group.cover_image %}
+                    <img src="{{ group.cover_image.url }}" class="rounded me-4 shadow-sm" width="100" height="100" style="object-fit: cover;">
+                {% else %}
+                    <div class="rounded me-4 bg-secondary d-flex align-items-center justify-content-center text-white h1 mb-0 shadow-sm" style="width: 100px; height: 100px;">
+                        {{ group.name|slice:":1" }}
+                    </div>
+                {% endif %}
+                
+                <div>
+                    <div class="mb-1">
+                        {% if group.privacy == 'public' %}
+                            <span class="badge bg-success"><i class="fas fa-globe me-1"></i>Công khai</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark"><i class="fas fa-lock me-1"></i>Riêng tư</span>
+                        {% endif %}
+                        
+                        {% if group.is_official %}
+                            <span class="badge bg-primary"><i class="fas fa-check-circle me-1"></i>Chính thức</span>
+                        {% endif %}
+                        
+                        <span class="badge bg-light text-dark border">{{ group.get_target_audience_display }}</span>
+                    </div>
+                    
+                    <h2 class="fw-bold mb-1">{{ group.name }}</h2>
+                    <p class="text-muted mb-1 small">
+                        <i class="fas fa-map-marker-alt me-1"></i> {{ group.location|default:"Toàn quốc" }} • 
+                        <span class="fw-bold text-dark">{{ group.member_count }}</span> thành viên
+                    </p>
+                    <p class="mb-0 text-secondary">{{ group.description }}</p>
+                </div>
+            </div>
+
+            <div class="col-md-3 text-md-end mt-3 mt-md-0">
+                {% if is_member %}
+                    <div class="dropdown">
+                        <button class="btn btn-outline-success dropdown-toggle fw-bold" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-check me-1"></i>Đã tham gia
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item text-danger" href="{% url 'community:leave_group' group.slug %}" onclick="return confirm('Bạn có chắc muốn rời nhóm?')">Rời nhóm</a></li>
+                        </ul>
+                    </div>
+                {% elif membership_status == 'pending' %}
+                    <button class="btn btn-secondary w-100" disabled>
+                        <i class="fas fa-clock me-1"></i>Đang chờ duyệt
+                    </button>
+                {% else %}
+                    <a href="{% url 'community:join_group' group.slug %}" class="btn btn-success w-100 fw-bold shadow-sm">
+                        Tham gia nhóm
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            
+            {% if is_admin %}
+                {% if pending_members or pending_posts %}
+                <div class="card border-warning mb-4 bg-warning bg-opacity-10">
+                    <div class="card-header bg-warning text-dark fw-bold border-warning">
+                        <i class="fas fa-user-shield me-2"></i>Khu vực Quản trị Nhóm
+                    </div>
+                    <div class="card-body">
+                        
+                        {% if pending_members %}
+                            <h6 class="fw-bold text-dark border-bottom border-warning pb-2">
+                                <i class="fas fa-user-plus me-2"></i>Thành viên chờ duyệt ({{ pending_members|length }})
+                            </h6>
+                            <div class="list-group list-group-flush mb-4">
+                                {% for mem in pending_members %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
+                                    <div>
+                                        <span class="fw-bold">{{ mem.user.username }}</span>
+                                        <br>
+                                        <small class="text-muted">Xin vào: {{ mem.joined_at|timesince }} trước</small>
+                                    </div>
+                                    <a href="{% url 'community:approve_member' group.slug mem.user.id %}" class="btn btn-sm btn-primary fw-bold">
+                                        <i class="fas fa-check me-1"></i>Duyệt
+                                    </a>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {% if pending_posts %}
+                            <h6 class="fw-bold text-dark border-bottom border-warning pb-2">
+                                <i class="fas fa-file-signature me-2"></i>Bài viết chờ duyệt ({{ pending_posts|length }})
+                            </h6>
+                            <div class="list-group list-group-flush">
+                                {% for p_post in pending_posts %}
+                                <div class="list-group-item bg-transparent px-0">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <a href="{% url 'community:post_detail' p_post.slug %}" class="fw-bold text-dark text-decoration-none">
+                                                {{ p_post.title|default:"(Không tiêu đề)" }}
+                                            </a>
+                                            <br>
+                                            <small class="text-muted">
+                                                Đăng bởi: <strong>{{ p_post.author.username }}</strong> • {{ p_post.created_at|timesince }} trước
+                                            </small>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a href="{% url 'community:post_detail' p_post.slug %}" class="btn btn-sm btn-outline-dark">Xem</a>
+                                            <a href="{% url 'community:approve_group_post' p_post.id %}" class="btn btn-sm btn-success fw-bold">
+                                                <i class="fas fa-check"></i> Duyệt
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+            {% if show_content %}
+                
+                {% if is_member %}
+                <div class="card shadow-sm mb-4 border-0">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="rounded-circle bg-light text-secondary d-flex justify-content-center align-items-center me-3" style="width: 40px; height: 40px;">
+                            <i class="fas fa-pen"></i>
+                        </div>
+                        <a href="{% url 'community:create_post' %}?group={{ group.slug }}" class="form-control rounded-pill bg-light text-decoration-none text-muted" style="cursor: text;">
+                            Bạn muốn chia sẻ điều gì với nhóm?
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <h5 class="fw-bold mb-3">Thảo luận</h5>
+                {% for post in posts %}
+                    <div class="card shadow-sm mb-3 border-0">
+                        <div class="card-body">
+                            <div class="d-flex mb-2 align-items-center">
+                                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-size: 12px;">
+                                    {{ post.author.username|slice:":1"|upper }}
+                                </div>
+                                <div>
+                                    <span class="fw-bold text-dark">{{ post.author.username }}</span>
+                                    <span class="text-muted small mx-1">•</span>
+                                    <small class="text-muted">{{ post.created_at|naturaltime }}</small>
+                                </div>
+                            </div>
+
+                            <a href="{% url 'community:post_detail' post.slug %}" class="text-decoration-none text-dark">
+                                <h5 class="fw-bold">{{ post.title }}</h5>
+                                <p class="text-secondary mb-2">{{ post.summary|default:post.content|truncatewords:40 }}</p>
+                            </a>
+                            
+                            <div class="border-top pt-2 mt-2 d-flex text-muted small">
+                                <span class="me-3"><i class="far fa-heart me-1"></i> {{ post.total_likes }}</span>
+                                <span><i class="far fa-comment me-1"></i> {{ post.comment_count }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-center py-5 text-muted bg-light rounded">
+                        <i class="far fa-comments fa-3x mb-3 text-secondary"></i>
+                        <p>Chưa có thảo luận nào. Hãy là người mở đầu!</p>
+                    </div>
+                {% endfor %}
+
+            {% else %}
+                <div class="alert alert-secondary text-center py-5">
+                    <i class="fas fa-lock fa-3x mb-3 text-secondary"></i>
+                    <h4>Nội dung riêng tư</h4>
+                    <p>Đây là nhóm Riêng tư. Bạn cần tham gia nhóm và được Admin duyệt để xem các bài thảo luận.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-2">Giới thiệu</h6>
+                    <p class="small text-muted mb-3">{{ group.description }}</p>
+                    <hr>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><i class="fas fa-users text-primary me-2 w-20"></i>Dành cho: <strong>{{ group.get_target_audience_display }}</strong></li>
+                        <li class="mb-2"><i class="fas fa-user-shield text-warning me-2 w-20"></i>Admin: <strong>{{ group.created_by.username }}</strong></li>
+                        <li><i class="fas fa-calendar-alt text-success me-2 w-20"></i>Thành lập: {{ group.created_at|date:"d/m/Y" }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

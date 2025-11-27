@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Ngân hàng Kiến thức - Trái Tim Dũng Cảm{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/knowledge_dashboard.css' %} ?v=1.1">
+    <style>
+        /* [NEW] Định nghĩa màu thương hiệu custom để không dùng primary */
+        .text-brand-teal { color: #00897b !important; }
+        .bg-brand-teal { background-color: #00897b !important; }
+        .btn-brand { background-color: #00897b; border-color: #00897b; color: white; transition: all 0.3s; }
+        .btn-brand:hover { background-color: #00695c; border-color: #00695c; color: white; }
+        .btn-outline-brand { color: #00897b; border-color: #00897b; }
+        .btn-outline-brand:hover { background-color: #00897b; color: white; }
+    </style>
+{% endblock extra_head %}
+{% block content %}
+<div class="bg-light py-5 mb-5 border-bottom">
+    <div class="container text-center">
+        <h1 class="fw-bold mb-3" style="color: #00695c;">Ngân Hàng Kiến Thức</h1>
+        <p class="text-muted lead mb-4">Thông tin y khoa, hướng dẫn chăm sóc và chia sẻ kinh nghiệm chính thống</p>
+        
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6 knowledge-search">
+                <form method="GET" class="position-relative">
+                    <input type="text" name="q" class="form-control form-control-lg rounded-pill ps-5 shadow-sm border-0" 
+                           placeholder="Tìm kiếm tài liệu, video, bệnh lý..." value="{{ query|default:'' }}">
+                    <button type="submit" class="btn position-absolute top-50 start-0 translate-middle-y ms-3 border-0 bg-transparent">
+                        <i class="fas fa-search text-muted"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    
+    {% if query %}
+        <h4 class="mb-4">Kết quả tìm kiếm cho: "<strong>{{ query }}</strong>" ({{ search_results.count }})</h4>
+        
+        <div class="row g-4">
+            {% for article in search_results.articles %}
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <span class="badge bg-light text-dark mb-2 border">{{ article.category.name }}</span>
+                        <h5 class="card-title fw-bold">
+                            <a href="{{ article.get_absolute_url }}" class="text-decoration-none text-dark">{{ article.title }}</a>
+                        </h5>
+                        <p class="text-muted small mb-0">{{ article.summary|truncatewords:30 }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            {% for video in search_results.videos %}
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="flex-shrink-0 me-3">
+                            <i class="fas fa-play-circle fa-3x text-danger"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1"><a href="{% url 'knowledge:video_detail' video.slug %}" class="text-dark text-decoration-none">{{ video.title }}</a></h6>
+                            <small class="text-muted">{{ video.speaker }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            {% if search_results.count == 0 %}
+                <div class="alert alert-warning text-center">Không tìm thấy kết quả nào phù hợp.</div>
+            {% endif %}
+        </div>
+        
+        <div class="text-center mt-5">
+            <a href="{% url 'knowledge:dashboard' %}" class="btn btn-outline-brand rounded-pill">Quay lại trang chủ</a>
+        </div>
+
+    {% else %}
+    <div class="row g-4 mb-5">
+        {% for cat in categories %}
+        <div class="col-md-6 col-lg-3">
+            <a href="{% url 'knowledge:category_detail' cat.slug %}" class="card h-100 border-0 shadow-sm hover-lift text-decoration-none text-dark text-center py-4 category-card-grid">
+                <div class="card-body">
+                    <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" 
+                         style="width: 60px; height: 60px; background-color: {{ cat.color }}20; color: {{ cat.color }};">
+                        <i class="{{ cat.icon_class }} fs-3"></i>
+                    </div>
+                    <h6 class="fw-bold mb-1">{{ cat.name }}</h6>
+                    <small class="text-muted">{{ cat.article_count }} tài liệu</small>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row g-5">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center mb-4 border-bottom pb-2">
+                <h4 class="fw-bold mb-0 text-primary-dark"><i class="fas fa-star text-warning me-2"></i>Bài Viết Nổi Bật</h4>
+            </div>
+
+            {% for article in featured_articles %}
+            <div class="card border-0 shadow-sm mb-4 overflow-hidden hover-shadow">
+                <div class="row g-0">
+                    <div class="col-md-4 position-relative">
+                        {% if article.thumbnail %}
+                            <img src="{{ article.thumbnail.url }}" class="img-fluid h-100 object-fit-cover w-100" style="min-height: 180px;" alt="...">
+                        {% else %}
+                            <div class="bg-light h-100 w-100 d-flex align-items-center justify-content-center text-muted">
+                                <i class="fas fa-image fa-3x opacity-25"></i>
+                            </div>
+                        {% endif %}
+                        <span class="badge bg-brand-teal position-absolute top-0 start-0 m-2">{{ article.category.name }}</span>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold mb-2">
+                                <a href="{{ article.get_absolute_url }}" class="text-decoration-none text-dark stretched-link">{{ article.title }}</a>
+                            </h5>
+                            <p class="card-text text-muted small mb-3">{{ article.summary|truncatewords:25 }}</p>
+                            <div class="d-flex align-items-center small text-muted">
+                                {% if article.author.profile.full_name %}
+                                    <span class="fw-bold me-3"><i class="fas fa-user-md me-1"></i>{{ article.author.profile.full_name }}</span>
+                                {% else %}
+                                    <span class="fw-bold me-3"><i class="fas fa-user-edit me-1"></i>{{ article.author.username }}</span>
+                                {% endif %}
+                                <span><i class="far fa-clock me-1"></i>{{ article.reading_time }} phút đọc</span>
+                                <span class="ms-auto"><i class="far fa-eye me-1"></i>{{ article.views }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="d-flex align-items-center mb-4 mt-5 border-bottom pb-2">
+                <h4 class="fw-bold mb-0 text-primary-dark"><i class="fas fa-video text-danger me-2"></i>Video Mới Nhất</h4>
+            </div>
+            <div class="row g-3">
+                {% for video in recent_videos %}
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="position-relative">
+                            {% if video.thumbnail %}
+                                <img src="{{ video.thumbnail.url }}" class="card-img-top" style="height: 180px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-dark card-img-top d-flex align-items-center justify-content-center" style="height: 180px;">
+                                    <i class="fas fa-play fa-3x text-white"></i>
+                                </div>
+                            {% endif %}
+                            <span class="badge bg-dark bg-opacity-75 position-absolute bottom-0 end-0 m-2">{{ video.duration }}</span>
+                            <a href="{% url 'knowledge:video_detail' video.slug %}" class="stretched-link"></a>
+                        </div>
+                        <div class="card-body p-3">
+                            <h6 class="card-title fw-bold text-truncate">{{ video.title }}</h6>
+                            <small class="text-muted"><i class="fas fa-microphone me-1"></i>{{ video.speaker }}</small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm bg-white mb-4">
+                <div class="card-header bg-white fw-bold py-3 border-bottom-0">
+                    <i class="fas fa-link text-brand-teal me-2"></i>Liên Kết Nhanh
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for link in quick_links %}
+                    <a href="{{ link.url }}" target="_blank" class="list-group-item list-group-item-action border-0 px-3 py-3 d-flex align-items-center">
+                        <i class="fas fa-chevron-right text-secondary me-3 small"></i>
+                        {{ link.title }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card border-0 bg-brand-teal text-white text-center p-4 rounded-3 shadow-sm">
+                <i class="fas fa-hand-holding-heart fa-3x mb-3"></i>
+                <p>Bạn là chuyên gia y tế?</p>
+                <p class="small opacity-75">Hãy đóng góp kiến thức để giúp đỡ cộng đồng trái tim dũng cảm.</p>
+                <button class="btn btn-light text-brand-teal fw-bold rounded-pill btn-sm">Đăng ký cộng tác</button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .text-primary-dark { color: #00695c; }
+    .hover-lift:hover { transform: translateY(-5px); transition: transform 0.2s; }
+    .hover-shadow:hover { box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; transition: box-shadow 0.2s; }
+    .object-fit-cover { object-fit: cover; }
+</style>
+{% endblock %}

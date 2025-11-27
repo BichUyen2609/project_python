@@ -2,26 +2,28 @@
 {% load static %}
 {% load humanize %}
 
-{% block title %}Cộng Đồng Hỗ Trợ{% endblock %}
+{% block title %}Cộng Đồng Hỗ Trợ - Trái Tim Dũng Cảm{% endblock %}
 
 {% block extra_head %}
-    <link rel="stylesheet" href="{% static 'css/community_dashboard.css' %}?v=1.1">
+    <link rel="stylesheet" href="{% static 'css/community_dashboard.css' %}?v=1.3">
 {% endblock %}
 
 {% block content %}
-<div class="hero-section py-5 text-center mb-5">
+<div class="hero-section py-5 text-center mb-5 bg-light">
     <div class="container">
-  <div class="icon-wrapper mb-3 mx-auto bg-white rounded-circle d-flex align-items-center justify-content-center">
-    <i class="fas fa-users"></i>
-</div>
+        <div class="icon-wrapper mb-3 mx-auto bg-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 80px; height: 80px; font-size: 32px;">
+            <i class="fas fa-users text"></i>
+        </div>
         <h1 class="fw-bold mb-2">Cộng Đồng Hỗ Trợ</h1>
         <p class="text-muted mb-4">Kết nối, chia sẻ và cùng nhau vượt qua khó khăn</p>
         
         <div class="d-flex justify-content-center gap-2">
-            <a href="{% url 'community:create_post' %}" class="btn btn-primary px-4 rounded-pill">
+            <a href="{% url 'community:create_post' %}" class="btn btn-primary px-4 rounded-pill fw-bold">
                 <i class="fas fa-plus me-2"></i> Tạo bài viết
             </a>
-            <button class="btn btn-outline-dark px-4 rounded-pill bg-white border-0 shadow-sm">Tham gia nhóm</button>
+            <a href="{% url 'community:group_list' %}" class="btn btn-outline-dark px-4 rounded-pill bg-white border-0 shadow-sm fw-bold">
+                <i class="fas fa-users me-2"></i> Danh sách nhóm
+            </a>
         </div>
     </div>
 </div>
@@ -29,29 +31,34 @@
 <div class="container pb-5">
     <div class="row justify-content-center mb-5">
         <div class="col-md-8 search-box">
-            <form class="position-relative">
-                <input type="text" name="q" class="form-control rounded-pill ps-5" placeholder="Tìm kiếm bài viết, chủ đề...">
+            <form class="position-relative" method="GET">
+                <input type="text" name="q" class="form-control rounded-pill ps-5 py-2 shadow-sm border-0" placeholder="Tìm kiếm bài viết, chủ đề..." value="{{ request.GET.q }}">
                 <i class="fas fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted fs-5"></i>
             </form>
         </div>
     </div>
 
-    <h4 class="fw-bold mb-4 ps-2 border-start border-4 border-primary">&nbsp;Diễn Đàn Thảo Luận</h4>
+    {% if not request.GET.q %}
+    <div class="d-flex align-items-center mb-4 ps-2 border-start border-4 border-primary">
+        <h4 class="fw-bold mb-0">Chủ Đề Thảo Luận</h4>
+    </div>
     <div class="row g-4 mb-5">
         {% for topic in topics %}
-        <div class="col-md-6 col-lg-6">
-            <div class="card h-100 bg-white border-0 shadow-sm">
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 bg-white border-0 shadow-sm hover-card">
                 <div class="card-body p-4">
                     <div class="d-flex align-items-start">
-                        <div class="rounded-circle p-3 me-3 topic-icon d-flex align-items-center justify-content-center" 
-                             style="background-color: {{ topic.color }}15; color: {{ topic.color }}; width: 56px; height: 56px;">
+                        <div class="rounded-circle me-3 topic-icon d-flex align-items-center justify-content-center flex-shrink-0" 
+                             style="background-color: {{ topic.color }}15; color: {{ topic.color }}; width: 50px; height: 50px;">
                             <i class="{{ topic.icon_class }} fs-4"></i>
                         </div>
                         <div class="flex-grow-1">
-                            <h5 class="fw-bold mb-1">{{ topic.name }}</h5>
-                            <p class="text-muted small mb-3 line-clamp-2">{{ topic.description }}</p>
+                            <a href="{% url 'community:topic_detail' topic.slug %}" class="text-decoration-none text-dark stretched-link">
+                                <h5 class="fw-bold mb-1">{{ topic.name }}</h5>
+                            </a>
+                            <p class="text-muted small mb-2 line-clamp-2">{{ topic.description }}</p>
                             <div class="d-flex text-muted small fw-bold">
-                                <span class="me-3"><i class="fas fa-file-alt me-1"></i> {{ topic.post_count }} bài viết</span>
+                                <span><i class="fas fa-file-alt me-1"></i> {{ topic.posts.count }} bài viết</span>
                             </div>
                         </div>
                     </div>
@@ -60,38 +67,55 @@
         </div>
         {% endfor %}
     </div>
+    {% endif %}
 
     <div class="row g-4">
         <div class="col-lg-8">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h4 class="fw-bold mb-0 text-dark ps-2 border-start border-4 border-primary">&nbsp;Bài Viết Mới Nhất</h4>
+                <h4 class="fw-bold mb-0 text-dark ps-2 border-start border-4 border-primary">
+                    {% if request.GET.q %}Kết quả tìm kiếm{% else %}Bài Viết Mới Nhất{% endif %}
+                </h4>
             </div>
 
             {% for post in recent_posts %}
             <div class="card border-0 shadow-sm mb-3 p-3">
                 <div class="card-body">
                     <div class="mb-2">
-                        <span class="badge badge-topic rounded-pill px-3 py-1">{{ post.topic.name }}</span>
+                        {% if post.group %}
+                            <a href="{% url 'community:group_detail' post.group.slug %}" class="badge bg-success text-decoration-none rounded-pill px-3 py-1">
+                                <i class="fas fa-users me-1"></i> Nhóm: {{ post.group.name }}
+                            </a>
+                        {% elif post.topic %}
+                            <a href="{% url 'community:topic_detail' post.topic.slug %}" class="badge badge-topic text-decoration-none rounded-pill px-3 py-1 bg-light text-primary border border-primary">
+                                {{ post.topic.name }}
+                            </a>
+                        {% endif %}
+
                         {% if post.is_pinned %}
                             <span class="badge bg-warning text-dark rounded-pill ms-1"><i class="fas fa-thumbtack me-1"></i> Nổi bật</span>
                         {% endif %}
                     </div>
+
                     <h5 class="fw-bold my-2">
-                        <a href="{% url 'community:post_detail' post.pk %}" class="text-decoration-none stretched-link">{{ post.title }}</a>
+                        <a href="{% url 'community:post_detail' post.slug %}" class="text-decoration-none text-dark stretched-link hover-primary">
+                            {{ post.title }}
+                        </a>
                     </h5>
-                    <p class="text-muted small mb-3 text-truncate">{{ post.content|truncatewords:25 }}</p>
+                    <p class="text-muted small mb-3 text-truncate">
+                        {{ post.summary|default:post.content|truncatewords:30 }}
+                    </p>
                     
                     <div class="d-flex align-items-center justify-content-between border-top pt-3">
                         <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-2 avatar-circle" style="width: 32px; height: 32px; font-size: 14px;">
-                                {{ post.author.first_name|slice:":1"|default:"U" }}
+                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-size: 14px;">
+                                {{ post.author.username|slice:":1"|upper }}
                             </div>
                             <div class="lh-1">
-                                <small class="fw-bold d-block text-dark">{{ post.author.first_name|default:post.author.username }}</small>
-                                <small class="text-muted" style="font-size: 0.75rem;">{{ post.created_at|timesince }} trước</small>
+                                <small class="fw-bold d-block text-dark">{{ post.author.username }}</small>
+                                <small class="text-muted" style="font-size: 0.75rem;">{{ post.created_at|naturaltime }}</small>
                             </div>
                         </div>
-                        <div class="text-muted small">
+                        <div class="text-muted small position-relative" style="z-index: 2;">
                             <span class="me-3"><i class="far fa-comment me-1"></i> {{ post.comment_count }}</span>
                             <span class="me-3"><i class="far fa-heart me-1"></i> {{ post.total_likes }}</span>
                             <span><i class="far fa-eye me-1"></i> {{ post.views }}</span>
@@ -100,60 +124,127 @@
                 </div>
             </div>
             {% empty %}
-                <div class="text-center py-5 text-muted">
+                <div class="text-center py-5 text-muted bg-light rounded shadow-sm">
                     <i class="far fa-newspaper fs-1 mb-3"></i>
-                    <p>Chưa có bài viết nào. Hãy là người đầu tiên!</p>
+                    <p>Chưa có bài viết nào phù hợp.</p>
+                    <a href="{% url 'community:create_post' %}" class="btn btn-sm btn-primary mt-2">Viết bài ngay</a>
                 </div>
             {% endfor %}
         </div>
 
         <div class="col-lg-4">
+            
             <div class="card border-0 shadow-sm mb-4 bg-white">
-                <div class="card-header pt-3 pb-2">
-                    <h6 class="fw-bold"><i class="fas fa-chart-pie me-2"></i>Thống Kê</h6>
+                <div class="card-header pt-3 pb-2 bg-white border-bottom-0">
+                    <h6 class="fw-bold mb-0"><i class="fas fa-users text-success me-2"></i>Nhóm Nổi Bật</h6>
+                </div>
+                <div class="list-group list-group-flush px-2 pb-2">
+                    {% for group in featured_groups %}
+                    <a href="{% url 'community:group_detail' group.slug %}" class="list-group-item list-group-item-action border-0 rounded d-flex align-items-center mb-1">
+                        {% if group.cover_image %}
+                            <img src="{{ group.cover_image.url }}" class="rounded-circle me-2" width="36" height="36" style="object-fit: cover;">
+                        {% else %}
+                            <div class="rounded-circle bg-secondary me-2 d-flex align-items-center justify-content-center text-white small" style="width: 36px; height: 36px;">
+                                {{ group.name|slice:":1" }}
+                            </div>
+                        {% endif %}
+                        <div class="flex-grow-1 overflow-hidden">
+                            <div class="fw-bold text-truncate">{{ group.name }}</div>
+                            <small class="text-muted">{{ group.num_members }} thành viên</small>
+                        </div>
+                        <i class="fas fa-chevron-right text-muted small"></i>
+                    </a>
+                    {% empty %}
+                        <p class="text-muted small p-3">Chưa có nhóm nào.</p>
+                    {% endfor %}
+                    <div class="text-center mt-2">
+                        <a href="{% url 'community:group_list' %}" class="small text-decoration-none fw-bold">Xem tất cả nhóm</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4 bg-white">
+                <div class="card-header pt-3 pb-2 bg-white border-bottom-0">
+                    <h6 class="fw-bold mb-0"><i class="fas fa-chart-pie text-warning me-2"></i>Thống Kê</h6>
                 </div>
                 <div class="card-body">
                     <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
                         <span class="text-muted">Thành viên:</span>
-                        <span class="stat-value text-primary">{{ total_members|intcomma }}</span>
+                        <span class="stat-value text-primary fw-bold">{{ total_members|intcomma }}</span>
                     </div>
                     <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
                         <span class="text-muted">Tổng bài viết:</span>
-                        <span class="stat-value">{{ total_posts|intcomma }}</span>
+                        <span class="stat-value fw-bold">{{ total_posts|intcomma }}</span>
                     </div>
                     <div class="d-flex justify-content-between">
-                        <span class="text-muted">Hoạt động hôm nay:</span>
-                        <span class="stat-value text-success">+{{ activity_today|default:"0" }}</span>
+                        <span class="text-muted">Hôm nay:</span>
+                        <span class="stat-value text-success fw-bold">+{{ activity_today|default:"0" }}</span>
                     </div>
                 </div>
             </div>
 
             <div class="card border-0 shadow-sm bg-white">
-                <div class="card-header pt-3 pb-2">
-                    <h6 class="fw-bold"><i class="far fa-calendar-alt me-2"></i>Sự Kiện Sắp Tới</h6>
+                <div class="card-header pt-3 pb-2 bg-white border-bottom-0">
+                    <h6 class="fw-bold mb-0"><i class="far fa-calendar-alt text-danger me-2"></i>Sự Kiện Sắp Tới</h6>
                 </div>
-                <div class="card-body">
+                <div class="card-body pt-0">
                     {% for event in upcoming_events %}
-                    <div class="event-item">
-                        <div class="d-flex justify-content-between mb-1">
-                            <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.95rem;">{{ event.title }}</h6>
-                            {% if event.event_type == 'online' %}
-                                <span class="badge badge-online" style="height: fit-content;">Online</span>
-                            {% else %}
-                                <span class="badge badge-offline" style="height: fit-content;">Gặp mặt</span>
-                            {% endif %}
+                    <div class="event-item mb-3 pb-3 border-bottom last-no-border">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h6 class="fw-bold mb-0 text-dark text-truncate" style="max-width: 70%;">
+                                <a href="{% url 'community:event_detail' event.pk %}" class="text-decoration-none text-dark">{{ event.title }}</a>
+                            </h6>
+                            <span class="badge {% if event.event_type == 'online' %}bg-info{% else %}bg-warning text-dark{% endif %} rounded-pill" style="font-size: 0.65rem;">
+                                {{ event.get_event_type_display }}
+                            </span>
                         </div>
                         <div class="text-muted small mb-2">
-                            <i class="far fa-clock me-1"></i> {{ event.start_time|date:"H:i - d/m/Y" }}
+                            <i class="far fa-clock me-1 text-primary"></i> {{ event.start_time|date:"H:i - d/m/Y" }}
                         </div>
-                        <a href="#" class="btn btn-outline-primary btn-sm w-100 rounded-pill">Chi tiết</a>
+                        <a href="{% url 'community:event_detail' event.pk %}" class="btn btn-outline-primary btn-sm w-100 rounded-pill py-0" style="font-size: 0.8rem;">Xem chi tiết</a>
                     </div>
                     {% empty %}
                         <p class="text-muted small text-center my-3">Chưa có sự kiện nào sắp tới.</p>
                     {% endfor %}
+                    <div class="text-center">
+                        <a href="{% url 'community:event_list' %}" class="small text-decoration-none fw-bold">Xem lịch sự kiện</a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<style>
+    .hover-card:hover {
+        transform: translateY(-5px);
+        transition: transform 0.3s ease;
+    }
+    .hover-primary:hover {
+        color: #0d6efd !important;
+    }
+    .badge-topic {
+        background-color: #eef2ff;
+        color: #4f46e5;
+    }
+    .last-no-border:last-child {
+        border-bottom: none !important;
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+    }
+    /* Thêm stretched-link để bấm vào cả thẻ card */
+    .stretched-link::after {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1;
+        content: "";
+    }
+    /* Fix vị trí cho các phần tử đè lên link */
+    .position-relative {
+        z-index: 2;
+    }
+</style>
 {% endblock %}

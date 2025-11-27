@@ -200,8 +200,8 @@
                             <div class="list-group list-group-flush">
                                 <a href="{% url 'journeys:journey_detail' pk=patient_profile.pk %}" class="list-group-item list-group-item-action border-0 px-0"><i class="fas fa-pen-to-square me-2 text-primary"></i> Cập nhật hành trình</a>
                                 <a href="#" data-bs-toggle="modal" data-bs-target="#newPostModal" class="list-group-item list-group-item-action border-0 px-0"><i class="fas fa-file-alt me-2 text-primary"></i> Viết bài chia sẻ</a>
-                                <a href="#" class="list-group-item list-group-item-action border-0 px-0"><i class="fas fa-users me-2 text-primary"></i> Tham gia cộng đồng</a>
-                                <a href="#" class="list-group-item list-group-item-action border-0 px-0"><i class="fas fa-book-medical me-2 text-primary"></i> Đọc tài liệu</a>
+                                <a href="{% url 'community:dashboard' %}" class="list-group-item list-group-item-action border-0 px-0"><i class="fas fa-users me-2 text-primary"></i> Tham gia cộng đồng</a>
+                                <a href="{% url 'knowledge:dashboard' %}" class="list-group-item list-group-item-action border-0 px-0"><i class="fas fa-book-medical me-2 text-primary"></i> Đọc tài liệu</a>
                             </div>
                          </div>
                     </div>
@@ -226,7 +226,7 @@
                                 <li class="text-muted small">Bạn không có lịch hẹn cộng đồng nào sắp tới.</li>
                                 {% endfor %}
                             </ul>
-                            <a href="#" class="btn btn-outline-brand w-100"> 
+                            <a href="{% url 'community:event_list' %}" class="btn btn-outline-brand w-100"> 
                                 Xem tất cả lịch hẹn 
                             </a>
                         </div>

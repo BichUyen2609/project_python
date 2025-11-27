@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="ratio ratio-16x9 shadow rounded-3 overflow-hidden bg-dark mb-4">
+    <iframe 
+        src="{{ video.get_embed_url }}" 
+        title="{{ video.title }}" 
+        frameborder="0" 
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+        allowfullscreen>
+    </iframe>
+</div>
+
+            <h1 class="fw-bold h3 mb-2">{{ video.title }}</h1>
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                <div class="text-muted">
+                    <span class="me-3"><i class="fas fa-user-md me-1"></i>{{ video.speaker }}</span>
+                    <span><i class="far fa-calendar-alt me-1"></i>{{ video.created_at|date:"d/m/Y" }}</span>
+                </div>
+                <div class="text-muted">
+                    <i class="far fa-eye me-1"></i> {{ video.views }} lượt xem
+                </div>
+            </div>
+            
+            <a href="{% url 'knowledge:dashboard' %}" class="btn btn-outline-secondary btn-sm rounded-pill mb-3">
+                <i class="fas fa-arrow-left me-1"></i> Trở về Ngân hàng kiến thức
+            </a>
+        </div>
+
+        <div class="col-lg-4">
+            <h5 class="fw-bold mb-3">Video khác</h5>
+            {% for other in other_videos %}
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="row g-0">
+                    <div class="col-5 position-relative">
+                        {% if other.thumbnail %}
+                            <img src="{{ other.thumbnail.url }}" class="img-fluid rounded-start h-100 object-fit-cover" alt="...">
+                        {% else %}
+                            <div class="bg-dark h-100 d-flex align-items-center justify-content-center text-white rounded-start">
+                                <i class="fas fa-play"></i>
+                            </div>
+                        {% endif %}
+                        <span class="badge bg-dark position-absolute bottom-0 end-0 m-1" style="font-size: 0.6rem;">{{ other.duration }}</span>
+                    </div>
+                    <div class="col-7">
+                        <div class="card-body p-2">
+                            <h6 class="card-title fw-bold small mb-1">
+                                <a href="{% url 'knowledge:video_detail' other.slug %}" class="text-decoration-none text-dark stretched-link">{{ other.title }}</a>
+                            </h6>
+                            <p class="card-text"><small class="text-muted" style="font-size: 0.75rem;">{{ other.speaker }}</small></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

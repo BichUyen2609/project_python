@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Lịch Sự Kiện - Trái Tim Dũng Cảm{% endblock %}
+
+{% block content %}
+<div class="bg-light py-5 mb-5 border-bottom">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="fw-bold mb-2" style="color: #00695c;">Sự Kiện Cộng Đồng</h1>
+                <p class="text-muted mb-0">Kết nối, học hỏi và chia sẻ qua các hoạt động trực tuyến & ngoại khóa</p>
+            </div>
+            <div class="d-none d-md-block text-secondary opacity-25">
+                <i class="far fa-calendar-check fa-4x"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    <div class="d-flex align-items-center mb-4">
+        <span class="me-3 d-flex align-items-center justify-content-center rounded-circle text-white shadow-sm" 
+              style="width: 40px; height: 40px; background-color: #00897b;">
+            <i class="far fa-clock"></i>
+        </span>
+        <h4 class="fw-bold mb-0" style="color: #37474f;">Sắp diễn ra</h4>
+    </div>
+
+    <div class="row g-4 mb-5">
+        {% for event in upcoming_events %}
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100 flex-row overflow-hidden hover-lift">
+                
+                <div class="d-flex flex-column align-items-center justify-content-center p-3 text-white text-center" 
+                     style="min-width: 110px; background: linear-gradient(135deg, #26a69a 0%, #00897b 100%);">
+                    <span class="display-5 fw-bold lh-1">{{ event.start_time|date:"d" }}</span>
+                    <span class="text-uppercase small fw-bold" style="opacity: 0.9;">Thg {{ event.start_time|date:"m" }}</span>
+                    <div class="mt-2 pt-2 border-top border-white border-opacity-25 w-50">
+                        <small>{{ event.start_time|date:"Y" }}</small>
+                    </div>
+                </div>
+                
+                <div class="card-body d-flex flex-column justify-content-center py-3">
+                    
+                    <div class="mb-2">
+                        {% if event.event_type == 'online' %}
+                            <span class="badge rounded-pill fw-normal px-2" style="background-color: #e0f7fa; color: #006064;">
+                                <i class="fas fa-video me-1"></i>Online
+                            </span>
+                        {% else %}
+                            <span class="badge rounded-pill fw-normal px-2" style="background-color: #e8f5e9; color: #1b5e20;">
+                                <i class="fas fa-users me-1"></i>Gặp mặt
+                            </span>
+                        {% endif %}
+                        
+                        <span class="badge rounded-pill fw-normal px-2 border text-muted ms-1">
+                            {{ event.get_target_audience_display }}
+                        </span>
+                    </div>
+                    
+                    <h5 class="card-title fw-bold mb-1">
+                        <a href="{% url 'community:event_detail' event.pk %}" class="text-decoration-none stretched-link custom-link-hover">
+                            {{ event.title }}
+                        </a>
+                    </h5>
+                    
+                    <div class="text-muted small mt-1">
+                        <div class="mb-1">
+                            <i class="far fa-clock me-2 text-warning"></i>{{ event.start_time|date:"H:i" }}
+                        </div>
+                        <div class="text-truncate">
+                            <i class="fas fa-map-marker-alt me-2 text-danger"></i>{{ event.location }}
+                        </div>
+                    </div>
+                    
+                    {% if event.speaker %}
+                    <div class="mt-2 pt-2 border-top d-flex align-items-center small text-muted">
+                        <i class="fas fa-microphone-alt me-2" style="color: #00897b;"></i>
+                        <span class="text-truncate">Diễn giả: <strong>{{ event.speaker }}</strong></span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5 rounded-3 bg-light border border-dashed">
+                <i class="far fa-calendar-times fa-3x text-muted mb-3 opacity-50"></i>
+                <p class="text-muted">Hiện chưa có sự kiện nào sắp tới.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="d-flex align-items-center mb-4 mt-5">
+        <span class="me-3 d-flex align-items-center justify-content-center rounded-circle bg-secondary bg-opacity-10 text-secondary" 
+              style="width: 40px; height: 40px;">
+            <i class="fas fa-history"></i>
+        </span>
+        <h4 class="fw-bold mb-0 text-secondary">Đã kết thúc</h4>
+    </div>
+
+    <div class="list-group shadow-sm rounded-3">
+        {% for event in past_events %}
+        <a href="{% url 'community:event_detail' event.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3 border-start-0 border-end-0">
+            <div class="d-flex align-items-center">
+                <div class="me-3 text-center text-muted" style="min-width: 50px;">
+                    <div class="fw-bold small">{{ event.start_time|date:"d/m" }}</div>
+                    <div class="small">{{ event.start_time|date:"Y" }}</div>
+                </div>
+                <div>
+                    <span class="fw-bold text-dark opacity-75">{{ event.title }}</span>
+                    <div class="small text-muted mt-1">
+                        <i class="fas fa-map-marker-alt me-1"></i> {{ event.location }}
+                    </div>
+                </div>
+            </div>
+            <span class="badge bg-secondary bg-opacity-25 text-secondary rounded-pill px-3">Đã qua</span>
+        </a>
+        {% empty %}
+            <div class="text-center p-4 text-muted bg-light">Chưa có sự kiện nào trong quá khứ.</div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    /* Hiệu ứng bay lên khi hover */
+    .hover-lift {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    }
+
+    /* Link hover color */
+    .custom-link-hover {
+        color: #37474f;
+        transition: color 0.2s;
+    }
+    .custom-link-hover:hover {
+        color: #00897b; /* Teal color on hover */
+    }
+    
+    /* Border dashed cho empty state */
+    .border-dashed {
+        border-style: dashed !important;
+    }
+</style>
+{% endblock %}

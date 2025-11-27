@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ event.title }} - Trái Tim Dũng Cảm{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="position-relative mb-5">
+        {% if event.thumbnail %}
+            <div class="ratio ratio-21x9">
+                <img src="{{ event.thumbnail.url }}" class="rounded-4 shadow-lg object-fit-cover" alt="{{ event.title }}">
+            </div>
+        {% else %}
+            <div class="rounded-4 shadow-lg d-flex align-items-center justify-content-center text-white p-5" 
+                 style="background: linear-gradient(135deg, #00897b 0%, #4db6ac 100%); min-height: 300px;">
+                <div class="text-center">
+                    <i class="far fa-calendar-alt fa-4x mb-3 opacity-50"></i>
+                    <h2 class="fw-bold">{{ event.title }}</h2>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="position-absolute top-0 end-0 m-3 m-md-4">
+            {% if event.event_type == 'online' %}
+                <span class="badge bg-white text-primary shadow-sm fs-6 px-3 py-2 rounded-pill">
+                    <i class="fas fa-video me-2"></i>Online
+                </span>
+            {% else %}
+                <span class="badge bg-white text-success shadow-sm fs-6 px-3 py-2 rounded-pill">
+                    <i class="fas fa-users me-2"></i>Gặp mặt trực tiếp
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-5">
+        <div class="col-lg-8">
+            <h1 class="fw-bold display-6 mb-3 text-primary-dark">{{ event.title }}</h1>
+            
+            <div class="bg-light rounded-4 p-4 mb-4 border-start border-4 border-primary">
+                <div class="row g-4">
+                    <div class="col-md-6 d-flex">
+                        <div class="icon-box bg-white text-primary rounded-circle me-3 shadow-sm d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+                            <i class="far fa-clock fs-5"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted text-uppercase fw-bold">Thời gian</small>
+                            <div class="fw-bold">{{ event.start_time|date:"H:i" }} - {{ event.start_time|date:"d/m/Y" }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 d-flex">
+                        <div class="icon-box bg-white text-danger rounded-circle me-3 shadow-sm d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+                            <i class="fas fa-map-marker-alt fs-5"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted text-uppercase fw-bold">Địa điểm</small>
+                            <div class="fw-bold text-break">{{ event.location }}</div>
+                        </div>
+                    </div>
+
+                    {% if event.speaker %}
+                    <div class="col-md-6 d-flex">
+                        <div class="icon-box bg-white text-success rounded-circle me-3 shadow-sm d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+                            <i class="fas fa-microphone fs-5"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted text-uppercase fw-bold">Diễn giả/Khách mời</small>
+                            <div class="fw-bold">{{ event.speaker }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="col-md-6 d-flex">
+                        <div class="icon-box bg-white text-warning rounded-circle me-3 shadow-sm d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+                            <i class="fas fa-user-friends fs-5"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted text-uppercase fw-bold">Dành cho</small>
+                            <div class="fw-bold">{{ event.get_target_audience_display }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="fw-bold mb-3">Về sự kiện này</h4>
+            <div class="text-secondary lh-lg text-justify">
+                {{ event.description|linebreaks }}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-lg border-0 rounded-4 position-sticky" style="top: 100px; z-index: 10;">
+                <div class="card-body p-4 text-center">
+                    <h5 class="fw-bold text-uppercase text-muted mb-4" style="letter-spacing: 1px;">Đăng ký tham gia</h5>
+                    
+                    <div class="mb-4">
+                        <h2 class="display-4 fw-bold text-primary mb-0">
+                            {{ event.current_attendees_count }}<span class="fs-4 text-muted fw-normal">/{{ event.max_attendees }}</span>
+                        </h2>
+                        <small class="text-muted">người đã đăng ký</small>
+                        
+                        <div class="progress mt-2" style="height: 8px;">
+                            <div class="progress-bar bg-success rounded-pill" role="progressbar" 
+                                 style="width: {% widthratio event.current_attendees_count event.max_attendees 100 %}%;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4 opacity-10">
+
+                    {% if user.is_authenticated %}
+                        {% if is_attending %}
+                            <div class="alert alert-success bg-success bg-opacity-10 border-0 rounded-3 mb-3">
+                                <i class="fas fa-check-circle me-2"></i>Bạn đã có vé tham gia!
+                            </div>
+                            <a href="{% url 'community:register_event' event.pk %}" class="btn btn-outline-danger w-100 rounded-pill py-2 fw-bold">
+                                Hủy đăng ký
+                            </a>
+                        {% else %}
+                            {% if is_full %}
+                                <button class="btn btn-secondary w-100 rounded-pill py-3 fw-bold" disabled>
+                                    <i class="fas fa-ticket-alt me-2"></i>Đã hết chỗ
+                                </button>
+                            {% else %}
+                                <a href="{% url 'community:register_event' event.pk %}" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow hover-up">
+                                    <i class="fas fa-check me-2"></i>Đăng ký ngay
+                                </a>
+                                <small class="d-block mt-3 text-muted fst-italic">Miễn phí tham gia</small>
+                            {% endif %}
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow">
+                            Đăng nhập để đăng ký
+                        </a>
+                        <small class="d-block mt-3 text-muted">Bạn cần có tài khoản để tham gia</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* CSS bổ sung cho đẹp */
+    .text-primary-dark { color: #00695c; }
+    .text-justify { text-align: justify; }
+    .object-fit-cover { object-fit: cover; }
+    
+    /* Hiệu ứng hover nút đăng ký */
+    .hover-up { transition: transform 0.2s; }
+    .hover-up:hover { transform: translateY(-3px); }
+</style>
+{% endblock %}

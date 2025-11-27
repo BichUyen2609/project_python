@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="py-5 mb-4" style="background-color: {{ category.color }}10;">
+    <div class="container d-flex align-items-center">
+        <div class="rounded-circle bg-white d-flex align-items-center justify-content-center shadow-sm me-4" 
+             style="width: 80px; height: 80px; color: {{ category.color }};">
+            <i class="{{ category.icon_class }} fa-2x"></i>
+        </div>
+        <div>
+            <h1 class="fw-bold mb-1" style="color: {{ category.color }}">{{ category.name }}</h1>
+            <p class="text-muted mb-0">{{ category.description|default:"Tổng hợp các kiến thức chuyên sâu." }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <h5 class="fw-bold mb-4 ps-2 border-start border-4" style="border-color: {{ category.color }} !important;">Bài viết mới nhất</h5>
+            
+            {% for article in articles %}
+            <div class="card mb-3 border-0 shadow-sm hover-shadow">
+                <div class="row g-0">
+                    <div class="col-md-4">
+                        {% if article.thumbnail %}
+                            <img src="{{ article.thumbnail.url }}" class="img-fluid rounded-start h-100 object-fit-cover" style="min-height: 160px;" alt="...">
+                        {% else %}
+                            <div class="bg-light h-100 d-flex align-items-center justify-content-center text-muted rounded-start">
+                                <i class="fas fa-image fa-2x opacity-25"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold">
+                                <a href="{{ article.get_absolute_url }}" class="text-decoration-none text-dark stretched-link">{{ article.title }}</a>
+                            </h5>
+                            <p class="card-text text-muted small">{{ article.summary|truncatewords:30 }}</p>
+                            <p class="card-text"><small class="text-muted">Đăng bởi {{ article.author.username }} • {{ article.created_at|timesince }} trước</small></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+                <div class="alert alert-light text-center">Chưa có bài viết nào trong danh mục này.</div>
+            {% endfor %}
+
+            {% if articles.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if articles.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ articles.previous_page_number }}">Trước</a></li>
+                    {% endif %}
+                    
+                    {% for num in articles.paginator.page_range %}
+                        {% if articles.number == num %}
+                            <li class="page-item active"><span class="page-link" style="background-color: {{ category.color }}; border-color: {{ category.color }};">{{ num }}</span></li>
+                        {% else %}
+                            <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if articles.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ articles.next_page_number }}">Sau</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold py-3">
+                    <i class="fas fa-video text-danger me-2"></i>Video liên quan
+                </div>
+                <div class="card-body p-0">
+                    {% for video in videos %}
+                    <div class="d-flex align-items-center p-3 border-bottom position-relative">
+                        <div class="flex-shrink-0 me-3 position-relative">
+                            {% if video.thumbnail %}
+                                <img src="{{ video.thumbnail.url }}" class="rounded" width="80" height="60" style="object-fit: cover;">
+                            {% else %}
+                                <div class="bg-dark rounded d-flex align-items-center justify-content-center text-white" style="width: 80px; height: 60px;">
+                                    <i class="fas fa-play"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 small fw-bold text-truncate"><a href="{% url 'knowledge:video_detail' video.slug %}" class="text-dark text-decoration-none stretched-link">{{ video.title }}</a></h6>
+                            <small class="text-muted" style="font-size: 0.75rem;">{{ video.duration }}</small>
+                        </div>
+                    </div>
+                    {% empty %}
+                        <p class="p-3 text-muted small mb-0">Chưa có video nào.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
