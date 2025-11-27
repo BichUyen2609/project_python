@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Đăng tin cập nhật | {{ campaign.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'fundraising:campaign_list' %}">Gây quỹ</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'fundraising:campaign_detail' campaign.pk %}">{{ campaign.title|truncatechars:30 }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Đăng tin mới</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg text-white py-3 rounded-top-4">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-pen-nib me-2"></i> Cập nhật tình hình điều trị</h5>
+                </div>
+                
+                <div class="card-body p-4">
+                    <div class="alert alert-info border-0 d-flex align-items-center mb-4">
+                        <i class="fas fa-info-circle fs-4 me-3"></i>
+                        <div>
+                            Tin tức này sẽ hiển thị trên <strong>Dòng thời gian (Hành trình)</strong> của bé và thông báo đến những người đã theo dõi chiến dịch.
+                        </div>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                            <div class="alert alert-danger">
+                                Vui lòng kiểm tra lại các thông tin bên dưới.
+                            </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tiêu đề bản tin <span class="text-danger">*</span></label>
+                            {{ form.title }} 
+                            <div class="form-text">Ví dụ: Bé Mẫn Nhi đã phẫu thuật thành công, Cần tìm máu gấp...</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nội dung chi tiết <span class="text-danger">*</span></label>
+                            {{ form.content }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Hình ảnh/Video đính kèm</label>
+                            <div class="input-group">
+                                {{ form.image }}
+                            </div>
+                            <div class="form-text">Chia sẻ hình ảnh mới nhất giúp nhà hảo tâm an tâm hơn.</div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'fundraising:campaign_detail' campaign.pk %}" class="btn btn-outline-secondary me-md-2 rounded-pill px-4">
+                                Hủy bỏ
+                            </a>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">
+                                <i class="fas fa-paper-plane me-2"></i> Đăng tin ngay
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Tự động ép các input của Django render ra full width */
+    input[type="text"], 
+    textarea, 
+    select {
+        width: 100%;
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    }
+    input[type="text"]:focus, 
+    textarea:focus {
+        border-color: #86b7fe;
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, .25);
+    }
+    input[type="file"] {
+        display: block;
+        width: 100%;
+        padding: .375rem .75rem;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #212529;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid #ced4da;
+        appearance: none;
+        border-radius: .375rem;
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    }
+</style>
+{% endblock %}

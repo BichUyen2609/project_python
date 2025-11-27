@@ -1,0 +1,247 @@
+/* static/css/fundraising_detail.css */
+
+/* =================================================================== */
+/* 1. SETUP: MỘC MẠC & CHÂN THẬT (RUSTIC TEAL)
+/* =================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Playfair+Display:wght@700&family=Patrick+Hand&display=swap');
+
+:root {
+    /* Brand Colors - Xanh Teal chủ đạo */
+    --primary: #00897b;
+    --primary-dark: #00695c;
+    --primary-light: #e0f2f1;
+    --accent-yellow: #fff9c4; /* Vàng nhạt làm nền nhấn */
+    
+    /* Text */
+    --text-main: #37474f;
+    --text-muted: #78909c;
+    
+    /* UI Elements */
+    --radius-card: 12px; /* Bo góc ít hơn cho cảm giác giấy */
+    --radius-pill: 50px;
+    
+    /* Rustic Shadows */
+    --shadow-card: 0 4px 15px rgba(0, 0, 0, 0.05); /* Bóng mờ nhẹ */
+    --border-dashed: 2px dashed #cfd8dc; /* Viền nét đứt đặc trưng */
+}
+
+body {
+    font-family: 'Quicksand', sans-serif;
+    /* Nền màu giấy sạch sẽ */
+    background-color: #f9fbfd;
+    background-image: url("https://www.transparenttextures.com/patterns/paper.png");
+    color: --text-main;
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5 {
+    color: var(--primary-dark);
+    font-weight: 700;
+    font-family: 'Playfair Display', serif; /* Font có chân sang trọng, cổ điển */
+}
+
+/* =================================================================== */
+/* 2. HERO SECTION: KHUNG ẢNH KỶ NIỆM
+/* =================================================================== */
+
+/* Khung ảnh đơn giản, trang nhã */
+.position-relative.mb-4 {
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    position: relative;
+    box-shadow: var(--shadow-card);
+    border: 8px solid white; /* Viền trắng dày giống ảnh in */
+    background-color: #eceff1;
+    height: 450px;
+}
+
+.position-relative.mb-4 img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    transition: transform 0.5s ease;
+}
+.position-relative.mb-4:hover img { transform: scale(1.03); } /* Zoom rất nhẹ */
+
+/* Badge trạng thái - Đơn giản, rõ ràng */
+.position-absolute .badge {
+    font-family: 'Quicksand'; font-weight: 700;
+    padding: 8px 16px; border-radius: 4px; /* Góc vuông hơn */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+/* Tiêu đề */
+h1.fw-bold {
+    font-size: 2.5rem;
+    color: var(--text-main);
+    margin-top: 0.5rem;
+}
+
+/* Meta Icons - Thẻ tag */
+.d-flex.flex-wrap span {
+    background: var(--primary-light); 
+    color: var(--primary-dark);
+    padding: 6px 14px; border-radius: 6px;
+    font-weight: 600; font-size: 0.9rem;
+    border: 1px solid transparent;
+}
+.d-flex.flex-wrap i { color: var(--primary); margin-right: 5px; }
+
+/* =================================================================== */
+/* 3. TABS & CONTENT: NHƯ TRANG GIẤY
+/* =================================================================== */
+.nav-tabs { border-bottom: 2px solid #e0e0e0; margin-bottom: 2rem; gap: 5px; justify-content: flex-start; }
+
+.nav-link {
+    border: none; color: var(--text-muted); font-weight: 700;
+    padding: 12px 20px; border-radius: 8px 8px 0 0;
+    background: transparent;
+    font-family: 'Quicksand';
+}
+
+.nav-link:hover { color: var(--primary); background: #f5f5f5; }
+
+.nav-link.active {
+    color: var(--primary);
+    background: white;
+    border-bottom: 3px solid var(--primary); /* Chỉ gạch chân, không màu mè */
+}
+
+/* Nội dung câu chuyện */
+.story-content {
+    background: white;
+    padding: 2rem; 
+    border-radius: var(--radius-card);
+    border: 1px solid #e0e0e0;
+    font-size: 1.1rem; color: #4a5568;
+    line-height: 1.8;
+}
+
+/* Thẻ tài liệu (Giấy tờ) */
+.hover-effect {
+    background: white; 
+    border: 1px solid #e0e0e0;
+    border-left: 4px solid var(--primary); /* Điểm nhấn bên trái */
+    border-radius: 8px;
+    transition: 0.2s;
+}
+.hover-effect:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    background-color: #fafafa;
+}
+.hover-effect i { font-size: 1.5rem; color: var(--text-muted); }
+
+/* =================================================================== */
+/* 4. SIDEBAR & DONATION: RÕ RÀNG, TIN CẬY
+/* =================================================================== */
+.card.sticky-top {
+    background: white;
+    border: 1px solid #e0e0e0 !important;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 1.5rem;
+}
+
+/* Số tiền */
+.card-body h2 {
+    color: var(--primary);
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 800;
+    font-size: 2.5rem; margin-bottom: 5px;
+}
+
+/* Progress Bar - Phẳng, sạch */
+.progress {
+    height: 14px !important; border-radius: 10px;
+    background-color: #eceff1;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+    padding: 0;
+}
+.progress-bar {
+    background-color: var(--primary); /* Xanh Teal thuần */
+    border-radius: 10px;
+}
+
+/* Nút Ủng Hộ - Chắc chắn */
+.btn-success {
+    background-color: var(--primary);
+    border: none; border-radius: 8px;
+    color: white; font-weight: 700; font-size: 1.1rem;
+    padding: 14px; text-transform: uppercase; letter-spacing: 0.5px;
+    box-shadow: 0 4px 10px rgba(0, 137, 123, 0.3);
+    transition: all 0.2s;
+}
+.btn-success:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 137, 123, 0.4);
+}
+
+/* Nút Chia sẻ */
+.btn-outline-dark {
+    border: 1px solid #cfd8dc; border-radius: 8px;
+    color: var(--text-muted); font-weight: 600;
+    background: white;
+}
+.btn-outline-dark:hover {
+    border-color: var(--text-main); color: var(--text-main);
+}
+
+/* =================================================================== */
+/* 5. DONOR LIST: NHƯ SỔ GHI CHÉP
+/* =================================================================== */
+.donor-list {
+    margin-top: 20px; padding-right: 5px;
+    max-height: 400px; overflow-y: auto;
+    /* Đường kẻ dọc nối các donor */
+    background-image: linear-gradient(to bottom, transparent 98%, #f0f0f0 100%);
+    background-size: 100% 40px; /* Dòng kẻ ngang như giấy vở */
+}
+
+.donor-list::-webkit-scrollbar { width: 4px; }
+.donor-list::-webkit-scrollbar-thumb { background: #cfd8dc; border-radius: 4px; }
+
+.donor-list .d-flex {
+    padding: 12px 0; 
+    border-bottom: 1px dashed #e0e0e0; /* Gạch chân nét đứt */
+    margin-bottom: 0;
+    border-radius: 0;
+}
+.donor-list .d-flex:last-child { border-bottom: none; }
+
+/* Avatar chữ cái - Tròn đơn giản */
+.bg-primary-subtle {
+    background-color: var(--primary-light) !important;
+    color: var(--primary-dark) !important;
+    font-weight: 700; font-family: 'Quicksand';
+    border: none;
+}
+
+/* Lời nhắn - Font viết tay */
+.donor-list .bg-light {
+    background: transparent !important; /* Bỏ nền xám */
+    padding: 0;
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.1rem !important; color: #555 !important;
+    font-style: italic;
+}
+
+/* =================================================================== */
+/* 6. LIÊN HỆ & Responsive
+/* =================================================================== */
+.dashed-line { border-top: 2px dashed #cfd8dc; margin: 3rem 0; opacity: 1; }
+
+.avatar-circle {
+    background: var(--primary-light) !important; 
+    color: var(--primary);
+    border: 1px solid var(--primary);
+    font-weight: 700;
+}
+
+@media (max-width: 991.98px) {
+    .position-relative.mb-4 { height: 300px; }
+    h1.fw-bold { font-size: 2rem; }
+    .card.sticky-top { margin-top: 2rem; }
+}

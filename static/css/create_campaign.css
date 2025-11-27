@@ -16,7 +16,6 @@
     --text-main: #37474f;
     --text-muted: #78909c;
     --border-color: #cfd8dc;
-    --sunshine: #fff9c4;      /* Vàng nắng */
     
     --radius-card: 24px;
     --radius-input: 12px;
@@ -70,9 +69,9 @@ body {
     justify-content: space-between;
     margin-bottom: 2rem;
     position: relative;
+    padding: 0 10px;
 }
 
-/* Đường kẻ nối */
 .stepper-wrapper::before {
     content: ''; position: absolute;
     top: 20px; left: 0; width: 100%; height: 4px;
@@ -96,7 +95,6 @@ body {
     transition: all 0.3s;
 }
 
-/* Trạng thái Active (Đang làm hoặc đã xong) */
 .step-item.active .step-circle {
     background-color: var(--primary);
     border-color: var(--primary);
@@ -122,29 +120,13 @@ body {
     position: relative; overflow: hidden;
 }
 
-/* Dải màu trang trí */
 .form-card::before {
     content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 6px;
     background: linear-gradient(90deg, var(--primary), #4db6ac);
 }
 
-/* Patient Info Box (Step 1) */
-.patient-info-box {
-    display: flex; align-items: center;
-    background-color: #f0f4f8;
-    border-radius: 15px;
-    padding: 1rem 1.5rem;
-    border: 1px dashed var(--border-color);
-}
-.patient-info-box img {
-    width: 60px; height: 60px; border-radius: 50%;
-    object-fit: cover; margin-right: 1rem;
-    border: 2px solid white;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
 /* =================================================================== */
-/* 5. FORM ELEMENTS
+/* 5. FORM ELEMENTS (INPUTS)
 /* =================================================================== */
 .form-group { margin-bottom: 1.5rem; }
 
@@ -153,7 +135,7 @@ body {
     margin-bottom: 0.5rem; display: block;
 }
 
-.required { color: var(--danger-soft); margin-left: 3px; }
+.required { color: #e53935; margin-left: 3px; }
 
 .form-control, .form-select {
     border-radius: var(--radius-input);
@@ -181,61 +163,123 @@ textarea.form-control { min-height: 120px; resize: vertical; }
     padding: 1.5rem;
     margin-bottom: 1.5rem;
     transition: 0.3s;
+    position: relative;
 }
 .upload-box:hover {
     border-color: var(--primary);
     background-color: #f0fdfc;
 }
-
 .upload-box h6 { font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
-.upload-box .form-text { margin-bottom: 1rem; font-size: 0.9rem; }
 
-.file-upload-wrapper {
-    display: flex; align-items: center; gap: 10px;
-}
-
-.btn-upload {
-    background-color: var(--white);
-    border: 1px solid var(--border-color);
-    border-radius: 20px;
-    padding: 6px 15px; font-size: 0.9rem; font-weight: 600;
-    color: var(--text-main);
-    transition: 0.2s;
-}
-.btn-upload:hover {
-    background-color: var(--primary-light);
+/* =================================================================== */
+/* 7. LEGACY REVIEW STYLES (GIỮ LẠI CHO BƯỚC CŨ)
+/* =================================================================== */
+.review-section-title {
     color: var(--primary);
-    border-color: var(--primary);
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    border-bottom: 2px solid var(--primary-light);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.2rem;
+    margin-top: 1.5rem;
+}
+.review-section-title:first-child { margin-top: 0; }
+
+.review-row {
+    display: flex;
+    margin-bottom: 0.8rem;
+    border-bottom: 1px dashed #f1f1f1;
+    padding-bottom: 0.5rem;
+}
+.review-row:last-child { border-bottom: none; }
+
+.review-label {
+    font-weight: 600;
+    color: var(--text-muted);
+    min-width: 150px;
+    margin-right: 1rem;
 }
 
-/* =================================================================== */
-/* 7. CONFIRMATION PAGE (STEP 4)
-/* =================================================================== */
-.confirmation-box {
-    background-color: #fafafa;
-    padding: 1.5rem;
+.review-value {
+    font-weight: 600;
+    color: var(--text-main);
+    flex: 1;
+}
+
+.review-doc-list { list-style: none; padding: 0; margin: 0; }
+
+.review-doc-item {
+    display: flex; align-items: center;
+    background-color: #f8f9fa;
+    padding: 12px 15px; margin-bottom: 10px;
+    border-radius: 10px; border: 1px solid #e9ecef;
+    transition: transform 0.2s;
+}
+.review-doc-item:hover {
+    border-color: var(--primary-light);
+    background-color: #f0fdfc;
+}
+
+.review-doc-icon { font-size: 1.4rem; margin-right: 15px; color: var(--primary-pop); }
+.review-doc-name { font-weight: 500; color: var(--text-main); word-break: break-all; }
+
+.review-img-preview {
     border-radius: 15px;
-    margin-bottom: 1.5rem;
-}
-
-.summary-item {
-    display: flex; justify-content: space-between;
-    padding: 0.8rem 0;
-    border-bottom: 1px dashed #e0e0e0;
-}
-.summary-item:last-child { border-bottom: none; }
-
-.summary-label { font-weight: 600; color: var(--text-muted); }
-.summary-value { font-weight: 700; color: var(--primary-dark); }
-
-.approval-info {
-    background-color: #e3f2fd; color: #0d47a1;
-    padding: 1rem; border-radius: 10px;
-    border-left: 4px solid #2196f3;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    border: 4px solid var(--white);
+    max-height: 250px;
+    object-fit: cover;
+    background-color: #eee;
 }
 
 /* =================================================================== */
-/* 8. NAVIGATION BUTTONS
+/* 8. NEW BOOTSTRAP OVERRIDES (CHO BƯỚC 4 MỚI)
+/* =================================================================== */
+
+/* Tiêu đề h5 text-primary trong file mới */
+h5.text-primary {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--primary) !important; /* Ép màu đúng theme */
+}
+
+/* Khung Alert Ngân hàng (Màu vàng nhạt) */
+.alert-light.border-warning {
+    background-color: #fff9c4 !important;
+    border-color: #ffecb3 !important;
+}
+.alert-light .bg-warning {
+    background-color: #ffa000 !important; /* Icon màu cam đậm */
+}
+
+/* List tài liệu kiểu mới (Bootstrap list-group) */
+.list-group-item {
+    border: none;
+    border-bottom: 1px dashed #eee;
+    padding: 12px 0;
+    background: transparent;
+    font-weight: 500;
+}
+.list-group-item:last-child { border-bottom: none; }
+
+/* Nút xác nhận màu xanh lá */
+.btn-success { 
+    background-color: #2e7d32; border: none;
+    box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+}
+.btn-success:hover {
+    background-color: #1b5e20;
+    transform: translateY(-2px);
+}
+
+/* Override các class tiện ích Bootstrap để khớp theme */
+.text-success { color: #2e7d32 !important; }
+.bg-primary-subtle { background-color: var(--primary-light) !important; color: var(--primary) !important; }
+
+/* =================================================================== */
+/* 9. NAVIGATION BUTTONS
 /* =================================================================== */
 .form-navigation {
     display: flex; justify-content: space-between;
@@ -246,33 +290,42 @@ textarea.form-control { min-height: 120px; resize: vertical; }
 .btn-main {
     background-color: var(--primary);
     color: white; border: none;
-    padding: 10px 30px; border-radius: 50px;
-    font-weight: 600;
-    box-shadow: 0 4px 12px rgba(0, 137, 123, 0.2);
+    padding: 12px 35px; border-radius: 50px;
+    font-weight: 600; font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 137, 123, 0.25);
     transition: all 0.3s;
 }
 .btn-main:hover {
     background-color: var(--primary-hover);
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 137, 123, 0.3);
+    box-shadow: 0 8px 20px rgba(0, 137, 123, 0.35);
 }
 
 .btn-back {
     background-color: transparent;
     color: var(--text-muted);
     border: 2px solid var(--border-color);
-    padding: 8px 25px; border-radius: 50px;
+    padding: 10px 30px; border-radius: 50px;
     font-weight: 600; transition: 0.3s;
 }
 .btn-back:hover {
     background-color: var(--text-main);
     color: white; border-color: var(--text-main);
+    text-decoration: none;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
     .form-card { padding: 2rem 1.5rem; }
-    .stepper-wrapper { overflow-x: auto; padding-bottom: 10px; }
-    .stepper-wrapper::before { top: 18px; }
-    .step-circle { width: 35px; height: 35px; font-size: 0.9rem; }
+    .review-row { flex-direction: column; }
+    .review-label { margin-bottom: 4px; }
+    .btn-main, .btn-back { width: 100%; margin-bottom: 10px; }
+    .form-navigation { flex-direction: column-reverse; }
+    
+    /* Căn chỉnh label trên mobile cho HTML mới */
+    .row.mb-2 .col-sm-4 {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 2px;
+    }
 }

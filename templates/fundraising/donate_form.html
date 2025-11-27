@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header text-white">
+                    <h4 class="mb-0">Ủng hộ: {{ campaign.title }}</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Số tiền ủng hộ</label>
+                            {{ form.amount }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tên hiển thị</label>
+                            {{ form.donor_name }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Chọn phương thức thanh toán</label>
+                            <div class="list-group">
+                                {% for radio in form.payment_method %}
+                                <label class="list-group-item d-flex align-items-center cursor-pointer">
+                                    <div class="me-3">
+                                        {{ radio.tag }}
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        {{ radio.choice_label }}
+                                    </div>
+                                    {% if 'momo' in radio.choice_value %}
+                                        <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" height="24" alt="Momo">
+                                    {% elif 'zalo' in radio.choice_value %}
+                                        <img src="https://cdn.haitrieu.com/wp-content/uploads/2022/10/Logo-ZaloPay-Square.png" height="24" alt="ZaloPay">
+                                    {% endif %}
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Lời nhắn</label>
+                            {{ form.message }}
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            {{ form.is_anonymous }}
+                            <label class="form-check-label">Ủng hộ ẩn danh</label>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 py-2 fw-bold fs-5">
+                            Tiến hành thanh toán
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

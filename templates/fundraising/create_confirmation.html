@@ -1,81 +1,90 @@
-{% extends "base.html" %}
-{% load static %}  {% load humanize %} {% block title %}Bước 2: Chi tiết điều trị - Trái Tim Dũng Cảm{% endblock %}
-
-{% block extra_head %}
-    <link rel="stylesheet" href="{% static 'css/create_campaign.css' %}?v=1.0">
-{% endblock %}
-{% load humanize %}
-{% block content %}
-<div class="form-wrapper">
-    <div class="form-header">
-        <div class="icon-wrapper"><i class="fas fa-dollar-sign fa-2x"></i></div>
-        <h2>Tạo Chiến Dịch Gây Quỹ</h2>
-    </div>
-
-    <div class="stepper-wrapper">
-        <div class="step-item active"><div class="step-circle">1</div></div>
-        <div class="step-item active"><div class="step-circle">2</div></div>
-        <div class="step-item active"><div class="step-circle">3</div></div>
-        <div class="step-item active"><div class="step-circle">4</div></div>
-    </div>
-
-    <div class="form-card">
-        <h4 class="mb-4 text-center">Xác nhận thông tin và gửi</h4>
-        <p class="text-center text-muted">Vui lòng xem lại thông tin lần cuối trước khi gửi để xét duyệt.</p>
-        
-        <div class="confirmation-box">
-            <div class="summary-item">
-                <span class="summary-label">Tiêu đề:</span>
-                <span class="summary-value">{{ step1_data.title }}</span>
-            </div>
-            <div class="summary-item">
-                <span class="summary-label">Tên bé:</span>
-                <span class="summary-value">{{ step1_data.patient_name }}</span>
-            </div>
-            <div class="summary-item">
-                <span class="summary-label">Mục tiêu:</span>
-                <span class="summary-value">{{ step1_data.goal_amount|intcomma }} VNĐ</span>
-            </div>
-            <div class="summary-item">
-                <span class="summary-label">Bệnh viện:</span>
-                <span class="summary-value">{{ step2_data.hospital_name }}</span>
-            </div>
-        </div>
-
-        <div class="approval-info">
-            <h6><i class="fas fa-info-circle"></i> Quy trình xét duyệt</h6>
-            <p class="small">Chiến dịch của bạn sẽ được xem xét trong vòng 2-3 ngày làm việc. Chúng tôi sẽ liên hệ qua email để thông báo kết quả.</p>
-        </div>
-
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            <!-- Ta cần post lại các file một lần nữa để server xử lý -->
-            <!-- Cách tốt nhất là dùng JS, nhưng đây là cách đơn giản -->
-            <div class="alert alert-warning mt-4 small">
-                <strong>Lưu ý:</strong> Để hoàn tất, bạn cần chọn lại các tệp đã tải lên ở bước 3.
-                {{ form3.as_p }}
-            </div>
-
-            <div class="form-check mt-4">
-                <input class="form-check-input" type="checkbox" id="agree_terms" required>
-                <label class="form-check-label small" for="agree_terms">
-                    Tôi đồng ý với <a href="#">điều khoản sử dụng</a>
-                </label>
-            </div>
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="agree_commitment" required>
-                <label class="form-check-label small" for="agree_commitment">
-                    Và cam kết sử dụng số tiền gây quỹ đúng mục đích
-                </label>
+{% extends 'base.html' %}
+{% load humanize %} {% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold">Xác nhận hồ sơ</h2>
+                <p class="text-muted">Vui lòng kiểm tra kỹ thông tin trước khi gửi duyệt.</p>
             </div>
             
-            <div class="form-navigation">
-                <a href="{% url 'fundraising:create_campaign_step3' journey_pk=profile.pk %}" class="btn btn-back"> 
-    <i class="fas fa-arrow-left"></i> Quay lại
-</a>
-                <button type="submit" class="btn btn-main">Xác nhận & Gửi duyệt <i class="fas fa-paper-plane"></i></button>
+            <div class="card shadow-sm mb-4 border-0">
+                <div class="card-body p-4">
+                    
+                    <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">1. Thông tin chiến dịch</h5>
+                    <div class="row mb-2">
+                        <div class="col-sm-4 text-muted">Tiêu đề:</div>
+                        <div class="col-sm-8 fw-bold">{{ campaign.title }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-4 text-muted">Mục tiêu gây quỹ:</div>
+                        <div class="col-sm-8 fw-bold text-success fs-5">{{ campaign.goal_amount|intcomma }} VNĐ</div>
+                    </div>
+                    
+                    <h5 class="fw-bold text-primary border-bottom pb-2 mb-3 mt-4">2. Thông tin y tế & Liên hệ</h5>
+                    <div class="row mb-2">
+                        <div class="col-sm-4 text-muted">Bệnh viện:</div>
+                        <div class="col-sm-8">{{ campaign.hospital_name|default:"Chưa cập nhật" }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-4 text-muted">Bác sĩ:</div>
+                        <div class="col-sm-8">{{ campaign.doctor_name|default:"Chưa cập nhật" }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-4 text-muted">SĐT Liên hệ:</div>
+                        <div class="col-sm-8">{{ campaign.contact_phone }}</div>
+                    </div>
+
+                    <h5 class="fw-bold text-primary border-bottom pb-2 mb-3 mt-4">3. Tài khoản nhận giải ngân</h5>
+                    <div class="alert alert-light border border-warning d-flex align-items-center shadow-sm">
+                        <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-3 flex-shrink-0" style="width: 50px; height: 50px;">
+                            <i class="bi bi-bank fs-4"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block">Ngân hàng & Chủ tài khoản:</small>
+                            <span class="fw-bold text-uppercase">{{ campaign.beneficiary_name }}</span> - {{ campaign.beneficiary_bank }}
+                            <br>
+                            <span class="text-danger fw-bold fs-5">{{ campaign.beneficiary_number }}</span>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold text-primary border-bottom pb-2 mb-3 mt-4">4. Tài liệu đính kèm</h5>
+                    <ul class="list-group list-group-flush mb-3">
+                        {% if campaign.diagnosis_document %}
+                        <li class="list-group-item px-0"><i class="bi bi-check-circle-fill text-success me-2"></i> Kết quả chẩn đoán: <span class="fst-italic text-muted">{{ campaign.diagnosis_document.name }}</span></li>
+                        {% endif %}
+                        
+                        {% if campaign.cost_estimate_document %}
+                        <li class="list-group-item px-0"><i class="bi bi-check-circle-fill text-success me-2"></i> Dự toán chi phí: <span class="fst-italic text-muted">{{ campaign.cost_estimate_document.name }}</span></li>
+                        {% endif %}
+
+                        {% if campaign.personal_id_document %}
+                        <li class="list-group-item px-0"><i class="bi bi-check-circle-fill text-success me-2"></i> Giấy tờ tùy thân (Đã ẩn bảo mật)</li>
+                        {% endif %}
+                    </ul>
+                    
+                    {% if campaign.child_photo %}
+                    <div class="mt-3 p-3 bg-light rounded text-center">
+                        <p class="mb-2 fw-bold">Ảnh đại diện bé:</p>
+                        <img src="{{ campaign.child_photo.url }}" class="img-thumbnail shadow-sm" style="max-height: 200px;">
+                    </div>
+                    {% endif %}
+                </div>
             </div>
-        </form>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <a href="{% url 'fundraising:create_campaign_step3' profile.id %}" class="btn btn-outline-secondary px-4 rounded-pill">
+                        <i class="bi bi-arrow-left me-2"></i> Quay lại
+                    </a>
+                    
+                    <button type="submit" class="btn btn-success btn-lg px-5 rounded-pill shadow fw-bold">
+                        <i class="bi bi-send-check me-2"></i> Xác nhận & Gửi duyệt
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 {% endblock %}

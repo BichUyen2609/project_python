@@ -11,6 +11,7 @@
     --primary-hover: #00695c;
     --primary-light: #e0f2f1; /* Nền xanh rất nhạt */
     --primary-pop: #26a69a;   /* Teal sáng điểm nhấn */
+    --logo-color: #00a99d;    /* MÀU MỚI: Màu xanh ngọc sáng cho logo */
     
     /* Palette */
     --bg-page: #f4fcfc;
@@ -35,6 +36,11 @@ body {
 
 h1, h2, h3, h4, h5 { color: var(--primary); font-weight: 700; }
 
+/* Thêm quy tắc CSS để đổi màu icon logo trong Navbar */
+.navbar-brand .logo-icon {
+    color: var(--logo-color) !important;
+}
+
 /* =================================================================== */
 /* 2. DASHBOARD CARDS (STATS)
 /* =================================================================== */
@@ -46,6 +52,11 @@ h1, h2, h3, h4, h5 { color: var(--primary); font-weight: 700; }
     transition: transform 0.3s, box-shadow 0.3s;
     overflow: hidden;
 }
+
+/* LƯU Ý: Đổi tên icon-heart thành một class chung hoặc xóa bỏ */
+/* .icon-heart {
+    color: #00a99d !important;
+} */ 
 
 .card:hover {
     transform: translateY(-5px);
@@ -186,4 +197,28 @@ h1, h2, h3, h4, h5 { color: var(--primary); font-weight: 700; }
 /* =================================================================== */
 @media (max-width: 768px) {
     .display-4 { font-size: 2.5rem; }
+}
+
+
+.auth-heart-icon {
+    /* Sử dụng màu logo sáng đã được định nghĩa trong :root */
+    color: var(--logo-color) !important; 
+}
+
+.btn-outline-brand {
+    color: var(--primary); /* Màu chữ: Teal */
+    border: 2px solid var(--primary); /* Viền: Teal */
+    background-color: transparent; /* Nền: Trong suốt */
+    padding: 10px 24px;
+    border-radius: var(--radius-pill); 
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-outline-brand:hover,
+.btn-outline-brand:focus {
+    color: var(--white); /* Chữ: Trắng */
+    background-color: var(--primary); /* Nền: Teal đặc */
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(0, 137, 123, 0.25);
 }

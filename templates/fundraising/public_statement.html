@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Sao kê minh bạch | {{ campaign.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <span class="badge bg-success-subtle text-success mb-2 px-3 py-2 rounded-pill">OPEN BANKING API</span>
+        <h2 class="fw-bold">Sao kê tài chính công khai</h2>
+        <p class="text-muted">
+            Dữ liệu được đồng bộ trực tiếp từ hệ thống ngân hàng theo thời gian thực.<br>
+            Đảm bảo tính toàn vẹn và không thể sửa đổi bởi quản trị viên.
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-sm mb-4 bg-primary text-white rounded-4 overflow-hidden">
+                <div class="card-body p-4 position-relative">
+                    <div class="d-flex justify-content-between align-items-center position-relative" style="z-index: 2;">
+                        <div>
+                            <small class="opacity-75 text-uppercase fw-bold">Số dư hiện tại (Real-time)</small>
+                            <h1 class="fw-bold mb-0">{{ campaign.remaining_balance|intcomma }} VND</h1>
+                        </div>
+                        <div class="text-end d-none d-md-block">
+                            <h5 class="mb-0">{{ campaign.title }}</h5>
+                            <small class="opacity-75">TK Quỹ: 1900.8888.9999 (MBBank)</small>
+                        </div>
+                    </div>
+                    <div class="position-absolute top-0 end-0 bg-white opacity-10 rounded-circle" style="width: 200px; height: 200px; margin-top: -50px; margin-right: -50px;"></div>
+                </div>
+            </div>
+
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h6 class="fw-bold mb-0 text-muted"><i class="fas fa-list-ul me-2"></i> Lịch sử giao dịch chi tiết</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Thời gian</th>
+                                <th>Nội dung giao dịch</th>
+                                <th class="text-end pe-4">Biến động số dư</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for trans in transactions %}
+                            <tr>
+                                <td class="ps-4 text-nowrap text-muted small">
+                                    {{ trans.date|date:"d/m/Y H:i" }}
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">
+                                        {{ trans.description|truncatechars:80 }}
+                                    </div>
+                                    {% if trans.is_income %}
+                                        <span class="badge bg-light text-secondary border mt-1">Ủng hộ</span>
+                                    {% else %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mt-1">Giải ngân</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    {% if trans.is_income %}
+                                        <span class="text-success fw-bold fs-5">+{{ trans.amount|intcomma }}</span>
+                                    {% else %}
+                                        <span class="text-danger fw-bold fs-5">-{{ trans.amount|intcomma }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center py-5 text-muted">
+                                    Chưa có giao dịch nào phát sinh.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer bg-white text-center py-3 text-muted small">
+                    * Sao kê được cập nhật tự động mỗi 5 phút.
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <a href="{% url 'fundraising:campaign_detail' campaign.pk %}" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="fas fa-arrow-left me-2"></i> Quay lại chiến dịch
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

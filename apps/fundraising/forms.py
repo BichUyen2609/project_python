@@ -1,80 +1,33 @@
 # apps/fundraising/forms.py
 from django import forms
-from .models import FundraisingCampaign
+from .models import FundraisingCampaign, Donation, CampaignPostVerification
 
-# Các lựa chọn cho tình trạng bệnh lý, bạn có thể lấy từ model PatientProfile
-CONDITION_CHOICES = [
-    ('', '--- Chọn tình trạng bệnh lý ---'),
-    ('thong_lien_that', 'Thông liên thất'),
-    ('thong_lien_nhi', 'Thông liên nhĩ'),
-    ('tu_chung_fallot', 'Tứ chứng Fallot'),
-    ('khac', 'Khác'),
-]
-
-# class CampaignStep1Form(forms.Form):
-#     """Form cho Bước 1: Thông tin chiến dịch"""
-#     title = forms.CharField(
-#         label='Tiêu đề chiến dịch',
-#         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ví dụ: Phẫu thuật tim cho bé Minh An'})
-#     )
-#     patient_name = forms.CharField(
-#         label='Tên của bé',
-#         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ví dụ: Bé Minh An'})
-#     )
-#     patient_age = forms.IntegerField(
-#         label='Tuổi',
-#         widget=forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Ví dụ: 3'})
-#     )
-#     medical_condition = forms.ChoiceField(
-#         label='Tình trạng bệnh lý',
-#         choices=CONDITION_CHOICES,
-#         widget=forms.Select(attrs={'class': 'form-select'})
-#     )
-#     goal_amount = forms.DecimalField(
-#         label='Số tiền cần gây quỹ (VNĐ)',
-#         widget=forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Ví dụ: 500000000'}),
-#         help_text="Vui lòng nhập dựa trên dự toán chi phí từ bệnh viện."
-#     )
-#     description = forms.CharField(
-#         label='Mô tả chiến dịch',
-#         widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Chia sẻ câu chuyện của bé và lý do cần gây quỹ...'})
-#     )
+# ==============================================================================
+# FORMS CHO LUỒNG TẠO CHIẾN DỊCH (MULTI-STEP)
+# ==============================================================================
 
 class CampaignStep1Form(forms.Form):
-    """Form cho Bước 1: Thông tin cơ bản và Chi tiết chi phí"""
+    """Form cho Bước 1: Thông tin chiến dịch cơ bản."""
     title = forms.CharField(
         label='Tiêu đề chiến dịch',
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ví dụ: Chi phí phẫu thuật tim cho bé Minh An'})
     )
+    goal_amount = forms.DecimalField(
+        label='Số tiền cần gây quỹ (VNĐ)',
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Ví dụ: 100000000'}),
+        help_text="Vui lòng nhập dựa trên dự toán chi phí từ bệnh viện."
+    )
     description = forms.CharField(
         label='Mô tả chiến dịch',
-        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Chia sẻ câu chuyện về đợt điều trị sắp tới...'})
-    )
-    
-    # Các trường chi phí mới
-    cost_surgery = forms.DecimalField(
-        label='Chi phí phẫu thuật (VNĐ)',
-        initial=0,
-        widget=forms.NumberInput(attrs={'class': 'form-control'})
-    )
-    cost_recovery = forms.DecimalField(
-        label='Chi phí hồi sức (VNĐ)',
-        initial=0,
-        widget=forms.NumberInput(attrs={'class': 'form-control'})
-    )
-    cost_medicine = forms.DecimalField(
-        label='Thuốc men & Vật tư (VNĐ)',
-        initial=0,
-        widget=forms.NumberInput(attrs={'class': 'form-control'})
-    )
-    cost_testing = forms.DecimalField(
-        label='Khám & Xét nghiệm (VNĐ)',
-        initial=0,
-        widget=forms.NumberInput(attrs={'class': 'form-control'})
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 5, 'placeholder': 'Chia sẻ câu chuyện về đợt điều trị sắp tới và lý do cần gây quỹ...'})
     )
 
 class CampaignStep2Form(forms.Form):
-    """Form cho Bước 2: Chi tiết y tế"""
+    """
+    Form cho Bước 2: Chi tiết y tế, liên hệ & TÀI KHOẢN NGÂN HÀNG.
+    [UPDATE] Đã thêm các trường ngân hàng để nhận giải ngân.
+    """
+    # --- Phần 1: Y tế & Liên hệ ---
     hospital_name = forms.CharField(
         label='Bệnh viện điều trị',
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ví dụ: Bệnh viện Tim Hà Nội'})
@@ -97,8 +50,45 @@ class CampaignStep2Form(forms.Form):
         widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'example@gmail.com'})
     )
 
+    # --- [NEW] Phần 2: Tài khoản nhận tiền (Quan trọng cho Payout) ---
+    beneficiary_bank = forms.CharField(
+        label='Ngân hàng thụ hưởng',
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'VD: Vietcombank, MBBank'}),
+        help_text="Ngân hàng của người đại diện gia đình."
+    )
+    beneficiary_number = forms.CharField(
+        label='Số tài khoản',
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nhập số tài khoản chính xác'})
+    )
+    beneficiary_name = forms.CharField(
+        label='Tên chủ tài khoản',
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'VD: NGUYEN VAN A', 'style': 'text-transform: uppercase;'}),
+        help_text="Vui lòng nhập không dấu, in hoa."
+    )
+
 class CampaignStep3Form(forms.ModelForm):
-    """Form cho Bước 3: Tải lên tài liệu xác thực"""
+    """Form cho Bước 3: Tải lên tài liệu xác thực."""
+    diagnosis_document = forms.FileField(
+        label='1. Kết quả chẩn đoán', 
+        widget=forms.FileInput(attrs={'class': 'form-control'}),
+        required=True
+    )
+    cost_estimate_document = forms.FileField(
+        label='2. Dự toán chi phí', 
+        widget=forms.FileInput(attrs={'class': 'form-control'}),
+        required=True
+    )
+    personal_id_document = forms.FileField(
+        label='3. Giấy tờ tùy thân người đại diện', 
+        widget=forms.FileInput(attrs={'class': 'form-control'}),
+        required=True
+    )
+    child_photo = forms.ImageField(
+        label='4. Hình ảnh của bé (tùy chọn)', 
+        widget=forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
+        required=False
+    )
+    
     class Meta:
         model = FundraisingCampaign
         fields = [
@@ -107,11 +97,84 @@ class CampaignStep3Form(forms.ModelForm):
             'personal_id_document', 
             'child_photo'
         ]
-        # Các labels và widgets đã có trong file HTML nên không cần ở đây
 
-    def __init__(self, *args, **kwargs):
-        super(CampaignStep3Form, self).__init__(*args, **kwargs)
-        self.fields['diagnosis_document'].required = True
-        self.fields['cost_estimate_document'].required = True
-        self.fields['personal_id_document'].required = True
-        self.fields['child_photo'].required = False
+# ==============================================================================
+# FORMS QUẢN LÝ CHIẾN DỊCH (UPDATE & UPLOAD CHỨNG TỪ)
+# ==============================================================================
+
+class CampaignUpdateForm(forms.ModelForm):
+    """Form cho chủ chiến dịch cập nhật thông tin."""
+    class Meta:
+        model = FundraisingCampaign
+        # Cho phép cập nhật cả thông tin ngân hàng nếu nhập sai lúc đầu
+        fields = ['title', 'description', 'contact_phone', 'contact_email', 'beneficiary_bank', 'beneficiary_number', 'beneficiary_name'] 
+        labels = {
+            'title': 'Tiêu đề chiến dịch',
+            'description': 'Nội dung câu chuyện',
+            'contact_phone': 'Số điện thoại liên hệ',
+            'contact_email': 'Email liên hệ',
+            'beneficiary_bank': 'Ngân hàng thụ hưởng',
+            'beneficiary_number': 'Số tài khoản',
+            'beneficiary_name': 'Tên chủ tài khoản',
+        }
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 10}),
+            'contact_phone': forms.TextInput(attrs={'class': 'form-control'}),
+            'contact_email': forms.EmailInput(attrs={'class': 'form-control'}),
+            'beneficiary_bank': forms.TextInput(attrs={'class': 'form-control'}),
+            'beneficiary_number': forms.TextInput(attrs={'class': 'form-control'}),
+            'beneficiary_name': forms.TextInput(attrs={'class': 'form-control', 'style': 'text-transform: uppercase;'}),
+        }
+
+# [NEW] Form tải lên bằng chứng chi tiêu (Hóa đơn/Biên lai)
+class VerificationDocumentForm(forms.ModelForm):
+    """
+    Form để gia đình tải lên hóa đơn, chứng từ sau khi đã nhận tiền quyên góp.
+    """
+    class Meta:
+        model = CampaignPostVerification
+        fields = ['title', 'description', 'document_file']
+        labels = {
+            'title': 'Tên loại hóa đơn',
+            'description': 'Ghi chú chi tiết',
+            'document_file': 'Hình ảnh hóa đơn/Chứng từ',
+        }
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'VD: Hóa đơn phẫu thuật ngày 23/11'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Chi tiết về khoản chi này...'}),
+            'document_file': forms.FileInput(attrs={'class': 'form-control'}),
+        }
+
+# ==============================================================================
+# FORMS ỦNG HỘ (DONATE)
+# ==============================================================================
+
+class DonationForm(forms.ModelForm):
+    """
+    Form để người dùng nhập thông tin ủng hộ.
+    [UPDATE] Thêm lựa chọn phương thức thanh toán.
+    """
+    # Override field payment_method để dùng RadioSelect hoặc Select đẹp hơn
+    payment_method = forms.ChoiceField(
+        choices=Donation.PAYMENT_METHOD_CHOICES,
+        label="Phương thức thanh toán",
+        widget=forms.RadioSelect(attrs={'class': 'form-check-input'}) 
+    )
+
+    class Meta:
+        model = Donation
+        fields = ['amount', 'donor_name', 'message', 'is_anonymous', 'payment_method']
+        labels = {
+            'amount': 'Số tiền ủng hộ (VNĐ)',
+            'donor_name': 'Tên hiển thị',
+            'message': 'Lời nhắn động viên (Tùy chọn)',
+            'is_anonymous': 'Ủng hộ ẩn danh',
+            'payment_method': 'Chọn cách ủng hộ',
+        }
+        widgets = {
+            'amount': forms.NumberInput(attrs={'class': 'form-control fw-bold text-primary', 'placeholder': 'Ví dụ: 200000', 'min': '10000'}),
+            'donor_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nhập tên bạn muốn hiển thị'}),
+            'message': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Gửi lời chúc đến bé...'}),
+            'is_anonymous': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }

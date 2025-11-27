@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="card shadow-sm border-0 mx-auto" style="max-width: 600px;">
+        <div class="card-body p-5">
+            <div class="mb-4 text-warning">
+                <i class="bi bi-hourglass-split" style="font-size: 4rem;"></i>
+            </div>
+            
+            <h2 class="card-title mb-3">Yêu cầu đã được gửi!</h2>
+            <p class="text-muted mb-4">
+                Cảm ơn bạn đã khởi tạo chiến dịch <strong>"{{ campaign.title }}"</strong>. 
+                Đội ngũ quản trị viên của "Trái Tim Dũng Cảm" sẽ xem xét hồ sơ và xác thực thông tin trong vòng <strong>24h làm việc</strong>.
+            </p>
+
+            <div class="alert alert-light border text-start mb-4">
+                <h5><i class="bi bi-info-circle me-2"></i>Quy trình tiếp theo:</h5>
+                <ul class="mb-0 ps-3">
+                    <li>Admin kiểm tra tính xác thực của giấy tờ y tế.</li>
+                    <li>Admin liên hệ xác nhận qua số điện thoại: <strong>{{ campaign.contact_phone }}</strong>.</li>
+                    <li>Sau khi duyệt, chiến dịch sẽ được công khai và bắt đầu nhận quyên góp.</li>
+                </ul>
+            </div>
+
+            <div class="d-grid gap-2">
+                <a href="{% url 'journeys:journey_detail' campaign.profile.pk %}" class="btn btn-primary">
+                    Quay về trang hành trình
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                    Về trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,12 +1,17 @@
 {% extends "base.html" %}
-{% load static %}  {% load humanize %} {% block title %}Bước 2: Chi tiết y tế - Trái Tim Dũng Cảm{% endblock %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Bước 2: Chi tiết y tế & Tài khoản - Trái Tim Dũng Cảm{% endblock %}
+
 {% block extra_head %}
-    <link rel="stylesheet" href="{% static 'css/create_campaign.css' %}?v=1.0">
+    <link rel="stylesheet" href="{% static 'css/create_campaign.css' %}?v=1.1">
 {% endblock %}
+
 {% block content %}
 <div class="form-wrapper">
     <div class="form-header">
-        <div class="icon-wrapper"><i class="fas fa-dollar-sign fa-2x"></i></div>
+        <div class="icon-wrapper"><i class="fas fa-file-medical-alt fa-2x"></i></div>
         <h2>Tạo Chiến Dịch Gây Quỹ</h2>
     </div>
 
@@ -18,42 +23,93 @@
     </div>
 
     <div class="form-card">
-        <h4 class="mb-4 text-center">Chi tiết y tế</h4>
         <form method="post" novalidate>
             {% csrf_token %}
-            <div class="form-group">
-                <label for="{{ form.hospital_name.id_for_label }}">Bệnh viện điều trị <span class="required">*</span></label>
-                {{ form.hospital_name }}
-            </div>
 
-            <div class="form-group">
-                <label for="{{ form.doctor_name.id_for_label }}">Bác sĩ điều trị <span class="required">*</span></label>
-                {{ form.doctor_name }}
+            <h5 class="text-primary mb-3 fw-bold"><i class="fas fa-hospital me-2"></i>1. Chi tiết điều trị</h5>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.hospital_name.id_for_label }}">Bệnh viện điều trị <span class="required">*</span></label>
+                        {{ form.hospital_name }}
+                        <div class="text-danger small">{{ form.hospital_name.errors }}</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.doctor_name.id_for_label }}">Bác sĩ điều trị <span class="required">*</span></label>
+                        {{ form.doctor_name }}
+                        <div class="text-danger small">{{ form.doctor_name.errors }}</div>
+                    </div>
+                </div>
             </div>
 
             <div class="form-group">
                 <label for="{{ form.treatment_date.id_for_label }}">Ngày phẫu thuật dự kiến</label>
                 {{ form.treatment_date }}
+                <div class="text-danger small">{{ form.treatment_date.errors }}</div>
+            </div>
+
+            <h5 class="text-primary mb-3 mt-4 fw-bold"><i class="fas fa-address-book me-2"></i>2. Thông tin liên hệ</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.contact_phone.id_for_label }}">Số điện thoại <span class="required">*</span></label>
+                        {{ form.contact_phone }}
+                        <div class="text-danger small">{{ form.contact_phone.errors }}</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="{{ form.contact_email.id_for_label }}">Email <span class="required">*</span></label>
+                        {{ form.contact_email }}
+                        <div class="text-danger small">{{ form.contact_email.errors }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4 dashed-line">
+
+            <div class="alert alert-warning border-0 shadow-sm" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Quan trọng:</strong> Vui lòng nhập chính xác tài khoản ngân hàng của người đại diện để BQT thực hiện giải ngân sau này.
+            </div>
+
+            <h5 class="text-primary mb-3 fw-bold"><i class="fas fa-money-check-alt me-2"></i>3. Tài khoản nhận giải ngân</h5>
+            
+            <div class="form-group">
+                <label for="{{ form.beneficiary_bank.id_for_label }}">Ngân hàng thụ hưởng <span class="required">*</span></label>
+                {{ form.beneficiary_bank }}
+                <small class="form-text text-muted">{{ form.beneficiary_bank.help_text }}</small>
+                <div class="text-danger small">{{ form.beneficiary_bank.errors }}</div>
             </div>
 
             <div class="row">
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="{{ form.contact_phone.id_for_label }}">Số điện thoại liên hệ <span class="required">*</span></label>
-                        {{ form.contact_phone }}
+                        <label for="{{ form.beneficiary_number.id_for_label }}">Số tài khoản <span class="required">*</span></label>
+                        {{ form.beneficiary_number }}
+                        <div class="text-danger small">{{ form.beneficiary_number.errors }}</div>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="{{ form.contact_email.id_for_label }}">Email liên hệ <span class="required">*</span></label>
-                        {{ form.contact_email }}
+                        <label for="{{ form.beneficiary_name.id_for_label }}">Tên chủ tài khoản (Không dấu) <span class="required">*</span></label>
+                        {{ form.beneficiary_name }}
+                        <small class="form-text text-muted">{{ form.beneficiary_name.help_text }}</small>
+                        <div class="text-danger small">{{ form.beneficiary_name.errors }}</div>
                     </div>
                 </div>
             </div>
 
-            <div class="form-navigation">
-                <a href="{% url 'fundraising:create_campaign_step1' journey_pk=profile.pk %}" class="btn btn-back"> <i class="fas fa-arrow-left"></i> Quay lại</a>
-                <button type="submit" class="btn btn-main">Tiếp theo <i class="fas fa-arrow-right"></i></button>
+            <div class="form-navigation mt-4">
+                <a href="{% url 'fundraising:create_campaign_step1' journey_pk=profile.pk %}" class="btn btn-back"> 
+                    <i class="fas fa-arrow-left me-2"></i> Quay lại
+                </a>
+                <button type="submit" class="btn btn-main">
+                    Tiếp theo <i class="fas fa-arrow-right ms-2"></i>
+                </button>
             </div>
         </form>
     </div>
