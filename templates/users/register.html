@@ -1,84 +1,161 @@
-<!-- e:/projectpython/templates/users/register.html -->
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Đăng ký - Trái Tim Dũng Cảm{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Custom Brand Colors */
+    :root {
+        --brand-color: #00897b;
+        --brand-hover: #00695c;
+    }
+    
+    .text-brand { color: var(--brand-color) !important; }
+    
+    .btn-brand {
+        background-color: var(--brand-color);
+        border-color: var(--brand-color);
+        color: white;
+        font-weight: 700;
+        padding: 12px;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-brand:hover {
+        background-color: var(--brand-hover);
+        border-color: var(--brand-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 137, 123, 0.3);
+        color: white;
+    }
+
+    /* Custom Input Focus */
+    .form-control:focus, .form-select:focus {
+        border-color: var(--brand-color);
+        box-shadow: 0 0 0 0.25rem rgba(0, 137, 123, 0.25);
+    }
+
+    .input-group-text {
+        background-color: #e0f2f1;
+        border-color: #ced4da;
+        color: var(--brand-color);
+    }
+
+    .auth-card {
+        border-radius: 20px;
+        border: none;
+        overflow: hidden;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="container my-5">
     <div class="row justify-content-center">
-        <div class="col-lg-5 col-md-8">
+        <div class="col-lg-6 col-md-8">
+            
             <div class="text-center mb-4">
-                <i class="fas fa-heart auth-heart-icon fa-3x mb-3 animate__animated animate__heartBeat animate__infinite"></i>
-                <h1 class="h3 fw-bold mt-2">Tạo tài khoản mới</h1>
-                <p class="text-muted">Tham gia cộng đồng Trái Tim Dũng Cảm</p>
+                <div class="d-inline-block p-3 rounded-circle bg-white shadow-sm mb-3">
+                    <i class="fas fa-heart text-brand fa-3x animate__animated animate__pulse animate__infinite"></i>
+                </div>
+                <h1 class="h3 fw-bold mt-2 text-brand">Tạo tài khoản mới</h1>
+                <p class="text-muted">Tham gia cộng đồng kết nối yêu thương</p>
             </div>
 
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4">
+            <div class="card auth-card shadow-lg">
+                <div class="card-body p-4 p-md-5">
+                    
                     <form method="post" novalidate>
                         {% csrf_token %}
 
-                        <!-- Hiển thị lỗi chung (nếu có) -->
                         {% if form.non_field_errors %}
-                            <div class="alert alert-danger">
+                            <div class="alert alert-danger border-0 shadow-sm mb-4">
+                                <i class="fas fa-exclamation-circle me-2"></i>
                                 {% for error in form.non_field_errors %}
-                                    <p>{{ error }}</p>
+                                    <span>{{ error }}</span>
                                 {% endfor %}
                             </div>
                         {% endif %}
                         
-                        <!-- Render từng field để có thể tùy chỉnh class -->
                         <div class="mb-3">
-                            <label for="{{ form.full_name.id_for_label }}" class="form-label">{{ form.full_name.label }}</label>
-                            {{ form.full_name }}
+                            <label for="{{ form.full_name.id_for_label }}" class="form-label fw-bold small text-muted text-uppercase">Họ và tên</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                {{ form.full_name }}
+                            </div>
                             {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>{% endif %}
                         </div>
+
                         <div class="mb-3">
-                            <label for="{{ form.username.id_for_label }}" class="form-label">{{ form.username.label }}</label>
-                            {{ form.username }}
+                            <label for="{{ form.username.id_for_label }}" class="form-label fw-bold small text-muted text-uppercase">Tên đăng nhập</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-at"></i></span>
+                                {{ form.username }}
+                            </div>
                             {% if form.username.help_text %}<div class="form-text small">{{ form.username.help_text }}</div>{% endif %}
                             {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>{% endif %}
                         </div>
 
                         <div class="mb-3">
-                            <label for="{{ form.email.id_for_label }}" class="form-label">{{ form.email.label }}</label>
-                            {{ form.email }}
+                            <label for="{{ form.email.id_for_label }}" class="form-label fw-bold small text-muted text-uppercase">Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                {{ form.email }}
+                            </div>
                             {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
                         </div>
 
                         <div class="mb-3">
-                            <label for="{{ form.user_type.id_for_label }}" class="form-label">{{ form.user_type.label }}</label>
-                            {{ form.user_type }}
+                            <label for="{{ form.user_type.id_for_label }}" class="form-label fw-bold small text-muted text-uppercase">Bạn là ai?</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-users-cog"></i></span>
+                                {{ form.user_type }}
+                            </div>
+                            <div class="form-text small">Chọn đúng vai trò để chúng tôi hiển thị chức năng phù hợp.</div>
                             {% if form.user_type.errors %}<div class="text-danger small mt-1">{{ form.user_type.errors.0 }}</div>{% endif %}
                         </div>
                         
-                        <div class="mb-3">
-                            <label for="{{ form.password.id_for_label }}" class="form-label">{{ form.password.label }}</label>
-                            {{ form.password }}
-                            {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.password.id_for_label }}" class="form-label fw-bold small text-muted text-uppercase">Mật khẩu</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    {{ form.password }}
+                                </div>
+                                {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.password_confirm.id_for_label }}" class="form-label fw-bold small text-muted text-uppercase">Nhập lại mật khẩu</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-check-double"></i></span>
+                                    {{ form.password_confirm }}
+                                </div>
+                                {% if form.password_confirm.errors %}<div class="text-danger small mt-1">{{ form.password_confirm.errors.0 }}</div>{% endif %}
+                            </div>
                         </div>
 
-                         <div class="mb-3">
-                            <label for="{{ form.password_confirm.id_for_label }}" class="form-label">{{ form.password_confirm.label }}</label>
-                            {{ form.password_confirm }}
-                            {% if form.password_confirm.errors %}<div class="text-danger small mt-1">{{ form.password_confirm.errors.0 }}</div>{% endif %}
-                        </div>
-
-                        <div class="form-check mb-3">
+                        <div class="form-check mb-4 mt-2">
                             {{ form.agree_terms }}
                             <label class="form-check-label" for="{{ form.agree_terms.id_for_label }}">
-                                {{ form.agree_terms.label }}
+                                Tôi đồng ý với <a href="#" class="text-brand text-decoration-none fw-bold">Điều khoản sử dụng</a> và <a href="#" class="text-brand text-decoration-none fw-bold">Chính sách bảo mật</a>.
                             </label>
                             {% if form.agree_terms.errors %}<div class="text-danger small mt-1">{{ form.agree_terms.errors.0 }}</div>{% endif %}
                         </div>
 
                         <div class="d-grid">
-                            <button type="submit" class="btn btn-primary btn-lg">Đăng Ký</button>
+                            <button type="submit" class="btn btn-brand btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>Đăng Ký Tài Khoản
+                            </button>
                         </div>
                     </form>
-                    <hr class="my-3">
+
+                    <hr class="my-4 opacity-10">
+                    
                     <div class="text-center">
-                        <p class="mb-0">Đã có tài khoản? <a href="{% url 'users:login' %}">Đăng nhập ngay</a></p>
+                        <p class="mb-0 text-muted">Đã có tài khoản? <a href="{% url 'users:login' %}" class="text-brand fw-bold text-decoration-none">Đăng nhập ngay</a></p>
                     </div>
                 </div>
             </div>

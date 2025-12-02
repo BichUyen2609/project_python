@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Chỉnh sửa bài viết{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold text-brand-teal">Chỉnh sửa bài viết</h5>
+                    <a href="{% url 'knowledge:delete_article' article.slug %}" class="btn btn-outline-danger btn-sm rounded-pill">
+                        <i class="fas fa-trash-alt me-1"></i> Xóa bài này
+                    </a>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {% if form.errors %}
+                            <div class="alert alert-danger">Vui lòng kiểm tra lại thông tin.</div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="fw-bold form-label">Tiêu đề</label>
+                            {{ form.title }}
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold form-label">Danh mục</label>
+                                {{ form.category }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold form-label">Ảnh bìa mới (nếu thay đổi)</label>
+                                {{ form.thumbnail }}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-bold form-label">Tóm tắt</label>
+                            {{ form.summary }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-bold form-label">Nội dung</label>
+                            {{ form.content }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-bold form-label">Tags</label>
+                            {{ form.tags }}
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'users:dashboard' %}" class="btn btn-light me-md-2">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-success fw-bold px-4 bg-brand-teal border-0">
+                                <i class="fas fa-save me-2"></i>Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -78,7 +78,7 @@
             </div>
 
             {% for post in recent_posts %}
-            <div class="card border-0 shadow-sm mb-3 p-3">
+            <div class="card border-0 shadow-sm mb-3 p-3 hover-card">
                 <div class="card-body">
                     <div class="mb-2">
                         {% if post.group %}
@@ -107,13 +107,37 @@
                     
                     <div class="d-flex align-items-center justify-content-between border-top pt-3">
                         <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-size: 14px;">
-                                {{ post.author.username|slice:":1"|upper }}
+                            
+                            {% with author=post.author %}
+                            <div class="flex-shrink-0 me-2 position-relative">
+                                {% with avatar_url=author.profile.avatar.url|default:'' %}
+                                {% if avatar_url %}
+                                    <img src="{{ avatar_url }}" class="rounded-circle shadow-sm" style="width: 32px; height: 32px; object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 14px;">
+                                        {{ author.username|slice:":1"|upper }}
+                                    </div>
+                                {% endif %}
+                                
+                                {% if author.profile.user_type == 'expert' %}
+                                    <span class="position-absolute bottom-0 end-0 bg-white rounded-circle p-0 shadow-sm border border-white" style="width: 14px; height: 14px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-user-md text-primary" style="font-size: 8px;"></i>
+                                    </span>
+                                {% endif %}
+                                {% endwith %}
                             </div>
+
                             <div class="lh-1">
-                                <small class="fw-bold d-block text-dark">{{ post.author.username }}</small>
+                                <small class="fw-bold d-flex align-items-center text-dark">
+                                    {{ author.username }}
+                                    {% if author.profile.user_type == 'expert' %}
+                                        <i class="fas fa-check-circle text-primary ms-1" style="font-size: 0.7rem;" title="Chuyên gia y tế"></i>
+                                    {% endif %}
+                                </small>
                                 <small class="text-muted" style="font-size: 0.75rem;">{{ post.created_at|naturaltime }}</small>
                             </div>
+                            {% endwith %}
+
                         </div>
                         <div class="text-muted small position-relative" style="z-index: 2;">
                             <span class="me-3"><i class="far fa-comment me-1"></i> {{ post.comment_count }}</span>
@@ -140,7 +164,8 @@
                 </div>
                 <div class="list-group list-group-flush px-2 pb-2">
                     {% for group in featured_groups %}
-                    <a href="{% url 'community:group_detail' group.slug %}" class="list-group-item list-group-item-action border-0 rounded d-flex align-items-center mb-1">
+                    <a href="{% url 'community:group_detail' group.slug %}" class="list-group-item list-group-item-action border-0 rounded d-flex align-items-center mb-1 hover-primary">
+                        
                         {% if group.cover_image %}
                             <img src="{{ group.cover_image.url }}" class="rounded-circle me-2" width="36" height="36" style="object-fit: cover;">
                         {% else %}
@@ -148,6 +173,7 @@
                                 {{ group.name|slice:":1" }}
                             </div>
                         {% endif %}
+                        
                         <div class="flex-grow-1 overflow-hidden">
                             <div class="fw-bold text-truncate">{{ group.name }}</div>
                             <small class="text-muted">{{ group.num_members }} thành viên</small>

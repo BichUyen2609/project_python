@@ -17,6 +17,9 @@ from .forms import (
     CommunityGroupForm, CommunityEventForm
 )
 
+# [MỚI] Import Model Thông báo
+from apps.notifications.models import Notification
+
 # ==============================================================================
 # 1. DASHBOARD & GLOBAL LISTS
 # ==============================================================================
@@ -24,14 +27,7 @@ from .forms import (
 def community_dashboard(request):
     """
     Trang chủ cộng đồng.
-    LOGIC HIỂN THỊ:
-    1. Chỉ lấy bài đã xuất bản (status='published').
-    2. Lọc riêng tư:
-       - Hoặc là bài viết Chung (group là Null).
-       - Hoặc là bài viết thuộc Nhóm CÔNG KHAI (privacy='public').
-    => Bài trong Nhóm KÍN (Private) hoặc bài CHỜ DUYỆT (Pending) sẽ bị ẩn.
     """
-    
     # 1. Danh sách Chủ đề
     topics = ForumTopic.objects.all()
     
@@ -51,7 +47,7 @@ def community_dashboard(request):
         comment_count=Count('comments')
     ).order_by('-created_at')[:10]
 
-    # 6. Tìm kiếm (Áp dụng cùng logic filter)
+    # 6. Tìm kiếm
     query = request.GET.get('q')
     if query:
         recent_posts = base_query.filter(privacy_filter).filter(
@@ -105,7 +101,6 @@ def post_detail(request, slug):
     if post.group and post.group.privacy == 'private':
         has_access = False
         if request.user.is_authenticated:
-            # Thành viên đã được duyệt mới xem được
             if GroupMember.objects.filter(group=post.group, user=request.user, status='approved').exists():
                 has_access = True
             if request.user.is_superuser:
@@ -116,9 +111,8 @@ def post_detail(request, slug):
                 'message': 'Đây là bài viết trong Nhóm Riêng Tư. Bạn cần tham gia nhóm để xem nội dung.'
             })
 
-    # 2. Kiểm tra trạng thái bài viết (Pending)
+    # 2. Kiểm tra trạng thái bài viết
     if post.status != 'published':
-        # Chỉ Tác giả, Admin nhóm hoặc Staff mới xem được bài chờ duyệt
         is_author = (request.user == post.author)
         is_group_admin = False
         if post.group and request.user.is_authenticated:
@@ -154,12 +148,40 @@ def post_detail(request, slug):
             new_comment = form.save(commit=False)
             new_comment.post = post
             new_comment.author = request.user
+            
             parent_id = request.POST.get('parent_id')
+            parent_comment = None
             if parent_id:
                 parent_comment = PostComment.objects.filter(id=parent_id).first()
                 if parent_comment:
                     new_comment.parent = parent_comment
+            
             new_comment.save()
+
+            # === [THÔNG BÁO] 1. Báo cho tác giả bài viết ===
+            if post.author != request.user:
+                Notification.objects.create(
+                    sender=request.user,
+                    recipient=post.author,
+                    title="Bình luận mới",
+                    message=f"{request.user.last_name or request.user.username} đã bình luận về bài viết: {post.title}",
+                    link=f"/community/post/{post.slug}/", # Cần đảm bảo URL này đúng trong urls.py
+                    notification_type='comment'
+                )
+
+            # === [THÔNG BÁO] 2. Báo cho người được reply (nếu có) ===
+            if parent_comment and parent_comment.author != request.user:
+                # Tránh thông báo trùng nếu tác giả bài viết cũng là người cmt
+                if parent_comment.author != post.author: 
+                    Notification.objects.create(
+                        sender=request.user,
+                        recipient=parent_comment.author,
+                        title="Phản hồi mới",
+                        message=f"{request.user.last_name or request.user.username} đã trả lời bình luận của bạn.",
+                        link=f"/community/post/{post.slug}/",
+                        notification_type='comment'
+                    )
+
             messages.success(request, "Đã gửi bình luận!")
             return redirect('community:post_detail', slug=slug)
     else:
@@ -176,19 +198,11 @@ def post_detail(request, slug):
 
 @login_required
 def create_post(request):
-    """
-    Tạo bài viết mới.
-    LOGIC DUYỆT BÀI QUAN TRỌNG:
-    - Nếu có nhóm:
-        + Admin nhóm đăng -> Published (Hiện luôn).
-        + Member đăng -> Pending (Chờ duyệt).
-    - Nếu không nhóm (Global) -> Published.
-    """
+    """Tạo bài viết mới."""
     initial_data = {}
     group_slug = request.GET.get('group')
     target_group = None
     
-    # 1. Lấy nhóm từ URL (nếu có)
     if group_slug:
         target_group = get_object_or_404(CommunityGroup, slug=group_slug)
 
@@ -198,32 +212,28 @@ def create_post(request):
             post = form.save(commit=False)
             post.author = request.user
             
-            # [QUAN TRỌNG] Gán nhóm thủ công cho bài viết (vì form không có field group)
             if target_group:
                 post.group = target_group
             
-            # --- XỬ LÝ TRẠNG THÁI DUYỆT ---
+            # Xử lý duyệt
             if post.group:
-                # Kiểm tra: User có phải Admin nhóm này không?
                 is_group_admin = GroupMember.objects.filter(
                     group=post.group, user=request.user, role='admin'
                 ).exists()
                 
                 if is_group_admin:
-                    post.status = 'published' # Admin đăng -> Hiện luôn
+                    post.status = 'published'
                     msg = "Bài viết của Quản trị viên đã được đăng ngay!"
                 else:
-                    post.status = 'pending'   # Member đăng -> Chờ duyệt
+                    post.status = 'pending'
                     msg = "Bài viết đã gửi thành công! Vui lòng chờ Quản trị viên nhóm phê duyệt."
             else:
-                # Đăng Global (Chủ đề chung) -> Hiện luôn
                 post.status = 'published' 
                 msg = "Đăng bài thảo luận thành công!"
 
             post.save()
             messages.success(request, msg)
             
-            # Redirect
             if post.group:
                 return redirect('community:group_detail', slug=post.group.slug)
             return redirect('community:dashboard')
@@ -239,10 +249,24 @@ def create_post(request):
 @login_required
 def toggle_like(request, slug):
     post = get_object_or_404(ForumPost, slug=slug)
+    
     if post.likes.filter(id=request.user.id).exists():
         post.likes.remove(request.user)
+        # Không cần thông báo khi unlike
     else:
         post.likes.add(request.user)
+        
+        # === [THÔNG BÁO] Báo cho tác giả bài viết ===
+        if post.author != request.user:
+            Notification.objects.create(
+                sender=request.user,
+                recipient=post.author,
+                title="Lượt thích mới",
+                message=f"{request.user.last_name or request.user.username} đã thích bài viết của bạn.",
+                link=f"/community/post/{post.slug}/",
+                notification_type='like'
+            )
+
     return redirect('community:post_detail', slug=slug)
 
 
@@ -254,11 +278,22 @@ def toggle_follow(request, username):
         return redirect('community:dashboard')
 
     follow, created = UserFollow.objects.get_or_create(follower=request.user, followed_user=target_user)
+    
     if not created:
         follow.delete()
         messages.info(request, f"Đã hủy theo dõi {target_user.username}")
     else:
         messages.success(request, f"Đang theo dõi {target_user.username}")
+        
+        # === [THÔNG BÁO] Báo cho người được follow ===
+        Notification.objects.create(
+            sender=request.user,
+            recipient=target_user,
+            title="Người theo dõi mới",
+            message=f"{request.user.last_name or request.user.username} đã bắt đầu theo dõi bạn.",
+            link=f"/users/profile/{request.user.id}/", # Cần view profile trong users app
+            notification_type='follow'
+        )
         
     return redirect(request.META.get('HTTP_REFERER', 'community:dashboard'))
 
@@ -269,14 +304,12 @@ def toggle_follow(request, username):
 
 def group_list(request):
     """Danh sách nhóm"""
-    # Sắp xếp: Nhóm chính thức lên đầu, sau đó theo số thành viên
     groups = CommunityGroup.objects.annotate(
         num_members=Count('groupmember', filter=Q(groupmember__status='approved'))
     ).order_by('-is_official', '-num_members')
     
     my_groups = []
     if request.user.is_authenticated:
-        # Lấy các nhóm user đã tham gia
         my_groups = CommunityGroup.objects.filter(members=request.user)
 
     return render(request, 'community/group_list.html', {
@@ -295,7 +328,6 @@ def create_group(request):
             group.created_by = request.user
             group.save()
             
-            # Người tạo tự động là Admin & Approved
             GroupMember.objects.create(
                 group=group, 
                 user=request.user, 
@@ -311,12 +343,9 @@ def create_group(request):
 
 
 def group_detail(request, slug):
-    """
-    Chi tiết nhóm + Công cụ Admin (Duyệt bài/Duyệt mem)
-    """
+    """Chi tiết nhóm + Công cụ Admin"""
     group = get_object_or_404(CommunityGroup, slug=slug)
     
-    # Init
     is_member = False
     is_admin = False
     membership_status = None
@@ -325,29 +354,24 @@ def group_detail(request, slug):
         membership = GroupMember.objects.filter(group=group, user=request.user).first()
         if membership:
             membership_status = membership.status
-            # Check quyền
             if membership.status == 'approved':
                 is_member = True
                 if membership.role == 'admin':
                     is_admin = True
-            # Admin luôn có quyền tối cao
             if membership.role == 'admin':
                 is_member = True
                 is_admin = True
     
-    # Logic hiển thị nội dung (Privacy Check)
     show_content = True
     if group.privacy == 'private' and not is_member and not request.user.is_superuser:
         show_content = False
 
-    # Lấy bài viết ĐÃ DUYỆT để hiển thị
     posts = []
     if show_content:
         posts = group.posts.filter(status='published').select_related('author').annotate(
             comment_count=Count('comments')
         ).order_by('-created_at')
 
-    # --- KHU VỰC ADMIN: Lấy dữ liệu chờ duyệt ---
     pending_posts = []
     pending_members = []
     
@@ -362,15 +386,14 @@ def group_detail(request, slug):
         'is_admin': is_admin,
         'membership_status': membership_status,
         'show_content': show_content,
-        'pending_posts': pending_posts,     # Truyền sang template để Admin duyệt
-        'pending_members': pending_members, # Truyền sang template để Admin duyệt
+        'pending_posts': pending_posts,
+        'pending_members': pending_members,
     }
     return render(request, 'community/group_detail.html', context)
 
 
 @login_required
 def join_group(request, slug):
-    """Xin vào nhóm -> Trạng thái Pending"""
     group = get_object_or_404(CommunityGroup, slug=slug)
     
     if GroupMember.objects.filter(group=group, user=request.user).exists():
@@ -380,7 +403,7 @@ def join_group(request, slug):
             group=group, 
             user=request.user, 
             role='member', 
-            status='pending' # Chờ duyệt
+            status='pending' 
         )
         messages.success(request, "Đã gửi yêu cầu tham gia! Vui lòng chờ duyệt.")
         
@@ -402,13 +425,23 @@ def approve_member(request, group_slug, user_id):
     """Admin duyệt thành viên"""
     group = get_object_or_404(CommunityGroup, slug=group_slug)
     
-    # Check Admin
     if not GroupMember.objects.filter(group=group, user=request.user, role='admin').exists():
         return HttpResponseForbidden("Bạn không có quyền quản trị.")
     
     member = get_object_or_404(GroupMember, group=group, user__id=user_id)
     member.status = 'approved'
     member.save()
+    
+    # === [THÔNG BÁO] Báo cho thành viên được duyệt ===
+    Notification.objects.create(
+        sender=request.user, # Admin duyệt
+        recipient=member.user, # Người được duyệt
+        title="Yêu cầu tham gia nhóm được chấp nhận",
+        message=f"Chào mừng bạn đến với nhóm {group.name}!",
+        link=f"/community/group/{group.slug}/",
+        notification_type='system'
+    )
+
     messages.success(request, f"Đã duyệt thành viên {member.user.username}.")
     return redirect('community:group_detail', slug=group_slug)
 
@@ -420,12 +453,22 @@ def approve_group_post(request, post_id):
     if not post.group:
         return redirect('community:dashboard')
         
-    # Check Admin
     if not GroupMember.objects.filter(group=post.group, user=request.user, role='admin').exists():
         return HttpResponseForbidden("Bạn không có quyền duyệt bài.")
         
     post.status = 'published'
     post.save()
+    
+    # === [THÔNG BÁO] Báo cho tác giả bài viết ===
+    Notification.objects.create(
+        sender=request.user,
+        recipient=post.author,
+        title="Bài viết được phê duyệt",
+        message=f"Bài viết '{post.title}' của bạn trong nhóm {post.group.name} đã được đăng.",
+        link=f"/community/post/{post.slug}/",
+        notification_type='system'
+    )
+
     messages.success(request, "Đã duyệt bài viết này.")
     return redirect('community:group_detail', slug=post.group.slug)
 
@@ -468,4 +511,45 @@ def register_event(request, pk):
         else:
             event.attendees.add(request.user)
             messages.success(request, "Đăng ký tham gia thành công!")
+            
+            # (Tùy chọn) Báo cho người tổ chức có người đăng ký
+            if event.organizer and event.organizer != request.user:
+                 Notification.objects.create(
+                    sender=request.user,
+                    recipient=event.organizer,
+                    title="Đăng ký sự kiện mới",
+                    message=f"{request.user.last_name or request.user.username} đã đăng ký tham gia sự kiện: {event.title}",
+                    link=f"/community/events/{event.pk}/",
+                    notification_type='system'
+                )
+
     return redirect('community:event_detail', pk=pk)
+
+@login_required
+def create_event(request):
+    """Chức năng tạo sự kiện mới."""
+    user = request.user
+    profile = user.profile
+    
+    is_admin = user.is_staff
+    is_verified_expert = (profile.user_type == 'expert' and profile.verification_status == 'verified')
+    
+    if not (is_admin or is_verified_expert):
+        messages.error(request, "Bạn không có quyền tạo sự kiện cộng đồng.")
+        return redirect('community:event_list')
+
+    if request.method == 'POST':
+        form = CommunityEventForm(request.POST, request.FILES)
+        if form.is_valid():
+            event = form.save(commit=False)
+            event.organizer = user
+            event.save()
+            
+            event.attendees.add(user)
+            
+            messages.success(request, f"Đã tạo sự kiện '{event.title}' thành công!")
+            return redirect('community:event_detail', pk=event.pk)
+    else:
+        form = CommunityEventForm()
+
+    return render(request, 'community/create_event.html', {'form': form})

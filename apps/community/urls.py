@@ -30,6 +30,7 @@ urlpatterns = [
 
     # --- SỰ KIỆN (EVENTS) ---
     path('events/', views.event_list, name='event_list'),
+    path('events/create/', views.create_event, name='create_event'),
     path('events/<int:pk>/', views.event_detail, name='event_detail'),
     path('events/<int:pk>/register/', views.register_event, name='register_event'),
 

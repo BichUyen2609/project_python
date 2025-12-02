@@ -1,7 +1,7 @@
 /* static/css/journeys_detail.css */
 
 /* =================================================================== */
-/* 1. CẤU HÌNH CHUNG (THEME PREMIUM DREAMY)
+/* 1. CẤU HÌNH CHUNG & CORE VARIABLES
 /* =================================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Patrick+Hand&display=swap');
 
@@ -13,7 +13,7 @@
     --primary-bg: #e0f2f1;
     
     /* Accents */
-    --love-color: #ff4757; /* Màu đỏ tim mới, tươi hơn */
+    --love-color: #ff4757; 
     --gold: #ffd700;
     
     /* Base */
@@ -27,32 +27,32 @@
     --shadow: 0 10px 30px -5px rgba(0, 137, 123, 0.08);
     --shadow-hover: 0 20px 40px -5px rgba(0, 137, 123, 0.15);
     
-    /* TIMELINE CONFIG (KHÔNG CHỈNH SỬA ĐỂ TRÁNH LỆCH) */
+    /* TIMELINE CONFIG */
     --timeline-gutter: 80px;
     --line-width: 3px;
     --marker-size: 42px;
 }
 
 body {
-    font-family: 'Quicksand', sans-serif;
-    background-color: var(--bg-page);
-    background-image: url("https://www.transparenttextures.com/patterns/snow.png");
-    color: var(--text-main);
-    line-height: 1.6;
+    font-family: 'Quicksand', sans-serif !important;
+    background-color: var(--bg-page) !important;
+    background-image: url("https://www.transparenttextures.com/patterns/snow.png") !important;
+    color: var(--text-main) !important;
+    line-height: 1.6 !important;
 }
 
 /* =================================================================== */
 /* 2. HERO SECTION (HEADER PROFILE)
 /* =================================================================== */
-/* Sửa lỗi tương thích Safari/iOS cho hiệu ứng kính mờ */
 .profile-card {
-    background: var(--white);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 3rem;
+    background: var(--white) !important;
+    border-radius: var(--radius) !important;
+    box-shadow: var(--shadow) !important;
+    padding: 3rem !important;
     position: relative;
-    border: 1px solid rgba(255,255,255,0.6);
-    /* [THÊM DÒNG NÀY] */
+    border: 1px solid rgba(255,255,255,0.6) !important;
+    
+    /* [SỬA LỖI TƯƠNG THÍCH SAFARI/IOS] */
     -webkit-backdrop-filter: blur(10px); 
     backdrop-filter: blur(10px);
 }
@@ -69,20 +69,20 @@ body {
 .hero-avatar-wrapper img {
     width: 100%; height: 100%;
     object-fit: cover;
-    border-radius: 50%;
-    border: 6px solid var(--white);
-    box-shadow: 0 10px 25px rgba(0,137,123,0.15);
+    border-radius: 50% !important;
+    border: 6px solid var(--white) !important;
+    box-shadow: 0 10px 25px rgba(0,137,123,0.15) !important;
 }
 
 /* Huy hiệu tim trên Avatar */
 .heart-badge {
     position: absolute; bottom: 10px; right: 10px;
     width: 50px; height: 50px;
-    background: var(--love-color); color: white;
+    background: var(--love-color) !important; color: white !important;
     border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    border: 4px solid var(--white);
-    box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3);
+    border: 4px solid var(--white) !important;
+    box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3) !important;
     animation: heartbeat 1.5s infinite;
     font-size: 1.2rem;
 }
@@ -95,72 +95,77 @@ body {
     70% { transform: scale(1); }
 }
 
-/* Typography */
-.profile-name { color: var(--primary); font-weight: 800; margin-bottom: 0.2rem; font-size: 2rem; }
-.profile-age { color: var(--text-muted); font-size: 1rem; font-weight: 600; }
+/* Typography Overrides */
+.profile-name { color: var(--primary) !important; font-weight: 800 !important; margin-bottom: 0.2rem; font-size: 2rem !important; }
+.profile-age { color: var(--text-muted) !important; font-size: 1rem; font-weight: 600; }
 .profile-story { 
-    background: #f8fafc; padding: 1.2rem; 
-    border-radius: 16px; border-left: 4px solid var(--primary-light);
-    font-style: italic; margin: 1.5rem 0; 
-    color: #555;
+    background: #f8fafc !important; padding: 1.5rem !important; 
+    border-radius: var(--radius-sm) !important; 
+    border-left: 4px solid var(--primary-light) !important;
+    font-style: italic !important; margin: 1.5rem 0 !important; 
+    color: #555 !important;
 }
 
 /* Info Grid */
 .info-grid { margin-top: 1.5rem; }
 .info-item {
-    display: flex; align-items: center; gap: 12px; font-size: 0.95rem; font-weight: 600; color: var(--text-main);
+    display: flex; align-items: center; gap: 12px; font-size: 0.95rem; font-weight: 600; color: var(--text-main) !important;
 }
 .info-item i {
-    width: 36px; height: 36px; 
-    background: var(--primary-bg); color: var(--primary);
-    border-radius: 12px; 
+    width: 40px; height: 40px; 
+    background: var(--primary-bg) !important; color: var(--primary) !important;
+    border-radius: 12px !important; 
     display: flex; align-items: center; justify-content: center; 
     transition: 0.3s;
 }
-.info-item:hover i { background: var(--primary); color: var(--white); transform: rotate(15deg); }
+.info-item:hover i { background: var(--primary) !important; color: var(--white) !important; transform: rotate(10deg); }
 
 /* =================================================================== */
 /* 3. FUNDRAISING & BUTTONS
 /* =================================================================== */
 .fundraising-card {
-    background: var(--white); border-radius: var(--radius);
-    padding: 2.5rem; margin-bottom: 2rem;
-    box-shadow: var(--shadow);
-    border: 2px solid transparent;
+    background: var(--white) !important; border-radius: var(--radius) !important;
+    padding: 2.5rem !important; margin-bottom: 2rem !important;
+    box-shadow: var(--shadow) !important;
+    border: 2px solid transparent !important;
     position: relative; overflow: hidden;
 }
-.fundraising-card.active { border-color: var(--primary-light); }
+.fundraising-card.active { border-color: var(--primary-light) !important; }
 
-.progress { height: 18px; border-radius: 10px; background: #edf2f7; margin-top: 8px; overflow: hidden; }
+.progress { height: 20px !important; border-radius: 50px !important; background: #eceff1 !important; margin-top: 10px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05) !important; }
 .progress-bar {
-    background: linear-gradient(90deg, var(--primary), #4db6ac);
-    border-radius: 10px;
-    position: relative;
-    overflow: hidden;
+    background: linear-gradient(90deg, var(--primary), #26a69a) !important;
+    border-radius: 50px !important;
+    position: relative; overflow: hidden;
 }
-/* Hiệu ứng ánh sáng chạy qua thanh progress */
 .progress-bar::after {
     content: ''; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
-    background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);
+    background-image: linear-gradient(45deg,rgba(255,255,255,.2) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.2) 50%,rgba(255,255,255,.2) 75%,transparent 75%,transparent);
     background-size: 1rem 1rem;
     animation: move-stripes 1s linear infinite;
 }
 @keyframes move-stripes { from {background-position: 1rem 0} to {background-position: 0 0} }
 
-/* Buttons */
+/* Buttons Overrides */
 .btn-primary {
-    background-color: var(--primary); border: none;
-    box-shadow: 0 4px 12px rgba(0, 137, 123, 0.25);
-    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    background-color: var(--primary) !important; border: none !important;
+    box-shadow: 0 4px 0 var(--primary-dark) !important;
+    transition: all 0.1s ease !important;
+    color: #fff !important;
+    margin-bottom: 4px;
 }
 .btn-primary:hover {
-    background-color: var(--primary-dark);
+    background-color: var(--primary-dark) !important;
     transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(0, 137, 123, 0.35);
+    box-shadow: 0 6px 0 var(--primary-dark) !important;
+}
+.btn-primary:active {
+    transform: translateY(4px);
+    box-shadow: none !important;
 }
 
 /* =================================================================== */
-/* 4. TIMELINE: CĂN CHỈNH TUYỆT ĐỐI (FIXED)
+/* 4. TIMELINE: CĂN CHỈNH & GIỚI HẠN BÀI VIẾT (UPGRADED)
 /* =================================================================== */
 .timeline-container {
     position: relative;
@@ -183,146 +188,174 @@ body {
     width: var(--marker-size); height: var(--marker-size);
     left: calc((var(--timeline-gutter) - var(--marker-size)) / 2 - var(--timeline-gutter));
     top: 0;
-    background: var(--white);
-    border: 3px solid var(--primary);
-    border-radius: 50%;
+    background: var(--white) !important;
+    border: 3px solid var(--primary) !important;
+    border-radius: 50% !important;
     display: flex; align-items: center; justify-content: center;
     z-index: 2;
-    box-shadow: 0 0 0 8px var(--bg-page); /* Che đường kẻ bằng màu nền web */
+    box-shadow: 0 0 0 8px var(--bg-page) !important;
     transition: transform 0.3s ease;
 }
-.timeline-item:hover .timeline-marker { transform: scale(1.1); }
+.timeline-item:hover .timeline-marker { transform: scale(1.1); border-color: var(--love-color) !important; }
 
-/* Card Bài Viết */
+/* Card Bài Viết - Tối ưu hiển thị */
 .timeline-content.card {
-    border: none; border-radius: 20px;
-    box-shadow: var(--shadow);
+    border: none !important; border-radius: var(--radius) !important;
+    box-shadow: var(--shadow) !important;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
-    background: var(--white);
+    background: var(--white) !important;
 }
 .timeline-content:hover {
     transform: translateY(-5px);
-    box-shadow: var(--shadow-hover);
+    box-shadow: var(--shadow-hover) !important;
 }
 
-.post-title { font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.2rem; }
-.post-date { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+.post-title { font-size: 1.25rem; font-weight: 800 !important; color: var(--text-main) !important; margin-bottom: 0.2rem; }
+.post-date { font-size: 0.85rem; color: var(--text-muted) !important; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
 
-/* --- KHUNG ẢNH CỐ ĐỊNH (CONTAIN) --- */
+/* --- [NÂNG CẤP] GIỚI HẠN NỘI DUNG BÀI VIẾT (SCROLLABLE) --- */
+.post-body {
+    margin-top: 1rem;
+    font-size: 1rem !important;
+    line-height: 1.7 !important;
+    color: var(--text-main) !important;
+    
+    /* Giới hạn chiều cao & thêm thanh cuộn */
+    max-height: 400px !important;
+    overflow-y: auto !important;
+    padding-right: 10px !important;
+}
+
+/* Tùy chỉnh thanh cuộn cho bài viết đẹp hơn */
+.post-body::-webkit-scrollbar {
+    width: 6px;
+}
+.post-body::-webkit-scrollbar-track {
+    background: #f1f1f1; 
+    border-radius: 4px;
+}
+.post-body::-webkit-scrollbar-thumb {
+    background: var(--primary-light); 
+    border-radius: 4px;
+}
+.post-body::-webkit-scrollbar-thumb:hover {
+    background: var(--primary); 
+}
+
+/* --- KHUNG ẢNH CỐ ĐỊNH & GỌN GÀNG --- */
 .timeline-image-container {
-    width: 100%; height: 420px; /* Cao hơn xíu để nhìn rõ ảnh */
-    background-color: #f1f5f9; /* Nền xám xanh nhạt sang trọng */
-    border-radius: 16px;
+    width: 100%; 
+    height: 350px !important;
+    background-color: #f1f5f9 !important;
+    border-radius: 16px !important;
     overflow: hidden;
     margin-top: 1.5rem;
-    border: 1px solid #edf2f7;
+    border: 1px solid #edf2f7 !important;
     display: flex; align-items: center; justify-content: center;
     position: relative;
 }
 
 .timeline-image-container img {
     width: 100%; height: 100%;
-    object-fit: contain; /* Hiển thị trọn vẹn ảnh */
+    object-fit: contain !important;
     display: block;
     transition: transform 0.5s ease;
 }
-/* Hiệu ứng zoom nhẹ ảnh khi di chuột */
 .timeline-image-container:hover img { transform: scale(1.03); }
 
 /* =================================================================== */
-/* 5. INTERACTION: HIỆU ỨNG TIM NHẠY (SENSITIVE HEART)
+/* 5. INTERACTION & COMMENTS
 /* =================================================================== */
-.post-footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed #e2e8f0; }
+.post-footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed #e2e8f0 !important; }
 
-/* Nút Action chung */
+/* Nút Action */
 .btn-action {
     display: inline-flex; align-items: center;
-    color: var(--text-muted); font-weight: 600;
-    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Hiệu ứng nảy */
+    color: var(--text-muted) !important; font-weight: 600;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .icon-wrapper {
     width: 35px; height: 35px;
-    border-radius: 50%;
-    background: #f7fafc;
+    border-radius: 50% !important;
+    background: #f7fafc !important;
     display: flex; align-items: center; justify-content: center;
     margin-right: 8px; transition: 0.2s;
 }
 
-/* --- [HIỆU ỨNG TIM ĐẶC BIỆT] --- */
-/* 1. Khi Hover vào nút tim */
-.btn-heart:hover { color: var(--love-color); }
-.btn-heart:hover .icon-wrapper {
-    background: #ffebee;
-    transform: scale(1.1); /* Nảy lên */
-}
-.btn-heart:hover i {
-    transform: scale(1.2); /* Tim to ra */
-}
+/* Hiệu ứng tim */
+.btn-heart:hover { color: var(--love-color) !important; }
+.btn-heart:hover .icon-wrapper { background: #ffebee !important; transform: scale(1.1); }
+.btn-heart:hover i { transform: scale(1.2); }
 
-/* 2. Khi Đã Like (Class .liked được thêm vào từ HTML) */
-.btn-heart.liked { color: var(--love-color); font-weight: 800; }
-.btn-heart.liked .icon-wrapper {
-    background: var(--love-color); color: white;
-    animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
+.btn-heart.liked { color: var(--love-color) !important; font-weight: 800; }
+.btn-heart.liked .icon-wrapper { background: var(--love-color) !important; color: white !important; animation: pop 0.4s; }
 
-/* Animation nổ nhẹ khi like */
 @keyframes pop {
     0% { transform: scale(1); }
     50% { transform: scale(1.4); }
     100% { transform: scale(1); }
 }
 
-/* Nút Bình luận */
-.btn-action:hover .fa-comment-dots { color: var(--primary); }
-.btn-action:hover .icon-wrapper { background: #e0f2f1; }
+.btn-action:hover .fa-comment-dots { color: var(--primary) !important; }
+.btn-action:hover .icon-wrapper { background: #e0f2f1 !important; }
 
-/* =================================================================== */
-/* 6. COMMENTS & CHAT
-/* =================================================================== */
+/* Comments */
 .comments-list { margin-top: 1.5rem; }
-
 .comment-item { align-items: flex-start; margin-bottom: 1rem; }
 
 .comment-avatar {
-    width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+    width: 38px; height: 38px; border-radius: 50% !important; object-fit: cover;
     margin-right: 12px; flex-shrink: 0;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    border: 2px solid white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1) !important;
+    border: 2px solid white !important;
 }
 
 .comment-bubble {
-    background: #f8fafc; 
+    background: #f8fafc !important; 
     padding: 0.8rem 1.2rem;
-    border-radius: 0 18px 18px 18px; /* Bo góc kiểu chat */
-    border: 1px solid #edf2f7;
-    width: 100%;
-    position: relative;
+    border-radius: 0 18px 18px 18px !important;
+    border: 1px solid #edf2f7 !important;
+    width: 100%; position: relative;
 }
-.comment-bubble strong { display: block; color: var(--primary-dark); font-size: 0.9rem; margin-bottom: 2px; }
-.comment-bubble p { margin: 0; font-size: 0.95rem; color: #4a5568; }
+.comment-bubble strong { display: block; color: var(--primary-dark) !important; font-size: 0.9rem; margin-bottom: 2px; }
+.comment-bubble p { margin: 0; font-size: 0.95rem; color: #4a5568 !important; }
 
-/* Form Comment */
+/* Form Comment Input */
 .comment-form .form-control {
-    border-radius: 20px; background: #f1f5f9; border: 1px solid transparent;
-    padding-left: 1.2rem; transition: 0.3s;
+    border-radius: 20px !important; background: #f1f5f9 !important; border: 1px solid transparent !important;
+    padding-left: 1.2rem !important; transition: 0.3s;
 }
 .comment-form .form-control:focus {
-    background: white; border-color: var(--primary-light);
-    box-shadow: 0 0 0 4px rgba(0,137,123,0.1);
+    background: white !important; border-color: var(--primary-light) !important;
+    box-shadow: 0 0 0 4px rgba(0,137,123,0.1) !important;
 }
 
 .btn-circle {
-    width: 40px; height: 40px; border-radius: 50%; padding: 0;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
+    width: 40px; height: 40px; border-radius: 50% !important; padding: 0 !important;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 
 /* Responsive Mobile */
 @media (max-width: 768px) {
     :root { --timeline-gutter: 50px; --marker-size: 30px; }
     .hero-avatar-wrapper { width: 150px; height: 150px; }
-    .profile-card { padding: 1.5rem; }
-    .timeline-image-container { height: 300px; }
+    .profile-card { padding: 1.5rem !important; }
+    .timeline-image-container { height: 250px !important; }
+    .post-body { max-height: 300px !important; }
+}
+
+/* =================================================================== */
+/* [MỚI] GIỚI HẠN KÍCH THƯỚC ẢNH TRONG BÀI VIẾT NHẬT KÝ
+/* =================================================================== */
+.timeline-content .card-body img {
+    max-height: 500px !important; 
+    width: auto !important; 
+    max-width: 100% !important; 
+    object-fit: contain !important; 
+    display: block !important; 
+    margin-left: auto !important; 
+    margin-right: auto !important; 
+    border-radius: 12px !important; 
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important; 
 }

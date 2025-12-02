@@ -6,21 +6,19 @@ from django.contrib.auth.models import User
 from .models import UserProfile
 
 # ==============================================================================
-# FORM ĐĂNG KÝ TÀI KHOẢN
+# 1. FORM ĐĂNG KÝ TÀI KHOẢN
 # ==============================================================================
 
 class RegistrationForm(forms.Form):
     """
     Form xử lý việc đăng ký tài khoản người dùng mới.
-    Sử dụng forms.Form để có sự kiểm soát tường minh đối với từng trường,
-    đặc biệt là việc tạo User và UserProfile.
+    Sử dụng forms.Form để kiểm soát chi tiết từng trường.
     """
     # Lọc bỏ vai trò 'admin' khỏi danh sách lựa chọn khi đăng ký
     USER_TYPE_CHOICES = [
         choice for choice in UserProfile.USER_TYPE_CHOICES if choice[0] != 'admin'
     ]
 
-    # --- Định nghĩa các trường của form ---
     full_name = forms.CharField(
         label="Họ và tên",
         max_length=150,
@@ -55,9 +53,7 @@ class RegistrationForm(forms.Form):
         error_messages={'required': 'Bạn phải đồng ý với các điều khoản để tiếp tục.'}
     )
 
-    # --- Các phương thức kiểm tra dữ liệu (validation) ---
     def clean_username(self):
-        """Kiểm tra username có hợp lệ và đã tồn tại hay chưa."""
         username = self.cleaned_data.get('username').lower()
         if ' ' in username:
             raise forms.ValidationError("Tên đăng nhập không được chứa dấu cách.")
@@ -66,64 +62,57 @@ class RegistrationForm(forms.Form):
         return username
 
     def clean_email(self):
-        """Kiểm tra email đã tồn tại hay chưa."""
         email = self.cleaned_data.get('email')
         if User.objects.filter(email=email).exists():
             raise forms.ValidationError("Email này đã được sử dụng để đăng ký tài khoản.")
         return email
 
     def clean(self):
-        """Kiểm tra mật khẩu xác nhận có khớp không."""
         cleaned_data = super().clean()
         password = cleaned_data.get("password")
         password_confirm = cleaned_data.get("password_confirm")
 
         if password and password_confirm and password != password_confirm:
-            # Gắn lỗi vào trường password_confirm để hiển thị thông báo
             self.add_error('password_confirm', "Mật khẩu xác nhận không khớp.")
         
         return cleaned_data
 
-    # --- Phương thức lưu dữ liệu ---
     def save(self, commit=True):
-        """
-        Tạo đối tượng User và UserProfile từ dữ liệu đã được xác thực của form.
-        """
-        # Tạo user mới nhưng chưa lưu vào DB
         user = User(
             username=self.cleaned_data['username'],
             email=self.cleaned_data['email']
         )
         user.set_password(self.cleaned_data['password'])
 
-        # Xử lý tách họ và tên
-        full_name = self.cleaned_data.get('full_name').strip()
-        parts = full_name.rsplit(' ', 1)
-        user.first_name = parts[0]
-        user.last_name = parts[1] if len(parts) == 2 else ''
+        full_name = self.cleaned_data.get('full_name', '').strip()
+        if full_name:
+            parts = full_name.rsplit(' ', 1)
+            user.first_name = parts[0]
+            user.last_name = parts[1] if len(parts) == 2 else ''
         
         if commit:
-            user.save()  # Lưu user vào DB, lúc này signal sẽ tự động tạo UserProfile
-            user.profile.user_type = self.cleaned_data.get('user_type')
-            user.profile.save() # Cập nhật và lưu lại profile
+            user.save()
+            # Cập nhật UserProfile (được tạo tự động bởi signal)
+            if hasattr(user, 'profile'):
+                user.profile.user_type = self.cleaned_data.get('user_type')
+                user.profile.save()
 
         return user
 
 
 # ==============================================================================
-# FORM ĐĂNG NHẬP
+# 2. FORM ĐĂNG NHẬP
 # ==============================================================================
 
 class LoginForm(AuthenticationForm):
     """
-    Form đăng nhập, kế thừa từ form mặc định của Django và tùy chỉnh lại widget.
-    Sử dụng Tên đăng nhập (username) để xác thực.
+    Form đăng nhập, kế thừa từ AuthenticationForm của Django.
     """
     username = forms.CharField(
         label="Tên đăng nhập",
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Nhập tên đăng nhập của bạn',
+            'placeholder': 'Nhập tên đăng nhập',
             'autofocus': True
         })
     )
@@ -136,3 +125,52 @@ class LoginForm(AuthenticationForm):
             'autocomplete': 'current-password'
         }),
     )
+
+
+# ==============================================================================
+# 3. FORM XÁC MINH CHUYÊN GIA (Đã sửa lỗi thụt lề)
+# ==============================================================================
+
+class ExpertVerificationForm(forms.ModelForm):
+    """
+    Form để chuyên gia/bác sĩ cập nhật thông tin xác minh
+    """
+    # [QUAN TRỌNG] class Meta phải thụt vào trong class ExpertVerificationForm
+    class Meta:
+        model = UserProfile
+        fields = ['specialization', 'workplace', 'verification_document']
+        widgets = {
+            'specialization': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'VD: Chuyên khoa Tim mạch, Nhi khoa...'}),
+            'workplace': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'VD: Bệnh viện Nhi Đồng 1'}),
+            'verification_document': forms.FileInput(attrs={'class': 'form-control'}),
+        }
+        help_texts = {
+            'verification_document': 'Vui lòng tải lên ảnh chụp bằng cấp, chứng chỉ hành nghề hoặc thẻ nhân viên.'
+        }
+
+
+# ==============================================================================
+# 4. FORM CÀI ĐẶT TÀI KHOẢN
+# ==============================================================================
+
+class UserUpdateForm(forms.ModelForm):
+    """Form cập nhật thông tin cơ bản của User (Họ tên, Email)"""
+    email = forms.EmailField(widget=forms.TextInput(attrs={'class': 'form-control', 'readonly': 'readonly'}))
+
+    class Meta:
+        model = User
+        fields = ['first_name', 'last_name', 'email']
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+        }
+
+class ProfileUpdateForm(forms.ModelForm):
+    """Form cập nhật thông tin trong Profile (Avatar, SĐT)"""
+    class Meta:
+        model = UserProfile
+        fields = ['avatar', 'phone_number']
+        widgets = {
+            'phone_number': forms.TextInput(attrs={'class': 'form-control'}),
+            'avatar': forms.FileInput(attrs={'class': 'form-control'}),
+        }

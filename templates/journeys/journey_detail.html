@@ -5,13 +5,22 @@
 {% block title %}Hành trình của bé {{ profile.nickname }}{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/journeys_detail.css' %}?v=2.0">
+<link rel="stylesheet" href="{% static 'css/journeys_detail.css' %}?v=1.0">
+<style>
+    /* CSS cho phần Reply và Share */
+    .reply-form { display: none; margin-top: 10px; margin-left: 40px; }
+    .reply-item { margin-left: 40px; border-left: 2px solid #e0e0e0; padding-left: 15px; }
+    .btn-share-fb { background: #1877F2; color: white; border: none; }
+    .btn-share-fb:hover { background: #145dbf; color: white; }
+    .btn-copy-link { background: #e0e0e0; color: #333; border: none; }
+    .btn-copy-link:hover { background: #d0d0d0; }
+</style>
 {% endblock extra_head %}
 
 {% block content %}
 <div class="page-container">
     <div class="container py-5">
-        
+
         <div class="profile-card content-wrapper">
             <div class="row g-4 align-items-center">
                 <div class="col-lg-4 text-center">
@@ -32,14 +41,47 @@
                             <p class="profile-age"><i class="fas fa-birthday-cake me-2"></i>{{ profile.age_display }}</p>
                         </div>
                         
-                        <div class="action-buttons">
-                            {% if user.is_authenticated and user == profile.family_user %}
-                                <a href="{% url 'journeys:journey_update' pk=profile.pk %}" class="btn btn-primary rounded-pill btn-sm">
-                                    <i class="fas fa-edit me-2"></i> Cập nhật
-                                </a>
+                        <div class="action-buttons d-flex gap-2">
+                            <div class="dropdown">
+                                <button class="btn btn-outline-secondary rounded-pill btn-sm" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-share-alt me-1"></i> Chia sẻ
+                                </button>
+                                <ul class="dropdown-menu p-2 shadow border-0" style="min-width: 200px;">
+                                    <li class="mb-1">
+                                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank" class="btn btn-share-fb w-100 btn-sm rounded text-start">
+                                            <i class="fab fa-facebook-f me-2"></i> Facebook
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <button onclick="copyLink()" class="btn btn-copy-link w-100 btn-sm rounded text-start">
+                                            <i class="fas fa-link me-2"></i> Sao chép liên kết
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            {% if user.is_authenticated %}
+                                {% if user == profile.family_user %}
+                                    <a href="{% url 'journeys:journey_update' pk=profile.pk %}" class="btn btn-primary rounded-pill btn-sm">
+                                        <i class="fas fa-edit me-2"></i> Cập nhật
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'journeys:journey_follow' pk=profile.pk %}" class="btn {% if is_following %}btn-success{% else %}btn-outline-primary{% endif %} rounded-pill btn-sm">
+                                        {% if is_following %}
+                                            <i class="fas fa-check-circle me-1"></i> Đang quan tâm
+                                        {% else %}
+                                            <i class="far fa-bell me-1"></i> Quan tâm
+                                        {% endif %}
+                                    </a>
+
+                                    {% if profile.active_campaign %}
+                                        <a href="#fundraising-module" class="btn btn-primary rounded-pill btn-sm">
+                                            <i class="fas fa-heart me-1"></i> Hỗ trợ
+                                        </a>
+                                    {% endif %}
+                                {% endif %}
                             {% else %}
-                                <button class="btn btn-outline-secondary rounded-pill btn-sm me-1"><i class="fas fa-share-alt"></i></button>
-                                <a href="#fundraising-module" class="btn btn-primary rounded-pill btn-sm"><i class="fas fa-heart me-1"></i> Hỗ trợ</a>
+                                <a href="{% url 'users:login' %}?next={{ request.path }}" class="btn btn-outline-primary rounded-pill btn-sm">Quan tâm</a>
                             {% endif %}
                         </div>
                     </div>
@@ -49,9 +91,8 @@
                             {{ profile.get_treatment_status_display }}
                         </span>
                     </div>
-
-                    <p class="profile-story">{{ profile.story }}</p>
-
+                    <p class="profile-story">{{ profile.story|linebreaksbr }}</p>
+                    
                     <div class="info-grid row g-3 mt-2">
                         <div class="col-6 col-md-3 info-item">
                             <i class="fas fa-notes-medical"></i>
@@ -59,7 +100,7 @@
                         </div>
                         <div class="col-6 col-md-3 info-item">
                             <i class="fas fa-hospital"></i>
-                            <span>{{ profile.hospital_name }}</span>
+                            <span>{{ profile.hospital_name|default:"Đang cập nhật" }}</span>
                         </div>
                         <div class="col-6 col-md-3 info-item">
                             <i class="fas fa-map-marker-alt"></i>
@@ -67,7 +108,7 @@
                         </div>
                         <div class="col-6 col-md-3 info-item">
                             <i class="fas fa-users"></i>
-                            <span>{{ profile.supporter_count }} quan tâm</span>
+                            <span>{{ profile.followers.count }} người quan tâm</span>
                         </div>
                     </div>
                 </div>
@@ -80,7 +121,6 @@
             {% if active_campaign %}
                 <div class="fundraising-card active">
                     <h2 class="fund-title">{{ active_campaign.title }}</h2>
-                    
                     <div class="progress-wrapper">
                         <div class="d-flex justify-content-between mb-1 small fw-bold text-muted">
                             <span>Đã đạt: {{ active_campaign.current_amount|intcomma }}đ</span>
@@ -91,12 +131,11 @@
                         </div>
                         <div class="text-end mt-1 small text-primary fw-bold">{{ active_campaign.progress_percentage }}%</div>
                     </div>
-
                     <div class="fund-actions text-center mt-4">
                         {% if user.is_authenticated and user == profile.family_user %}
-                            <button class="btn btn-outline-brand rounded-pill px-4">Quản lý chiến dịch</button>
+                            <a href="#" class="btn btn-outline-brand rounded-pill px-4">Quản lý chiến dịch</a>
                         {% else %}
-                            <button class="btn btn-primary btn-lg rounded-pill px-5 shadow-dream">❤️ Ủng hộ ngay</button>
+                            <a href="{% url 'fundraising:campaign_detail' active_campaign.pk %}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-dream">❤️ Ủng hộ ngay</a>
                         {% endif %}
                     </div>
                 </div>
@@ -106,7 +145,7 @@
                     <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
                     <h3>Chiến dịch thành công!</h3>
                     <p>Đã quyên góp được <b>{{ finished_campaign.current_amount|intcomma }} VNĐ</b>.</p>
-                    <a href="#" class="btn btn-success rounded-pill mt-2">Xem sao kê minh bạch</a>
+                    <a href="{% url 'fundraising:campaign_detail' finished_campaign.pk %}" class="btn btn-success rounded-pill mt-2">Xem chi tiết</a>
                 </div>
             
             {% elif user.is_authenticated and user == profile.family_user and profile.allow_donations %}
@@ -140,68 +179,112 @@
 
                     <div class="timeline-content card">
                         <div class="card-body">
-                            <div class="post-header d-flex justify-content-between">
+                            <div class="post-header d-flex justify-content-between align-items-start">
                                 <div>
-                                    <h5 class="post-title">{{ entry.title }}</h5>
-                                    <span class="post-date"><i class="far fa-clock me-1"></i> {{ entry.created_at|date:"d/m/Y H:i" }}</span>
+                                    <h5 class="post-title mb-1">{{ entry.title }}</h5>
+                                    <span class="post-date text-muted small">{{ entry.created_at|date:"d/m/Y H:i" }}</span>
                                 </div>
+                                
                                 {% if entry.is_milestone %}
-                                    <span class="badge bg-warning text-dark rounded-pill">Mốc quan trọng</span>
+                                    <span class="badge bg-warning text-dark rounded-pill shadow-sm">
+                                        <i class="fas fa-star me-1"></i> Mốc quan trọng
+                                    </span>
                                 {% endif %}
                             </div>
 
-                            <div class="post-body mt-3">
-                                {{ entry.content|linebreaksbr }}
-                            </div>
-
+                            <div class="post-body mt-3">{{ entry.content|linebreaksbr }}</div>
                             {% if entry.photo %}
-                            <div class="timeline-image-container">
-                                <img src="{{ entry.photo.url }}" alt="{{ entry.title }}">
-                            </div>
+                                <div class="timeline-image-container mt-3">
+                                    <img src="{{ entry.photo.url }}" class="img-fluid rounded">
+                                </div>
                             {% endif %}
 
                             <div class="post-footer mt-3 pt-3 border-top">
                                 <div class="action-bar mb-3">
-    <form method="POST" class="d-inline">
-        {% csrf_token %}
-        <input type="hidden" name="journal_entry_id" value="{{ entry.pk }}">
-        
-        <button type="submit" name="like_post" class="btn btn-link text-decoration-none p-0 me-4 btn-action btn-heart {% if user in entry.likes.all %}liked{% endif %}">
-            <div class="icon-wrapper">
-                <i class="{% if user in entry.likes.all %}fas{% else %}far{% endif %} fa-heart"></i>
-            </div>
-            <span class="ms-1">{{ entry.likes.count }} Yêu thương</span>
-        </button>
-    </form>
-
-    <button class="btn btn-link text-decoration-none p-0 btn-action">
-        <div class="icon-wrapper">
-            <i class="far fa-comment-dots"></i>
-        </div>
-        <span class="ms-1">{{ entry.comments.count }} Bình luận</span>
-    </button>
-</div>
-
-                                <div class="comments-list">
-                                    {% for comment in entry.comments.all %}
-                                    <div class="comment-item d-flex mb-2">
-                                        <img src="{{ comment.author.profile.avatar.url }}" class="comment-avatar" alt="User">
-                                        <div class="comment-bubble">
-                                            <strong>{{ comment.author.username }}</strong>
-                                            <p class="mb-0">{{ comment.content }}</p>
-                                        </div>
-                                    </div>
-                                    {% endfor %}
+                                    <form method="POST" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="journal_entry_id" value="{{ entry.pk }}">
+                                        <button type="submit" name="like_post" class="btn btn-link text-decoration-none p-0 me-4 btn-action btn-heart {% if user in entry.likes.all %}liked text-danger{% else %}text-muted{% endif %}">
+                                            <i class="{% if user in entry.likes.all %}fas{% else %}far{% endif %} fa-heart"></i> {{ entry.likes.count }}
+                                        </button>
+                                    </form>
+                                    <button class="btn btn-link text-decoration-none p-0 btn-action text-muted" type="button" data-bs-toggle="collapse" data-bs-target="#comments-{{ entry.id }}">
+                                        <i class="far fa-comment-dots"></i> {{ entry.comments.count }}
+                                    </button>
                                 </div>
 
-                                {% if user.is_authenticated %}
-                                <form method="POST" class="comment-form mt-3 d-flex gap-2">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="journal_entry_id" value="{{ entry.pk }}">
-                                    <input type="text" name="content" class="form-control rounded-pill" placeholder="Gửi lời động viên...">
-                                    <button type="submit" name="submit_comment" class="btn btn-circle btn-primary"><i class="fas fa-paper-plane"></i></button>
-                                </form>
-                                {% endif %}
+                                <div class="collapse show" id="comments-{{ entry.id }}">
+                                    <div class="comments-list">
+                                        {% for comment in entry.comments.all %}
+                                            {% if not comment.parent %} <div class="comment-container mb-3">
+                                                <div class="comment-item d-flex">
+                                                    {% if comment.author.profile.avatar %}
+                                                        <img src="{{ comment.author.profile.avatar.url }}" class="comment-avatar rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
+                                                    {% else %}
+                                                        <img src="{% static 'img/default_avatar.png' %}" class="comment-avatar rounded-circle" style="width: 32px; height: 32px;">
+                                                    {% endif %}
+                                                    <div class="flex-grow-1 ms-2">
+                                                        <div class="comment-bubble bg-light p-2 rounded">
+                                                            <div class="d-flex justify-content-between">
+                                                                <strong class="small">{{ comment.author.last_name|default:comment.author.username }}</strong>
+                                                                <small class="text-muted" style="font-size: 0.7rem;">{{ comment.created_at|timesince }} trước</small>
+                                                            </div>
+                                                            <p class="mb-0 small">{{ comment.content }}</p>
+                                                        </div>
+                                                        
+                                                        <div class="ms-1 mt-1">
+                                                            <a href="javascript:void(0)" onclick="toggleReplyForm('reply-form-{{ comment.id }}')" class="text-decoration-none small text-muted fw-bold">Phản hồi</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {% for reply in comment.replies.all %}
+                                                <div class="comment-item reply-item d-flex mt-2">
+                                                    {% if reply.author.profile.avatar %}
+                                                        <img src="{{ reply.author.profile.avatar.url }}" class="comment-avatar rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
+                                                    {% else %}
+                                                        <img src="{% static 'img/default_avatar.png' %}" class="comment-avatar rounded-circle" style="width: 28px; height: 28px;">
+                                                    {% endif %}
+                                                    <div class="flex-grow-1 ms-2">
+                                                        <div class="comment-bubble bg-light p-2 rounded">
+                                                            <strong class="small">{{ reply.author.last_name|default:reply.author.username }}</strong>
+                                                            <p class="mb-0 small">{{ reply.content }}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endfor %}
+
+                                                <div id="reply-form-{{ comment.id }}" class="reply-form">
+                                                    {% if user.is_authenticated %}
+                                                    <form method="POST" class="d-flex gap-2">
+                                                        {% csrf_token %}
+                                                        <input type="hidden" name="journal_entry_id" value="{{ entry.pk }}">
+                                                        <input type="hidden" name="parent_id" value="{{ comment.id }}"> <input type="text" name="content" class="form-control form-control-sm rounded-pill" placeholder="Trả lời {{ comment.author.username }}..." required>
+                                                        <button type="submit" name="submit_comment" class="btn btn-sm btn-primary rounded-circle"><i class="fas fa-paper-plane"></i></button>
+                                                    </form>
+                                                    {% else %}
+                                                        <small class="text-muted">Đăng nhập để trả lời.</small>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+
+                                    {% if user.is_authenticated %}
+                                    <form method="POST" class="comment-form mt-3 d-flex gap-2 align-items-center">
+                                        {% csrf_token %}
+                                        {% if user.profile.avatar %}
+                                            <img src="{{ user.profile.avatar.url }}" class="rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
+                                        {% else %}
+                                            <img src="{% static 'img/default_avatar.png' %}" class="rounded-circle" style="width: 32px; height: 32px;">
+                                        {% endif %}
+                                        <input type="hidden" name="journal_entry_id" value="{{ entry.pk }}">
+                                        <input type="text" name="content" class="form-control rounded-pill form-control-sm" placeholder="Viết bình luận..." required>
+                                        <button type="submit" name="submit_comment" class="btn btn-circle btn-primary btn-sm rounded-circle"><i class="fas fa-paper-plane"></i></button>
+                                    </form>
+                                    {% endif %}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -219,32 +302,34 @@
 {% if user.is_authenticated and user == profile.family_user %}
 <div class="modal fade" id="newPostModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content rounded-4 border-0">
-      <div class="modal-header border-bottom-0">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-bottom-0 pb-0">
         <h5 class="modal-title fw-bold">Cập nhật hành trình mới</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body pt-4">
         <form method="POST" enctype="multipart/form-data">
             {% csrf_token %}
             <div class="mb-3">
-                <label class="form-label fw-bold">Tiêu đề</label>
+                <label class="form-label fw-bold small text-uppercase text-muted">Tiêu đề bài viết</label>
                 {{ journal_form.title }}
             </div>
             <div class="mb-3">
-                <label class="form-label fw-bold">Nội dung</label>
+                <label class="form-label fw-bold small text-uppercase text-muted">Nội dung chia sẻ</label>
                 {{ journal_form.content }}
             </div>
             <div class="mb-3">
-                <label class="form-label fw-bold">Hình ảnh</label>
+                <label class="form-label fw-bold small text-uppercase text-muted">Hình ảnh đính kèm (Tùy chọn)</label>
                 {{ journal_form.photo }}
             </div>
-            <div class="mb-3 form-check">
+            <div class="mb-4 form-check bg-light p-3 rounded">
                 {{ journal_form.is_milestone }}
-                <label class="form-check-label">Đây là mốc quan trọng</label>
+                <label class="form-check-label ms-2 fw-bold">Đánh dấu đây là cột mốc quan trọng</label>
             </div>
             <div class="d-grid">
-                <button type="submit" name="submit_journal_entry" class="btn btn-primary rounded-pill">Đăng bài</button>
+                <button type="submit" name="submit_journal_entry" class="btn btn-primary rounded-pill py-2 fw-bold">
+                    <i class="fas fa-paper-plane me-2"></i> Đăng bài ngay
+                </button>
             </div>
         </form>
       </div>
@@ -254,3 +339,26 @@
 {% endif %}
 
 {% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Hàm bật tắt form trả lời
+    function toggleReplyForm(formId) {
+        var form = document.getElementById(formId);
+        if (form.style.display === "block") {
+            form.style.display = "none";
+        } else {
+            form.style.display = "block";
+        }
+    }
+
+    // Hàm copy link chia sẻ
+    function copyLink() {
+        navigator.clipboard.writeText(window.location.href).then(function() {
+            alert("Đã sao chép liên kết vào bộ nhớ tạm!");
+        }, function(err) {
+            console.error('Không thể sao chép: ', err);
+        });
+    }
+</script>
+{% endblock extra_scripts %}

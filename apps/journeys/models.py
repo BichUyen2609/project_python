@@ -49,6 +49,7 @@ class PatientProfile(models.Model):
 
     # --- Mối quan hệ ---
     family_user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='patient_profile', verbose_name="Tài khoản gia đình")
+    followers = models.ManyToManyField(User, related_name='followed_journeys', blank=True, verbose_name="Người theo dõi")
 
     # --- Step 1: Thông tin cơ bản ---
     nickname = models.CharField(max_length=100, verbose_name="Tên hoặc biệt danh của bé")
@@ -83,7 +84,7 @@ class PatientProfile(models.Model):
     is_featured = models.BooleanField(default=False, verbose_name="Đánh dấu là Hành trình nổi bật")
     created_at = models.DateTimeField(auto_now_add=True)
     is_verified_by_admin = models.BooleanField(default=False, verbose_name="Hồ sơ đã được quản trị viên xác thực")
-
+    followers = models.ManyToManyField(User, related_name='followed_journeys', blank=True, verbose_name="Người theo dõi")
     # --- Các thuộc tính (properties) ---
     @property
     def age_display(self):
@@ -100,10 +101,11 @@ class PatientProfile(models.Model):
 
     @property
     def supporter_count(self):
-        from apps.fundraising.models import Donation # Import cục bộ để tránh vòng lặp
+        # Số người ủng hộ tài chính + Số người theo dõi (followers)
+        from apps.fundraising.models import Donation
         campaign_ids = self.campaigns.values_list('id', flat=True)
         donors_count = Donation.objects.filter(campaign_id__in=campaign_ids).values('donor').distinct().count()
-        return donors_count
+        return donors_count + self.followers.count()
     
     @property
     def active_campaign(self):
@@ -140,7 +142,6 @@ class PatientProfile(models.Model):
 
     def __str__(self):
         return f"Hành trình của bé {self.nickname}"
-
 
 class JournalEntry(models.Model):
     """

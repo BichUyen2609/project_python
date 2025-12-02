@@ -9,4 +9,6 @@ urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
     path('dashboard/', views.dashboard_view, name='dashboard'),
+    path('settings/', views.settings_view, name='settings'), # [NEW] URL cài đặt
+    path('profile/<int:pk>/', views.user_profile_view, name='profile'),
 ]

@@ -53,11 +53,6 @@ h1, h2, h3, h4, h5 { color: var(--primary); font-weight: 700; }
     overflow: hidden;
 }
 
-/* LƯU Ý: Đổi tên icon-heart thành một class chung hoặc xóa bỏ */
-/* .icon-heart {
-    color: #00a99d !important;
-} */ 
-
 .card:hover {
     transform: translateY(-5px);
     box-shadow: var(--shadow-hover);
@@ -199,7 +194,6 @@ h1, h2, h3, h4, h5 { color: var(--primary); font-weight: 700; }
     .display-4 { font-size: 2.5rem; }
 }
 
-
 .auth-heart-icon {
     /* Sử dụng màu logo sáng đã được định nghĩa trong :root */
     color: var(--logo-color) !important; 
@@ -221,4 +215,590 @@ h1, h2, h3, h4, h5 { color: var(--primary); font-weight: 700; }
     background-color: var(--primary); /* Nền: Teal đặc */
     border-color: var(--primary);
     box-shadow: 0 4px 12px rgba(0, 137, 123, 0.25);
+}
+
+/* =================================================================== */
+/* 8. MASTER PAPER THEME (GỒM DASHBOARD & USER SETTINGS)
+/* Phiên bản: V2.1 - Tích hợp Form & Nút 3D
+/* =================================================================== */
+
+/* --- 1. HỆ THỐNG BIẾN MÀU (Cục bộ cho Theme Giấy) --- */
+:root {
+    --paper-bg: #fdfbf7;
+    --paper-texture: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+    --primary-teal: #00897b;
+    --primary-dark: #00695c;
+    --primary-light-bg: #e0f2f1;
+    --accent-orange: #fb8c00;
+    --text-main: #263238;
+    --text-muted: #78909c;
+    --radius-card: 20px;
+    --radius-btn: 50px;
+}
+
+/* --- 2. NỀN GIẤY TOÀN TRANG (Ghi đè nền tuyết cũ) --- */
+body {
+    background-color: var(--paper-bg) !important;
+    background-image: var(--paper-texture) !important;
+    background-attachment: fixed; /* Giữ vân giấy đứng yên khi cuộn */
+    color: var(--text-main);
+}
+
+.container-fluid, .main-content { background: transparent !important; }
+
+/* --- 3. GIAO DIỆN THẺ (CARDS) --- */
+.card {
+    background-color: #ffffff;
+    border: 1px solid rgba(0,0,0,0.04) !important;
+    border-radius: var(--radius-card) !important;
+    /* Bóng đổ mềm mại */
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02), 0 10px 20px -5px rgba(0, 137, 123, 0.1) !important;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Hiệu ứng bay lên khi di chuột */
+.card.hover-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px -10px rgba(0, 137, 123, 0.2) !important;
+    border-color: rgba(0, 137, 123, 0.3) !important;
+}
+
+/* Fix lỗi mờ icon cũ */
+.card .opacity-25 { opacity: 1 !important; }
+.card i.fs-3, .card i.fs-1 {
+    opacity: 1 !important;
+    filter: drop-shadow(0 2px 4px rgba(0,137,123,0.15));
+}
+
+/* --- 4. BUTTONS & ACTIONS (Nút bấm 3D Tactile) --- */
+/* Ghi đè toàn bộ nút của hệ thống cũ */
+.btn {
+    border-radius: var(--radius-btn) !important;
+    font-weight: 700 !important;
+    text-transform: none;
+    border: none !important;
+    box-shadow: none;
+    transition: all 0.1s ease;
+    position: relative;
+}
+
+/* Nút Chính (Teal) */
+.btn-primary, .btn-action-primary, .btn-success {
+    background-color: var(--primary-teal) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 0 var(--primary-dark) !important; /* Bóng cứng 3D */
+    margin-bottom: 4px;
+}
+.btn-primary:hover, .btn-action-primary:hover, .btn-success:hover {
+    background-color: #00796b !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 0 var(--primary-dark) !important;
+}
+.btn-primary:active, .btn-action-primary:active {
+    transform: translateY(4px) !important; /* Hiệu ứng lún xuống */
+    box-shadow: none !important;
+}
+
+/* Nút Phụ (Viền) */
+.btn-outline-secondary, .btn-light {
+    background-color: #fff !important;
+    border: 2px solid #cfd8dc !important;
+    color: var(--text-muted) !important;
+    box-shadow: 0 2px 0 #b0bec5 !important;
+    margin-bottom: 2px;
+}
+.btn-outline-secondary:hover, .btn-light:hover {
+    border-color: var(--primary-teal) !important;
+    color: var(--primary-teal) !important;
+    background-color: var(--primary-light-bg) !important;
+    transform: translateY(-2px) !important;
+}
+
+/* --- 5. TAB NAVIGATION (Viên thuốc) --- */
+.nav-pills .nav-link {
+    color: var(--text-muted) !important;
+    font-weight: 700;
+    padding: 10px 25px;
+    border-radius: 50px !important;
+    transition: all 0.2s ease;
+    background: transparent;
+}
+.nav-pills .nav-link.active {
+    background-color: var(--primary-teal) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(0, 137, 123, 0.3) !important;
+    transform: translateY(-2px);
+}
+
+/* --- 6. USER SETTINGS SPECIFIC (FORM NHẬP LIỆU) --- */
+/* Style riêng cho các ô nhập liệu (Input) */
+.form-control, input[type="text"], input[type="email"], select {
+    background-color: #f8f9fa;
+    border: 2px solid #eaeff1;
+    border-radius: 12px; /* Góc bo nhỏ hơn cho ô nhập */
+    padding: 10px 15px;
+    font-weight: 500;
+    color: var(--text-main);
+    box-shadow: none; /* Xóa bóng mặc định của Bootstrap */
+    transition: all 0.2s ease;
+}
+
+/* Khi click vào ô nhập */
+.form-control:focus, input:focus {
+    background-color: #ffffff;
+    border-color: var(--primary-teal);
+    box-shadow: 0 0 0 4px rgba(0, 137, 123, 0.1) !important;
+    outline: none;
+}
+
+/* Input bị khóa (Readonly) */
+.form-control[readonly], input[disabled] {
+    background-color: #eceff1;
+    color: var(--text-muted);
+    border-color: transparent;
+}
+
+/* Avatar trong trang settings */
+.settings-avatar {
+    border: 4px solid #fff;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Badge tài khoản */
+.badge-account-type {
+    background-color: var(--primary-light-bg) !important;
+    color: var(--primary-teal) !important;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-weight: 700;
+}
+
+/* Header của Card Settings */
+.settings-card-header {
+    background: linear-gradient(to right, #ffffff, #fbfdfd);
+    border-bottom: 1px dashed #cfd8dc !important;
+    padding: 1.5rem;
+}
+
+/* =================================================================== */
+/* 9. VOLUNTEER DASHBOARD SPECIFIC (GAME-IFICATION & MISSIONS)
+/* =================================================================== */
+
+/* --- Icon hình vuông bo góc trong thẻ thống kê --- */
+.icon-square {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 12px; /* Bo góc mềm (Squircle) */
+    transition: all 0.3s ease;
+}
+.card:hover .icon-square {
+    transform: rotate(-10deg) scale(1.1);
+}
+
+/* --- Thanh tiến độ (XP Bar) tùy chỉnh --- */
+.progress {
+    background-color: #eaeff1;
+    border-radius: 20px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+.progress-bar {
+    border-radius: 20px;
+    /* Hiệu ứng sọc chéo mờ */
+    background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);
+    background-size: 1rem 1rem;
+}
+
+/* --- Các Badge trạng thái (Stickers) --- */
+.badge {
+    padding: 0.5em 0.8em;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+.badge.bg-white {
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+/* --- Mission Date Box (Hộp ngày tháng trong list) --- */
+.list-group-item .bg-primary.text-white.rounded {
+    background: linear-gradient(135deg, var(--primary-teal), var(--primary-dark)) !important;
+    box-shadow: 0 4px 6px rgba(0, 137, 123, 0.2);
+    border-radius: 12px !important;
+}
+
+/* --- Tinh chỉnh List Group cho Nhiệm vụ --- */
+.list-group-item {
+    border-bottom: 1px dashed #cfd8dc !important; /* Đường kẻ đứt nét giống giấy */
+    border-radius: 0 !important;
+    margin-bottom: 0;
+}
+.list-group-item:last-child {
+    border-bottom: none !important;
+}
+.list-group-item:hover {
+    background-color: #f1f8e9 !important; /* Hover xanh lá nhạt */
+}
+
+/* --- Background Subtles (Màu nền nhạt cho Cards) --- */
+.bg-success-subtle {
+    background-color: #e8f5e9 !important;
+    color: #1b5e20;
+}
+.bg-warning-subtle {
+    background-color: #fff8e1 !important;
+    color: #f57f17;
+}
+.bg-primary-subtle {
+    background-color: #e0f2f1 !important;
+    color: #004d40;
+}
+
+/* --- Avatar trong Rank Card --- */
+.rounded-circle.border-4.border-white {
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* =================================================================== */
+/* 10. SYSTEM COLOR ENFORCEMENT (GHI ĐÈ MÀU HỆ THỐNG) - MỚI
+/* Dùng !important để ép các class Bootstrap về đúng theme của mình
+/* =================================================================== */
+
+/* 1. Ép màu chữ tiêu đề về màu Teal */
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    color: var(--primary-teal) !important;
+    font-weight: 700 !important;
+}
+
+/* 2. Ép màu chữ (Text Utilities) */
+.text-primary { color: var(--primary-teal) !important; }
+.text-success { color: #2e7d32 !important; } /* Xanh lá đậm */
+.text-warning { color: #f57f17 !important; } /* Cam đậm */
+.text-danger  { color: #c62828 !important; } /* Đỏ trầm */
+.text-info    { color: #0277bd !important; } /* Xanh dương đậm */
+.text-muted   { color: var(--text-muted) !important; }
+
+/* 3. Ép màu nền (Background Utilities) */
+.bg-primary { background-color: var(--primary-teal) !important; }
+.bg-white   { background-color: #ffffff !important; }
+.bg-light   { background-color: #f8f9fa !important; }
+
+/* 4. Fix Link mặc định */
+a {
+    color: var(--primary-teal);
+    text-decoration: none !important;
+}
+a:hover {
+    color: var(--primary-dark);
+}
+
+/* 5. Progress Bar Color Override */
+.progress-bar {
+    background-color: var(--primary-teal) !important;
+}
+
+/* 6. Card & Icon Overrides (Fix cho Volunteer Dashboard) */
+.icon-square.bg-light.text-primary { background-color: var(--primary-light-bg) !important; color: var(--primary-teal) !important; }
+.icon-square.bg-light.text-success { background-color: #e8f5e9 !important; color: #2e7d32 !important; }
+.icon-square.bg-light.text-warning { background-color: #fff8e1 !important; color: #f57f17 !important; }
+.icon-square.bg-light.text-info    { background-color: #e1f5fe !important; color: #0277bd !important; }
+.icon-square.bg-light.text-danger  { background-color: #ffebee !important; color: #c62828 !important; }
+
+/* 7. Button Overrides (Đảm bảo nút 3D không bị đè) */
+.btn-primary {
+    background-color: var(--primary-teal) !important;
+    border: none !important;
+    color: #fff !important;
+}
+.btn-outline-primary {
+    color: var(--primary-teal) !important;
+    border-color: var(--primary-teal) !important;
+}
+.btn-outline-primary:hover {
+    background-color: var(--primary-teal) !important;
+    color: #fff !important;
+}
+
+/* =================================================================== */
+/* 11. ACCOUNT SETTINGS PAGE SPECIFIC (TRANG CÀI ĐẶT TÀI KHOẢN)
+/* =================================================================== */
+
+/* --- Card Cài đặt (Container chính) --- */
+.card-settings {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(0,0,0,0.05) !important;
+    border-radius: var(--radius-card) !important;
+    box-shadow: var(--shadow-soft) !important;
+}
+
+/* --- Header của Card --- */
+.card-settings .card-header {
+    background: linear-gradient(to right, #ffffff, #fbfdfd) !important;
+    border-bottom: 1px dashed var(--border-color) !important;
+    padding: 1.5rem 2rem !important;
+}
+
+.text-brand-teal {
+    color: var(--primary) !important; /* Màu xanh Teal chủ đạo */
+    font-family: 'Playfair Display', serif !important; /* Font tiêu đề sang trọng */
+    letter-spacing: 0.5px;
+}
+
+/* --- Avatar Section (Phần ảnh đại diện) --- */
+/* --- Avatar Section (Phần ảnh đại diện) --- */
+.settings-avatar-wrapper {
+    position: relative;
+    /* Thay đổi từ inline-block sang block để dùng được margin auto */
+    display: block; 
+    /* Đặt chiều rộng khớp với ảnh để căn giữa chuẩn */
+    width: 120px; 
+    /* margin: 0 auto -> Tự động căn giữa trái phải */
+    margin: 0 auto 1.5rem auto; 
+}
+
+.settings-avatar-img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid #ffffff;
+    box-shadow: 0 5px 15px rgba(0, 137, 123, 0.15);
+    transition: transform 0.3s ease;
+    /* Đảm bảo ảnh lấp đầy wrapper */
+    display: block; 
+}
+
+.settings-avatar-wrapper:hover .settings-avatar-img {
+    transform: scale(1.05);
+}
+
+/* Badge Vai trò (User Type) */
+.badge-role {
+    background-color: var(--primary-light) !important;
+    color: var(--primary-dark) !important;
+    font-weight: 700;
+    padding: 0.5em 1em;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+/* --- Form Elements (Ô nhập liệu trong Settings) --- */
+/* Ghi đè mạnh tay để không bị lẫn style hệ thống */
+.form-label {
+    font-weight: 700 !important;
+    color: var(--text-main) !important;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.form-control {
+    background-color: #f8f9fa !important;
+    border: 2px solid #eaeff1 !important;
+    border-radius: 12px !important;
+    padding: 0.75rem 1rem !important;
+    font-weight: 500;
+    color: var(--text-main) !important;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus {
+    background-color: #ffffff !important;
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 4px rgba(0, 137, 123, 0.1) !important;
+}
+
+/* Form Text (Chú thích nhỏ bên dưới input) */
+.form-text {
+    color: var(--text-muted) !important;
+    font-size: 0.8rem;
+    margin-top: 0.4rem;
+    font-style: italic;
+}
+
+/* --- Section Title (Tiêu đề nhỏ từng phần: Thông tin, Hình ảnh...) --- */
+h6.text-uppercase {
+    color: var(--text-muted) !important;
+    letter-spacing: 1px;
+    font-size: 0.75rem !important;
+    border-bottom: 1px dashed var(--border-color) !important;
+    padding-bottom: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+/* --- File Input (Chọn ảnh) --- */
+input[type="file"] {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    background-color: #f8f9fa;
+    border: 2px dashed #eaeff1;
+    border-radius: 12px;
+    padding: 0.5rem;
+    width: 100%;
+    cursor: pointer;
+}
+input[type="file"]::file-selector-button {
+    border: none;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 700;
+    padding: 0.4em 0.8em;
+    border-radius: 8px;
+    margin-right: 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+input[type="file"]::file-selector-button:hover {
+    background: #b2dfdb;
+}
+
+/* --- Action Buttons (Nút Lưu/Hủy) --- */
+.gap-2 { gap: 0.75rem !important; }
+
+.btn-light {
+    background-color: #fff !important;
+    border: 1px solid #cfd8dc !important;
+    color: var(--text-muted) !important;
+    box-shadow: 0 2px 0 #b0bec5 !important;
+}
+.btn-light:hover {
+    background-color: #f5f5f5 !important;
+    color: var(--text-main) !important;
+    transform: translateY(-2px);
+}
+
+/* =================================================================== */
+/* 12. PUBLIC USER PROFILE PAGE (TRANG CÁ NHÂN CÔNG KHAI)
+/* =================================================================== */
+
+/* --- Profile Card (Cột trái) --- */
+.card-profile {
+    border: none !important;
+    border-radius: var(--radius-card) !important;
+    background-color: var(--white) !important;
+    box-shadow: var(--shadow-soft) !important;
+    transition: transform 0.3s ease;
+}
+
+/* Avatar Wrapper */
+.profile-avatar-container {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.profile-avatar {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 5px solid var(--white);
+    box-shadow: 0 5px 15px rgba(0, 137, 123, 0.2); /* Bóng xanh ngọc */
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.card-profile:hover .profile-avatar {
+    transform: scale(1.05);
+}
+
+/* Badge Vai Trò (User Role Badge) */
+.badge-role-floating {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    padding: 0.5em 1em;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: 3px solid var(--white) !important;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    border-radius: 50px;
+}
+
+/* Màu sắc riêng cho từng vai trò */
+.badge-role-floating.bg-primary { background-color: var(--primary) !important; } /* Chuyên gia */
+.badge-role-floating.bg-warning { background-color: var(--warning-color) !important; color: #fff !important; } /* Nhà hảo tâm */
+.badge-role-floating.bg-success { background-color: var(--success-color) !important; } /* TNV */
+.badge-role-floating.bg-info    { background-color: var(--info-color) !important; } /* Gia đình */
+
+/* --- Tên & Handle --- */
+.profile-name {
+    font-family: 'Playfair Display', serif;
+    color: var(--text-main);
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+}
+
+.profile-handle {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+/* --- Stats Row (Thống kê: Bài viết, Follower...) --- */
+.profile-stats-col {
+    padding: 0.5rem;
+}
+.profile-stats-col h5 {
+    font-size: 1.25rem;
+    color: var(--primary-dark) !important;
+    margin-bottom: 0;
+}
+.profile-stats-col small {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+/* Đường kẻ dọc ngăn cách */
+.border-start-end {
+    border-left: 1px dashed var(--border-color);
+    border-right: 1px dashed var(--border-color);
+}
+
+/* --- Activity Feed (Cột phải) --- */
+.activity-card-header {
+    background-color: transparent !important;
+    border-bottom: 1px dashed var(--border-color) !important;
+    padding: 1.25rem 1.5rem;
+}
+
+.activity-item {
+    border-bottom: 1px solid rgba(0,0,0,0.03);
+    padding: 1.5rem !important;
+    transition: background-color 0.2s;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-item:hover {
+    background-color: rgba(0, 137, 123, 0.02) !important;
+}
+
+.activity-title a {
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 1.1rem;
+    transition: color 0.2s;
+}
+
+.activity-title a:hover {
+    color: var(--primary);
+}
+
+.activity-meta {
+    font-size: 0.85rem;
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+.activity-meta i {
+    margin-right: 4px;
 }

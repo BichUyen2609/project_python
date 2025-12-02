@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Tạo Sự Kiện Mới{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-header bg-white py-3 border-bottom-0 text-center">
+                    <h4 class="mb-0 fw-bold" style="color: #00695c;">
+                        <i class="far fa-calendar-plus me-2"></i>Tổ Chức Sự Kiện Mới
+                    </h4>
+                </div>
+                <div class="card-body p-4 bg-light bg-opacity-25">
+                    
+                    <div class="alert alert-info border-0 shadow-sm mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Sự kiện của bạn sẽ được hiển thị công khai cho toàn bộ cộng đồng. Vui lòng kiểm tra kỹ thông tin thời gian và địa điểm.
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                            <div class="alert alert-danger">Vui lòng kiểm tra lại thông tin nhập.</div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="fw-bold form-label">Tên sự kiện</label>
+                            {{ form.title }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold form-label">Loại hình</label>
+                                {{ form.event_type }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold form-label">Đối tượng tham gia</label>
+                                {{ form.target_audience }}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold form-label">Bắt đầu</label>
+                                {{ form.start_time }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold form-label">Kết thúc</label>
+                                {{ form.end_time }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="fw-bold form-label">Địa điểm / Link họp</label>
+                            {{ form.location }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold form-label">Diễn giả (Nếu có)</label>
+                                {{ form.speaker }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold form-label">Số lượng vé tối đa</label>
+                                {{ form.max_attendees }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="fw-bold form-label">Ảnh bìa sự kiện</label>
+                            {{ form.thumbnail }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="fw-bold form-label">Mô tả chi tiết</label>
+                            {{ form.description }}
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'community:event_list' %}" class="btn btn-light me-md-2 fw-bold text-muted">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-success fw-bold px-4" style="background-color: #00897b; border: none;">
+                                <i class="fas fa-check me-2"></i>Xuất bản Sự kiện
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Đăng bài kiến thức - Trái Tim Dũng Cảm{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-white py-3 border-bottom-0">
+                    <h4 class="mb-0 fw-bold text-center" style="color: #00695c;">
+                        <i class="fas fa-pen-nib me-2"></i>Đăng Bài Viết Chuyên Môn
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <div class="alert alert-info border-0 bg-light text-dark mb-4">
+                        <i class="fas fa-info-circle me-2 text-info"></i>
+                        Bài viết của bạn sẽ giúp ích rất nhiều cho cộng đồng. Vui lòng đảm bảo thông tin chính xác và khoa học.
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                            <div class="alert alert-danger">Vui lòng kiểm tra lại thông tin nhập.</div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="fw-bold form-label">Tiêu đề bài viết</label>
+                            {{ form.title }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold form-label">Danh mục</label>
+                                {{ form.category }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="fw-bold form-label">Ảnh bìa</label>
+                                {{ form.thumbnail }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="fw-bold form-label">Tóm tắt nội dung</label>
+                            {{ form.summary }}
+                            <div class="form-text">Mô tả ngắn gọn để hiển thị trên thẻ bài viết.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="fw-bold form-label">Nội dung chi tiết</label>
+                            {{ form.content }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="fw-bold form-label">Tags (Hashtag)</label>
+                            {{ form.tags }}
+                            <div class="form-text">Ví dụ: tim bẩm sinh, phẫu thuật, chăm sóc (cách nhau bằng dấu phẩy).</div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'knowledge:dashboard' %}" class="btn btn-light me-md-2">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-success fw-bold px-4" style="background-color: #00897b; border-color: #00897b;">
+                                <i class="fas fa-paper-plane me-2"></i>Xuất bản bài viết
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

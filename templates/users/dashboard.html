@@ -5,93 +5,219 @@
 {% block title %}Bảng điều khiển{% endblock %}
 
 {% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %} ?v=1.1">
 <style>
-    /* Custom styles for dashboard cards */
-    .bg-light-primary { background-color: #e7f3ff !important; }
-    .text-primary { color: #00a99d !important; }
-    .bg-light-info { background-color: #e2f7f8 !important; }
-    .text-info { color: #0dcaf0 !important; }
-    .bg-light-success { background-color: #e2f8f0 !important; }
-    .text-success { color: #198754 !important; }
-    .bg-light-warning { background-color: #fff8e1 !important; }
-    .text-warning { color: #ffc107 !important; }
+    /* ========================================= */
+    /* EXPERT DASHBOARD PREMIUM CSS */
+    /* ========================================= */
+    
+    :root {
+        --brand-teal: #00897b;
+        --brand-light: #e0f2f1;
+        --text-dark: #37474f;
+        --text-grey: #78909c;
+        --surface: #ffffff;
+        --bg-body: #f4f8f9;
+    }
 
-    /* Timeline CSS */
-    .timeline-container {
-        position: relative;
-        padding-left: 20px;
+    /* 1. NỀN & LAYOUT CHUNG */
+    body {
+        background-color: var(--bg-body) !important;
     }
-    .timeline-item {
-        display: flex;
-        align-items: flex-start;
-        position: relative;
-        padding-bottom: 20px;
+    
+    .container-fluid {
+        background-image: linear-gradient(to bottom, #e0f2f1 0%, #f4f8f9 300px);
     }
-    .timeline-item:not(:last-child)::before {
-        content: '';
-        position: absolute;
-        left: 7px;
-        top: 16px;
-        width: 2px;
+
+    /* 2. CARD PROFILE (HEADER) */
+    .expert-header-card {
+        background: var(--surface);
+        border: none;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px -5px rgba(0, 137, 123, 0.08);
+        position: relative;
+        overflow: visible; /* Để badge không bị cắt */
+        margin-bottom: 2rem;
+    }
+
+    .expert-avatar-container {
+        width: 110px;
+        height: 110px;
+        position: relative;
+    }
+
+    .expert-avatar {
+        width: 100%;
         height: 100%;
-        background-color: #e9ecef;
-    }
-    .timeline-dot {
-        width: 16px;
-        height: 16px;
         border-radius: 50%;
-        flex-shrink: 0;
+        object-fit: cover;
+        border: 4px solid #ffffff;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .verified-badge-large {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        background: #ffffff;
+        border-radius: 50%;
+        padding: 2px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        color: #2196f3;
+        font-size: 1.5rem;
+        z-index: 2;
+    }
+
+    .expert-stats-box {
+        background: #f8fcfc;
+        border-radius: 16px;
+        padding: 10px 20px;
+        border: 1px dashed #b2dfdb;
+    }
+
+    /* 3. TABS NAVIGATION (DỄ THƯƠNG) */
+    .nav-pills-cute {
+        background: #ffffff;
+        padding: 8px;
+        border-radius: 50px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        display: inline-flex;
+        gap: 10px;
+        margin-bottom: 2rem;
+    }
+
+    .nav-pills-cute .nav-link {
+        color: var(--text-grey);
+        font-weight: 600;
+        border-radius: 40px;
+        padding: 10px 25px;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+
+    .nav-pills-cute .nav-link:hover {
+        background-color: #f1f8e9;
+        color: var(--brand-teal);
+    }
+
+    .nav-pills-cute .nav-link.active {
+        background-color: var(--brand-teal);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 137, 123, 0.3);
+        transform: translateY(-2px);
+    }
+
+    /* 4. CONTENT CARDS */
+    .question-card {
+        background: #ffffff;
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        transition: transform 0.2s;
+        border-left: 5px solid #fb8c00; /* Cam nổi bật */
+        margin-bottom: 15px;
+    }
+    
+    .question-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+    }
+
+    /* Empty State (Khi không có câu hỏi) */
+    .empty-state-box {
+        background-color: #ffffff;
+        border: 2px dashed #cfd8dc;
+        border-radius: 24px;
+        padding: 3rem;
+        text-align: center;
+    }
+
+    /* 5. SIDEBAR STATS (HIỆU SUẤT) */
+    .stat-sidebar-card {
+        background: #ffffff;
+        border: none;
+        border-radius: 24px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        height: 100%;
+    }
+
+    .stat-item-row {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        border-radius: 16px;
+        background: #fafafa;
+        margin-bottom: 15px;
+        transition: 0.2s;
+    }
+    .stat-item-row:hover {
+        background: #f0f7f7;
+    }
+
+    .icon-circle-soft {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
         margin-right: 15px;
-        z-index: 1;
     }
-    .timeline-dot.completed {
-        background-color: #198754; color: white; font-size: 8px;
-        display: flex; align-items: center; justify-content: center;
+    
+    .bg-soft-teal { background: #e0f2f1; color: #00897b; }
+    .bg-soft-blue { background: #e3f2fd; color: #1565c0; }
+    .bg-soft-orange { background: #fff3e0; color: #ef6c00; }
+
+    /* Utilities */
+    .text-brand { color: var(--brand-teal) !important; }
+    .btn-action-primary {
+        background-color: var(--brand-teal);
+        color: white;
+        border-radius: 50px;
+        padding: 8px 20px;
+        font-weight: 600;
+        box-shadow: 0 4px 10px rgba(0, 137, 123, 0.2);
     }
-    .timeline-dot.current { background-color: #0d6efd; border: 3px solid #e7f3ff; }
-    .timeline-dot.future { background-color: #dee2e6; }
+    .btn-action-primary:hover {
+        background-color: #00695c;
+        color: white;
+        transform: translateY(-2px);
+    }
 </style>
- <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 {% endblock extra_head %}
 
 {% block content %}
 <div class="container-fluid py-4" style="background-color: #f8fcfb;">
 <div class="container">
 
-    <!-- =================================================================== -->
-    <!--     GIAO DIỆN DÀNH CHO TÀI KHOẢN "GIA ĐÌNH BỆNH NHI"         -->
-    <!-- =================================================================== -->
     {% if profile.user_type == 'family' %}
         
         {% if patient_profile %}
-            <!-- ===== GIAO DIỆN KHI ĐÃ CÓ HỒ SƠ BỆNH NHI ===== -->
-            
-            <!-- Header -->
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div>
                     <h1 class="h3 fw-bold mb-0">Chào mừng, Mẹ {{ patient_profile.nickname }}!</h1>
                     <p class="text-muted">Hôm nay là một ngày tuyệt vời để chia sẻ hành trình của bé.</p>
                 </div>
                 <div>
-                    <a href="#" class="btn btn-light me-2"><i class="fas fa-bell text-secondary"></i></a>
+                    <a href="{% url 'users:settings' %}" class="btn btn-light me-2" title="Cài đặt"><i class="fas fa-cog text-secondary"></i></a>
                     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newPostModal">
-                        <i class="fas fa-plus me-1"></i> Tạo mới
+                        <i class="fas fa-plus me-1"></i> Tạo bài viết
                     </button>
                 </div>
             </div>
 
-            <!-- Stats Cards -->
             <div class="row g-4 mb-4">
                 <div class="col-md-6 col-lg-3">
-                    <div class="card border-0 shadow-sm p-3 h-100">
+                    <a href="{% url 'journeys:journey_detail' pk=patient_profile.pk %}" class="card border-0 shadow-sm p-3 h-100 text-decoration-none text-dark hover-card">
                         <div class="d-flex align-items-center">
                             <div class="bg-light-primary text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;"><i class="fas fa-route fs-5"></i></div>
                             <div>
                                 <p class="text-muted mb-0">Hành trình của bé</p>
-                                <h5 class="fw-bold mb-0">1 <small class="fw-normal">Đang theo dõi</small></h5>
+                                <h5 class="fw-bold mb-0">Đang theo dõi</h5>
                             </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
                 <div class="col-md-6 col-lg-3">
                     <div class="card border-0 shadow-sm p-3 h-100">
@@ -99,7 +225,7 @@
                             <div class="bg-light-info text-info rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;"><i class="fas fa-pen-alt fs-5"></i></div>
                             <div>
                                 <p class="text-muted mb-0">Bài viết</p>
-                                <h5 class="fw-bold mb-0">{{ posts_count }} <small class="fw-normal">Đã chia sẻ</small></h5>
+                                <h5 class="fw-bold mb-0">{{ posts_count }} <small class="fw-normal">chia sẻ</small></h5>
                             </div>
                         </div>
                     </div>
@@ -110,7 +236,7 @@
                              <div class="bg-light-success text-success rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;"><i class="fas fa-users fs-5"></i></div>
                             <div>
                                 <p class="text-muted mb-0">Kết nối</p>
-                                <h5 class="fw-bold mb-0">{{ connections_count }} <small class="fw-normal">Gia đình khác</small></h5>
+                                <h5 class="fw-bold mb-0">{{ connections_count }} <small class="fw-normal">gia đình</small></h5>
                             </div>
                         </div>
                     </div>
@@ -120,20 +246,17 @@
                         <div class="d-flex align-items-center">
                              <div class="bg-light-warning text-warning rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;"><i class="fas fa-heart fs-5"></i></div>
                             <div>
-                                <p class="text-muted mb-0">Hỗ trợ nhận được</p>
-                                <h5 class="fw-bold mb-0">{{ supporters_count }} <small class="fw-normal">Lượt động viên</small></h5>
+                                <p class="text-muted mb-0">Hỗ trợ</p>
+                                <h5 class="fw-bold mb-0">{{ supporters_count }} <small class="fw-normal">động viên</small></h5>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Main Content Grid -->
             <div class="row g-4">
-                <!-- CỘT BÊN TRÁI -->
                 <div class="col-lg-8 d-flex flex-column gap-4">
                     
-                    <!-- Card Hoạt Động Gần Đây -->
                     <div class="card border-0 shadow-sm">
                         <div class="card-body p-4">
                             <h5 class="fw-bold mb-3">Hoạt Động Gần Đây</h5>
@@ -143,7 +266,7 @@
                                     <div class="d-flex align-items-start">
                                         <div class="me-3 text-danger pt-1"><i class="fas fa-file-medical fs-5"></i></div>
                                         <div>
-                                            <a href="#" class="text-decoration-none text-dark fw-bold">{{ activity.title }}</a>
+                                            <a href="{% url 'journeys:journey_detail' pk=patient_profile.pk %}" class="text-decoration-none text-dark fw-bold">{{ activity.title }}</a>
                                             <p class="mb-1 text-muted small">{{ activity.content|truncatewords:20 }}</p>
                                             <small class="text-muted">{{ activity.created_at|naturaltime }}</small>
                                         </div>
@@ -158,7 +281,6 @@
                         </div>
                     </div>
 
-                    <!-- Card Tiến Trình Hành Trình -->
                     <div class="card border-0 shadow-sm">
                         <div class="card-body p-4">
                             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -190,12 +312,10 @@
                     </div>
                 </div>
 
-                <!-- CỘT BÊN PHẢI -->
                 <div class="col-lg-4 d-flex flex-column gap-4">
 
-                    <!-- Card Thao Tác Nhanh -->
                     <div class="card border-0 shadow-sm">
-                         <div class="card-body p-4">
+                        <div class="card-body p-4">
                             <h5 class="fw-bold mb-3">Thao Tác Nhanh</h5>
                             <div class="list-group list-group-flush">
                                 <a href="{% url 'journeys:journey_detail' pk=patient_profile.pk %}" class="list-group-item list-group-item-action border-0 px-0"><i class="fas fa-pen-to-square me-2 text-primary"></i> Cập nhật hành trình</a>
@@ -203,10 +323,9 @@
                                 <a href="{% url 'community:dashboard' %}" class="list-group-item list-group-item-action border-0 px-0"><i class="fas fa-users me-2 text-primary"></i> Tham gia cộng đồng</a>
                                 <a href="{% url 'knowledge:dashboard' %}" class="list-group-item list-group-item-action border-0 px-0"><i class="fas fa-book-medical me-2 text-primary"></i> Đọc tài liệu</a>
                             </div>
-                         </div>
+                        </div>
                     </div>
 
-                    <!-- Card Lịch Sắp Tới -->
                     <div class="card border-0 shadow-sm">
                         <div class="card-body p-4">
                             <h5 class="fw-bold mb-3">Lịch Sắp Tới</h5>
@@ -218,7 +337,9 @@
                                         <small class="text-muted">{{ event.start_time|date:"H:i" }}</small>
                                     </div>
                                     <div>
-                                        <h6 class="mb-0 fw-semibold">{{ event.title }}</h6>
+                                        <h6 class="mb-0 fw-semibold">
+                                            <a href="{% url 'community:event_detail' pk=event.pk %}" class="text-decoration-none text-dark">{{ event.title }}</a>
+                                        </h6>
                                         <small class="text-muted">{{ event.location }}</small>
                                     </div>
                                 </li>
@@ -226,13 +347,10 @@
                                 <li class="text-muted small">Bạn không có lịch hẹn cộng đồng nào sắp tới.</li>
                                 {% endfor %}
                             </ul>
-                            <a href="{% url 'community:event_list' %}" class="btn btn-outline-brand w-100"> 
-                                Xem tất cả lịch hẹn 
-                            </a>
+                            <a href="{% url 'community:event_list' %}" class="btn btn-outline-brand w-100">Xem tất cả</a>
                         </div>
                     </div>
 
-                    <!-- Card Mạng Lưới Hỗ Trợ -->
                     <div class="card border-0 shadow-sm">
                         <div class="card-body p-4 text-center">
                             <h5 class="fw-bold mb-3">Mạng Lưới Hỗ Trợ</h5>
@@ -248,17 +366,14 @@
                                 </div>
                                 {% endif %}
                             </div>
-                            <a href="#" class="btn btn-outline-brand w-100"> 
-                                Kết nối thêm 
-                            </a>
+                            <a href="{% url 'community:group_list' %}" class="btn btn-outline-brand w-100">Kết nối thêm</a>
                         </div>
                     </div>
                 </div>
             </div>
 
         {% else %}
-            <!-- ===== GIAO DIỆN KHI CHƯA CÓ HỒ SƠ BỆNH NHI ===== -->
-            <div class="text-center p-5 bg-white rounded-3 shadow-sm">
+            <div class="text-center p-5 bg-white rounded-3 shadow-sm mt-5">
                 <i class="fas fa-heartbeat fa-3x text-primary mb-3"></i>
                 <h2 class="h4 fw-bold">Bắt đầu hành trình của bé</h2>
                 <p class="text-muted lead col-md-8 mx-auto">
@@ -269,78 +384,813 @@
                 </a>
             </div>
         {% endif %}
-        
-    {% else %}
-        <!-- ===== GIAO DIỆN CHO CÁC LOẠI TÀI KHOẢN KHÁC (nhà hảo tâm, etc.) ===== -->
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-5 text-center">
-                <h3 class="h5">Cảm ơn bạn đã tham gia cộng đồng Trái Tim Dũng Cảm.</h3>
-                <p class="text-muted">Hãy bắt đầu khám phá các hành trình và chung tay hỗ trợ các bé!</p>
-                <a href="{% url 'journeys:journey_list' %}" class="btn btn-primary rounded-pill px-4 mt-2">
-                    <i class="fas fa-route me-2"></i>Xem tất cả các hành trình
-                </a>
+    
+    
+{% elif profile.user_type == 'expert' %}
+    
+    <div class="card expert-header-card border-0 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-column flex-md-row align-items-center">
+                <div class="position-relative me-md-4 mb-3 mb-md-0">
+                    <img src="{{ profile.avatar.url }}" class="rounded-circle shadow-sm" style="width: 110px; height: 110px; object-fit: cover; border: 4px solid #fff;">
+                    {% if profile.verification_status == 'verified' %}
+                        <span class="position-absolute bottom-0 end-0 bg-white rounded-circle p-1 text-primary" title="Đã xác thực" style="box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                            <i class="fas fa-check-circle fs-4"></i>
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <div class="flex-grow-1 text-center text-md-start">
+                    <h2 class="h3 fw-bold mb-1 text-dark">Dr. {{ user.last_name|default:user.username }}</h2>
+                    <p class="text-muted mb-3 fw-medium">
+                        {{ profile.specialization|default:"Chuyên khoa chưa cập nhật" }} 
+                        {% if profile.workplace %} - {{ profile.workplace }}{% endif %}
+                    </p>
+                    
+                    <div class="d-flex justify-content-center justify-content-md-start gap-2">
+                        <a href="{% url 'users:settings' %}" class="btn btn-sm btn-light rounded-pill px-3 fw-bold">
+                            <i class="fas fa-cog me-1"></i> Cài đặt
+                        </a>
+                        {% if profile.verification_status != 'verified' %}
+                            <button onclick="document.getElementById('pills-profile-tab').click()" class="btn btn-sm btn-warning rounded-pill px-3 fw-bold text-white">
+                                <i class="fas fa-upload me-1"></i> Cập nhật bằng cấp
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex gap-4 mt-4 mt-md-0 border-start ps-md-4">
+                    <div class="text-center">
+                        <h4 class="fw-bold mb-0 text-dark">{{ followers_count|intcomma }}</h4>
+                        <small class="text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 0.5px;">THEO DÕI</small>
+                    </div>
+                    <div class="text-center">
+                        <h4 class="fw-bold mb-0 text-primary">{{ total_views|intcomma }}</h4>
+                        <small class="text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 0.5px;">LƯỢT ĐỌC</small>
+                    </div>
+                </div>
             </div>
         </div>
-    {% endif %}
-</div>
-</div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card hover-card border-0 h-100">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-uppercase fw-bold text-muted small mb-1">CÂU HỎI CHỜ</p>
+                            <h2 class="fw-bold mb-0 {% if pending_questions_count > 0 %}text-warning{% else %}text-muted{% endif %}">
+                                {{ pending_questions_count }}
+                            </h2>
+                        </div>
+                        <div class="rounded-circle bg-soft-orange" style="width: 50px; height: 50px;">
+                            <i class="fas fa-comments text-warning fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card hover-card border-0 h-100">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-uppercase fw-bold text-muted small mb-1">ĐÃ TRẢ LỜI</p>
+                            <h2 class="fw-bold mb-0 text-success">{{ answered_questions_count }}</h2>
+                        </div>
+                        <div class="rounded-circle bg-soft-teal" style="width: 50px; height: 50px;">
+                            <i class="fas fa-check-circle text-success fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card hover-card border-0 h-100">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-uppercase fw-bold text-muted small mb-1">KIẾN THỨC</p>
+                            <h2 class="fw-bold mb-0 text-primary">{{ total_articles }}</h2>
+                        </div>
+                        <div class="rounded-circle bg-soft-blue" style="width: 50px; height: 50px;">
+                            <i class="fas fa-book-open text-primary fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card hover-card border-0 h-100">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-uppercase fw-bold text-muted small mb-1">THEO DÕI</p>
+                            <h2 class="fw-bold mb-0 text-dark">{{ followers_count|intcomma }}</h2>
+                        </div>
+                        <div class="rounded-circle bg-light" style="width: 50px; height: 50px;">
+                            <i class="fas fa-users text-muted fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-5">
+        <div class="card-header bg-white border-bottom pt-3 px-4">
+            <ul class="nav nav-pills" id="pills-tab" role="tablist">
+                <li class="nav-item me-2">
+                    <button class="nav-link active" id="pills-consult-tab" data-bs-toggle="pill" data-bs-target="#pills-consult" type="button">
+                        <i class="fas fa-stethoscope me-2"></i>Tư vấn
+                    </button>
+                </li>
+                <li class="nav-item me-2">
+                    <button class="nav-link" id="pills-articles-tab" data-bs-toggle="pill" data-bs-target="#pills-articles" type="button">
+                        <i class="fas fa-newspaper me-2"></i>Bài viết
+                    </button>
+                </li>
+                <li class="nav-item me-2">
+                    <button class="nav-link" id="pills-community-tab" data-bs-toggle="pill" data-bs-target="#pills-community" type="button">
+                        <i class="fas fa-comments me-2"></i>Cộng đồng
+                    </button>
+                </li>
+                <li class="nav-item me-2">
+                    <button class="nav-link" id="pills-events-tab" data-bs-toggle="pill" data-bs-target="#pills-events" type="button">
+                        <i class="fas fa-calendar-alt me-2"></i>Sự kiện
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="pills-profile-tab" data-bs-toggle="pill" data-bs-target="#pills-profile" type="button">
+                        <i class="fas fa-user-md me-2"></i>Hồ sơ
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="tab-content" id="pills-tabContent">
+                
+                <div class="tab-pane fade show active" id="pills-consult">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-dark mb-0">Câu hỏi cần chú ý</h5>
+                        <span class="badge bg-soft-teal text-success rounded-pill px-3">{{ pending_questions_count }} chờ trả lời</span>
+                    </div>
+
+                    {% for question in recent_questions %}
+                    <div class="card question-card mb-3 hover-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <small class="text-muted fw-bold">
+                                    <i class="fas fa-user-circle me-1"></i> {{ question.author.username }} 
+                                    <span class="mx-2">•</span> 
+                                    <i class="far fa-clock me-1"></i> {{ question.created_at|timesince }} trước
+                                </small>
+                                
+                                {% if question.unread_count %}
+                                    {% if question.unread_count == "Mới" %}
+                                        <span class="badge bg-success rounded-pill shadow-sm">
+                                            <i class="fas fa-star me-1"></i> Câu hỏi mới
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger rounded-pill shadow-sm animate__animated animate__pulse animate__infinite">
+                                            +{{ question.unread_count }} tin mới
+                                        </span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge bg-warning text-dark rounded-pill">Chờ phản hồi</span>
+                                {% endif %}
+                            </div>
+                            
+                            <h6 class="fw-bold mb-2" style="font-size: 1.1rem;">
+                                <a href="{% url 'community:post_detail' question.slug %}" class="text-dark text-decoration-none stretched-link">
+                                    {{ question.title }}
+                                </a>
+                            </h6>
+                            <p class="text-muted mb-3" style="font-size: 0.95rem;">
+                                {{ question.content|striptags|truncatewords:30 }}
+                            </p>
+                            
+                            <div class="d-flex align-items-center">
+                                <button class="btn btn-primary btn-sm rounded-pill px-4 fw-bold">
+                                    Trả lời ngay <i class="fas fa-arrow-right ms-1"></i>
+                                </button>
+                                <small class="text-muted ms-3">
+                                    <i class="fas fa-comment-alt me-1"></i> {{ question.total_comments }} thảo luận
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                        <div class="text-center py-5">
+                            <img src="https://cdni.iconscout.com/illustration/premium/thumb/task-complete-illustration-download-in-svg-png-gif-file-formats--checklist-todo-list-check-mark-success-business-pack-illustrations-3025686.png" alt="Done" style="width: 150px; opacity: 0.8;">
+                            <h6 class="fw-bold text-dark mt-3">Tuyệt vời! Bạn đã hoàn thành nhiệm vụ.</h6>
+                            <p class="text-muted small">Hiện không có câu hỏi nào cần trả lời.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="tab-pane fade" id="pills-articles">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold text-dark mb-0">Thư viện bài viết</h5>
+                        <a href="{% url 'knowledge:create_article' %}" class="btn btn-success btn-sm rounded-pill px-3 fw-bold">
+                            <i class="fas fa-plus me-1"></i> Viết bài mới
+                        </a>
+                    </div>
+                    
+                    <div class="list-group list-group-flush">
+                        {% for article in expert_articles %}
+                        <div class="list-group-item px-0 py-3 border-bottom bg-transparent">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="fw-bold mb-1">
+                                        <a href="{{ article.get_absolute_url }}" class="text-dark text-decoration-none">{{ article.title }}</a>
+                                    </h6>
+                                    <div class="small text-muted mt-2">
+                                        <span class="badge {% if article.status == 'published' %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-secondary{% endif %} rounded-pill me-2 border border-0">
+                                            {{ article.get_status_display }}
+                                        </span>
+                                        <i class="far fa-calendar-alt me-1"></i> {{ article.created_at|date:"d/m/Y" }} 
+                                        <span class="mx-2">•</span>
+                                        <i class="far fa-eye me-1"></i> {{ article.views }} lượt xem
+                                    </div>
+                                </div>
+                                <a href="{% url 'knowledge:edit_article' article.slug %}" class="btn btn-light btn-sm rounded-circle shadow-sm" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-pen text-muted"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% empty %}
+                            <div class="text-center py-5 text-muted">Bạn chưa chia sẻ bài viết nào.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="pills-community">
+                    <h5 class="fw-bold mb-3">Hoạt động gần đây</h5>
+                    <div class="list-group list-group-flush">
+                        {% for comment in recent_comments %}
+                        <div class="list-group-item px-0 py-3 border-bottom bg-transparent">
+                            <div class="d-flex w-100 justify-content-between mb-1">
+                                <h6 class="mb-0 fw-bold small text-primary">
+                                    <i class="fas fa-reply me-1"></i> Bạn đã trả lời trong bài: {{ comment.post.title }}
+                                </h6>
+                                <small class="text-muted">{{ comment.created_at|timesince }} trước</small>
+                            </div>
+                            <div class="bg-light p-3 rounded-3 mt-2 fst-italic text-muted small border">
+                                "{{ comment.content|truncatewords:40 }}"
+                            </div>
+                            <div class="mt-2 text-end">
+                                <a href="{% url 'community:post_detail' comment.post.slug %}" class="btn btn-sm btn-link text-decoration-none fw-bold p-0">Xem thảo luận <i class="fas fa-arrow-right small"></i></a>
+                            </div>
+                        </div>
+                        {% empty %}
+                            <div class="text-center py-5 text-muted">Chưa có hoạt động nào.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="pills-events">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold text-dark mb-0">Sự kiện đã tạo</h5>
+                        <a href="{% url 'community:create_event' %}" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold">
+                            <i class="fas fa-plus me-1"></i> Tạo sự kiện
+                        </a>
+                    </div>
+                    
+                    <div class="row g-3">
+                        {% for event in my_events %}
+                        <div class="col-md-6">
+                            <div class="card h-100 shadow-sm border hover-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="badge bg-soft-blue text-primary border border-0">{{ event.get_event_type_display }}</span>
+                                        <small class="text-muted fw-bold">{{ event.start_time|date:"d/m/Y H:i" }}</small>
+                                    </div>
+                                    <h6 class="fw-bold mb-1 text-truncate">{{ event.title }}</h6>
+                                    <p class="text-muted small mb-3"><i class="fas fa-map-marker-alt me-1 text-danger"></i> {{ event.location }}</p>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                        <small class="text-success fw-bold"><i class="fas fa-users me-1"></i> {{ event.current_attendees_count }} tham gia</small>
+                                        <a href="{% url 'community:event_detail' event.pk %}" class="btn btn-sm btn-outline-secondary rounded-pill">Chi tiết</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                            <div class="col-12 text-center py-5 text-muted bg-light rounded-3 border border-dashed">
+                                <i class="far fa-calendar-times fs-2 mb-3 d-block text-muted"></i>
+                                Bạn chưa tổ chức sự kiện nào.
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="pills-profile">
+                    <div class="row">
+                        <div class="col-md-7">
+                            <div class="card bg-light border-0 rounded-4 p-3 mb-3">
+                                <h6 class="fw-bold mb-3 text-uppercase text-primary small"><i class="fas fa-info-circle me-1"></i> Thông tin hiển thị</h6>
+                                <form> 
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold text-muted">Họ và tên</label>
+                                        <input type="text" class="form-control fw-bold" value="{{ user.get_full_name|default:user.username }}" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold text-muted">Email đăng nhập</label>
+                                        <input type="text" class="form-control" value="{{ user.email }}" readonly>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label small fw-bold text-muted">Chuyên khoa</label>
+                                            <input type="text" class="form-control" value="{{ profile.specialization|default:'Chưa cập nhật' }}" readonly>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label small fw-bold text-muted">Nơi công tác</label>
+                                            <input type="text" class="form-control" value="{{ profile.workplace|default:'Chưa cập nhật' }}" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <a href="{% url 'users:settings' %}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold">Chỉnh sửa thông tin</a>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <h6 class="fw-bold mb-3 text-uppercase text-muted small">Trạng thái xác thực</h6>
+                            <div class="card border border-2 {% if profile.verification_status == 'verified' %}border-success bg-success-subtle{% else %}border-warning bg-warning-subtle{% endif %} shadow-none rounded-4">
+                                <div class="card-body text-center p-4">
+                                    {% if profile.verification_status == 'verified' %}
+                                        <div class="mb-3">
+                                            <span class="d-inline-flex align-items-center justify-content-center bg-white rounded-circle text-success shadow-sm" style="width: 60px; height: 60px;">
+                                                <i class="fas fa-check fs-2"></i>
+                                            </span>
+                                        </div>
+                                        <h5 class="fw-bold text-success mb-1">Đã xác thực</h5>
+                                        <p class="small text-muted mb-0">Hồ sơ chuyên gia của bạn đã được duyệt và có đầy đủ quyền hạn.</p>
+                                    {% else %}
+                                        <div class="mb-3">
+                                            <span class="d-inline-flex align-items-center justify-content-center bg-white rounded-circle text-warning shadow-sm" style="width: 60px; height: 60px;">
+                                                <i class="fas fa-exclamation fs-2"></i>
+                                            </span>
+                                        </div>
+                                        <h5 class="fw-bold text-dark mb-1">Chưa hoàn tất</h5>
+                                        
+                                        {% if profile.verification_status == 'pending' %}
+                                            <p class="small text-muted mb-0">Hồ sơ đang được Admin xem xét. Vui lòng quay lại sau.</p>
+                                        {% else %}
+                                            <p class="small text-muted mb-3">Vui lòng tải lên ảnh chụp Bằng cấp/Thẻ hành nghề để được duyệt.</p>
+                                            
+                                            <form method="POST" enctype="multipart/form-data" class="text-start bg-white p-3 rounded-3 shadow-sm">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="submit_verification" value="1">
+                                                <div class="mb-3">
+                                                    <label class="small fw-bold mb-1">Tải lên tài liệu:</label>
+                                                    {{ verify_form.verification_document }}
+                                                </div>
+                                                <div class="d-none">
+                                                    {{ verify_form.specialization }}
+                                                    {{ verify_form.workplace }}
+                                                </div>
+                                                <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold rounded-pill">Gửi xét duyệt ngay</button>
+                                            </form>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
 
 
-<!-- =================================================================== -->
-<!--     MODAL TẠO BÀI ĐĂNG NHẬT KÝ MỚI                             -->
-<!-- =================================================================== -->
-{% if patient_profile %}
-<div class="modal fade" id="newPostModal" tabindex="-1" aria-labelledby="newPostModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="newPostModalLabel">Tạo bài viết mới cho hành trình của bé {{ patient_profile.nickname }}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form method="POST" action="{% url 'users:dashboard' %}" enctype="multipart/form-data">
-            {% csrf_token %}
-            <div class="mb-3">
-                <label for="{{ journal_form.title.id_for_label }}" class="form-label fw-bold">Tiêu đề</label>
-                {{ journal_form.title }}
-                {% if journal_form.title.errors %}<div class="text-danger small mt-1">{{ journal_form.title.errors.0 }}</div>{% endif %}
+
+{% elif profile.user_type == 'donor' or profile.user_type == 'volunteer' and profile.user_type != 'volunteer' %} 
+    {# Lưu ý: Dòng trên để giữ logic cũ nếu có, nhưng ở dưới ta tách riêng Volunteer ra #}
+    
+    {% if profile.user_type == 'donor' %}
+        {% load humanize %}
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-0 text-primary">Xin chào, {{ user.last_name|default:user.username }}!</h1>
+                <p class="text-muted">Theo dõi quyên góp của bạn và thấy được tác động tích cực.</p>
             </div>
-            <div class="mb-3">
-                <label for="{{ journal_form.content.id_for_label }}" class="form-label fw-bold">Nội dung cập nhật</label>
-                {{ journal_form.content }}
-                {% if journal_form.content.errors %}<div class="text-danger small mt-1">{{ journal_form.content.errors.0 }}</div>{% endif %}
+            <a href="{% url 'users:settings' %}" class="btn btn-white border shadow-sm rounded-pill px-4">
+                <i class="fas fa-cog me-1"></i> Cài đặt
+            </a>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100 py-2">
+                    <div class="card-body">
+                        <div class="text-muted small text-uppercase fw-bold mb-1">Tổng quyên góp</div>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="h4 fw-bold text-primary mb-0">{{ total_donated|default:"0"|intcomma }} đ</div>
+                            <div class="icon-square bg-light text-primary rounded-3 p-2"><i class="fas fa-donate fa-lg"></i></div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="mb-3">
-                <label for="{{ journal_form.photo.id_for_label }}" class="form-label fw-bold">Đính kèm hình ảnh</label>
-                {{ journal_form.photo }}
+            <div class="col-md-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100 py-2">
+                    <div class="card-body">
+                        <div class="text-muted small text-uppercase fw-bold mb-1">Số lần quyên góp</div>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="h4 fw-bold text-success mb-0">{{ donation_count }}</div>
+                            <div class="icon-square bg-light text-success rounded-3 p-2"><i class="fas fa-chart-line fa-lg"></i></div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="form-check mb-3">
-                {{ journal_form.is_milestone }}
-                <label class="form-check-label" for="{{ journal_form.is_milestone.id_for_label }}">
-                    Đánh dấu đây là một mốc quan trọng
-                </label>
+            <div class="col-md-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100 py-2">
+                    <div class="card-body">
+                        <div class="text-muted small text-uppercase fw-bold mb-1">Gia đình được hỗ trợ</div>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="h4 fw-bold text-info mb-0">{{ children_helped_count }}</div>
+                            <div class="icon-square bg-light text-info rounded-3 p-2"><i class="fas fa-users fa-lg"></i></div>
+                        </div>
+                    </div>
+                </div>
             </div>
-             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                <button type="submit" class="btn btn-primary">Đăng bài</button>
+            <div class="col-md-6 col-lg-3">
+                <div class="card border-0 shadow-sm h-100 py-2">
+                    <div class="card-body">
+                        <div class="text-muted small text-uppercase fw-bold mb-1">Trẻ em được giúp đỡ</div>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="h4 fw-bold text-danger mb-0">{{ children_helped_count }}</div>
+                            <div class="icon-square bg-light text-danger rounded-3 p-2"><i class="fas fa-heart fa-lg"></i></div>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </form>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold text"><i class="fas fa-chart-area me-2"></i>Hành trình yêu thương</h5>
+                        <small class="text-muted">6 tháng gần nhất</small>
+                    </div>
+                    <div class="card-body">
+                        {% if has_chart_data %}
+                            <canvas id="donationChart" style="max-height: 250px;"></canvas>
+                        {% else %}
+                            <div class="text-center py-5 text-muted">
+                                <i class="fas fa-hand-holding-heart fa-3x mb-3 text-light"></i>
+                                <p>Chưa có dữ liệu thống kê. Hãy thực hiện quyên góp đầu tiên!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100 bg-primary-subtle">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3 text-primary-emphasis">Cập nhật mới nhất</h5>
+                        {% if recent_updates %}
+                            <div class="list-group list-group-flush bg-transparent">
+                                {% for update in recent_updates %}
+                                <div class="d-flex mb-3 border-bottom pb-2 border-primary-subtle">
+                                    <img src="{{ update.profile.profile_image.url|default:'https://via.placeholder.com/40' }}" class="rounded-circle me-2" width="40" height="40" style="object-fit: cover;">
+                                    <div>
+                                        <small class="fw-bold text-dark d-block">{{ update.profile.nickname }}</small>
+                                        <p class="text-muted small mb-0">{{ update.title|truncatechars:30 }}</p>
+                                    </div>
+                                    <small class="ms-auto text-muted" style="font-size: 0.7rem;">{{ update.created_at|date:"d/m" }}</small>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <p class="small text-muted">Chưa có cập nhật nào. Hãy bắt đầu ủng hộ để nhận tin từ các bé nhé!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 fw-bold">Lịch sử quyên góp</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-4 border-0">Chiến dịch / Bé</th>
+                                        <th class="border-0">Ngày</th>
+                                        <th class="border-0 text-end pe-4">Số tiền</th>
+                                        <th class="border-0 text-center">Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for donation in recent_donations %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold text-dark">{{ donation.campaign.profile.nickname }}</div>
+                                            <div class="small text-muted text-truncate" style="max-width: 200px;">{{ donation.campaign.title }}</div>
+                                        </td>
+                                        <td class="text-muted small">{{ donation.created_at|date:"d/m/Y" }}</td>
+                                        <td class="text-end pe-4 fw-bold text-primary">{{ donation.amount|intcomma }} đ</td>
+                                        <td class="text-center"><span class="badge bg-success-subtle text-success rounded-pill px-3">Thành công</span></td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr><td colspan="4" class="text-center py-4 text-muted">Chưa có giao dịch nào gần đây.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <h5 class="fw-bold mb-3">Các hoàn cảnh cần giúp đỡ</h5>
+                {% for campaign in suggested_campaigns %}
+                <div class="card border-0 shadow-sm mb-3 hover-card position-relative overflow-hidden">
+                    <div class="position-absolute top-0 end-0 m-2 z-1">
+                        {% if campaign.profile.is_featured %}
+                            <span class="badge bg-warning text-dark shadow-sm">Nổi bật</span>
+                        {% elif campaign.percent_raised >= 80 %}
+                            <span class="badge bg-danger shadow-sm">Sắp đạt mục tiêu</span>
+                        {% else %}
+                            <span class="badge bg-success shadow-sm">Đang gây quỹ</span>
+                        {% endif %}
+                    </div>
+                    <div style="height: 160px; overflow: hidden;">
+                        <img src="{{ campaign.child_photo.url|default:'https://via.placeholder.com/400x200' }}" class="card-img-top w-100 h-100" style="object-fit: cover;">
+                    </div>
+                    <div class="card-body">
+                        <h6 class="fw-bold text-truncate mb-1">
+                            <a href="{% url 'fundraising:campaign_detail' campaign.pk %}" class="text-decoration-none text-dark stretched-link">{{ campaign.title }}</a>
+                        </h6>
+                        <div class="small text-muted mb-2"><i class="fas fa-hospital-alt me-1"></i> {{ campaign.hospital_name|default:"Đang cập nhật" }}</div>
+                        <div class="d-flex justify-content-between small mb-1 fw-bold">
+                            <span class="text-primary">{{ campaign.current_amount|intcomma }}đ</span>
+                            <span class="text-muted">{{ campaign.goal_amount|intcomma }}đ</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 6px;">
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ campaign.progress_percentage }}%"></div>
+                        </div>
+                        <div class="d-grid position-relative z-2">
+                            <a href="{% url 'fundraising:campaign_detail' campaign.pk %}" class="btn btn-outline-primary btn-sm rounded-pill">Quyên góp ngay</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="card border-0 shadow-sm p-4 text-center">
+                    <p class="text-muted mb-0">Hiện chưa có chiến dịch mới nào.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if has_chart_data %}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                const ctx = document.getElementById('donationChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line', 
+                    data: {
+                        labels: {{ chart_labels|safe }}, 
+                        datasets: [{
+                            label: 'Số tiền quyên góp (VNĐ)',
+                            data: {{ chart_data|safe }},
+                            borderColor: '#0d6efd',
+                            backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { callback: function(value) { return value.toLocaleString('vi-VN') + 'đ'; } }
+                            },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            });
+        </script>
+        {% endif %}
+    
+    {% endif %} {% elif profile.user_type == 'volunteer' %}
+        
+        <div class="row g-4 mb-5">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm h-100 bg-white overflow-hidden">
+                    <div class="row g-0 h-100">
+                        <div class="col-md-4 bg-primary text-white d-flex flex-column align-items-center justify-content-center p-4 text-center">
+                            <div class="position-relative mb-3">
+                                <img src="{{ profile.avatar.url|default:'https://via.placeholder.com/100' }}" class="rounded-circle border border-4 border-white shadow-sm" width="100" height="100" style="object-fit: cover;">
+                                <div class="position-absolute bottom-0 end-0 bg-warning rounded-circle p-2 shadow-sm border border-2 border-white">
+                                    <i class="{{ rank_icon }}"></i>
+                                </div>
+                            </div>
+                            <h5 class="fw-bold mb-1">{{ user.last_name|default:user.username }}</h5>
+                            <span class="badge bg-white text-primary rounded-pill px-3">{{ rank_title }}</span>
+                        </div>
+                        <div class="col-md-8 p-4 d-flex flex-column justify-content-center">
+                            <h5 class="fw-bold text-muted mb-3">Tiến độ thăng hạng</h5>
+                            <div class="d-flex justify-content-between mb-1 fw-bold">
+                                <span class="text-primary">{{ activity_points }} điểm</span>
+                                <span class="text-muted">Mục tiêu: {{ next_rank_target }}</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 10px;">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: {{ progress_percent }}%"></div>
+                            </div>
+                            <p class="small text-muted mb-0">Tham gia thêm sự kiện và bình luận tích cực để trở thành <strong>Đại sứ Nhân ái</strong>!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="row g-4 h-100">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm h-100 py-3 bg-success-subtle">
+                            <div class="card-body text-center">
+                                <div class="icon-square bg-white text-success rounded-circle p-3 mb-2 shadow-sm d-inline-block"><i class="fas fa-calendar-check fa-2x"></i></div>
+                                <h3 class="fw-bold text-success mb-0">{{ events_count }}</h3>
+                                <p class="text-muted fw-bold mb-0">Sự kiện đã tham gia</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                         <div class="card border-0 shadow-sm h-100 py-3 bg-warning-subtle">
+                            <div class="card-body text-center">
+                                <div class="icon-square bg-white text-warning rounded-circle p-3 mb-2 shadow-sm d-inline-block"><i class="fas fa-clock fa-2x"></i></div>
+                                <h3 class="fw-bold text-warning mb-0">{{ upcoming_missions.count }}</h3>
+                                <p class="text-muted fw-bold mb-0">Nhiệm vụ đang chờ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white py-3 border-0">
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-clipboard-list text-primary me-2"></i>Lịch trình của tôi</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if upcoming_missions %}
+                            <div class="list-group list-group-flush">
+                                {% for mission in upcoming_missions %}
+                                <div class="list-group-item px-4 py-3 border-light">
+                                    <div class="d-flex w-100 justify-content-between align-items-center">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary text-white rounded p-2 text-center me-3" style="min-width: 50px;">
+                                                <div class="small fw-bold">{{ mission.start_time|date:"T" }}</div>
+                                                <div class="h5 mb-0 fw-bold">{{ mission.start_time|date:"d" }}</div>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-1 fw-bold text-dark">{{ mission.title }}</h6>
+                                                <small class="text-muted"><i class="far fa-clock me-1"></i> {{ mission.start_time|date:"H:i" }}</small>
+                                            </div>
+                                        </div>
+                                        <a href="{% url 'community:event_detail' mission.pk %}" class="btn btn-sm btn-outline-primary rounded-pill">Chi tiết</a>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <p class="text-muted">Bạn đang rảnh rỗi. Hãy nhận thêm nhiệm vụ mới nhé!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold text-danger"><i class="fas fa-search-location me-2"></i>Tìm nhiệm vụ mới</h5>
+                        <a href="{% url 'community:event_list' %}" class="small text-decoration-none">Xem tất cả</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            {% for mission in available_missions %}
+                            <div class="col-12">
+                                <div class="card border shadow-none hover-card h-100">
+                                    <div class="card-body p-3">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <span class="badge bg-{{ mission.event_type|yesno:'info,success' }} mb-2">{{ mission.get_event_type_display }}</span>
+                                                <h6 class="fw-bold mb-1">{{ mission.title }}</h6>
+                                                <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i> {{ mission.location }}</small>
+                                            </div>
+                                            <div class="text-end">
+                                                <small class="text-muted d-block mb-2">{{ mission.start_time|date:"d/m/Y" }}</small>
+                                                <a href="{% url 'community:event_detail' mission.pk %}" class="btn btn-sm btn-primary rounded-pill px-3">Tham gia</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="text-center py-4 text-muted"><p>Hiện chưa có hoạt động tình nguyện mới.</p></div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-5">
+            <h5 class="fw-bold mb-3">Thảo luận sôi nổi</h5>
+            <div class="row g-3">
+                {% for post in community_news %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <img src="{{ post.author.profile.avatar.url|default:'https://via.placeholder.com/30' }}" class="rounded-circle me-2" width="30" height="30">
+                                <small class="text-muted">{{ post.author.username }}</small>
+                            </div>
+                            <h6 class="fw-bold"><a href="{% url 'community:post_detail' post.slug %}" class="text-decoration-none text-dark">{{ post.title }}</a></h6>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    {% endif %} {% if profile.user_type == 'family' and patient_profile %}
+    <div class="modal fade" id="newPostModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Tạo bài viết mới cho hành trình của bé {{ patient_profile.nickname }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form method="POST" action="{% url 'users:dashboard' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="submit_journal" value="1">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tiêu đề</label>
+                    {{ journal_form.title }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Nội dung cập nhật</label>
+                    {{ journal_form.content }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Đính kèm hình ảnh</label>
+                    {{ journal_form.photo }}
+                </div>
+                <div class="form-check mb-3">
+                    {{ journal_form.is_milestone }}
+                    <label class="form-check-label">Đánh dấu đây là một mốc quan trọng</label>
+                </div>
+                 <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Đăng bài</button>
+                </div>
+            </form>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-</div>
-{% endif %}
+    {% endif %}
+
 {% endblock %}
 
 
 {% block extra_scripts %}
-{# Kịch bản để tự động mở lại modal nếu có lỗi từ server #}
-{% if open_modal_on_load %}
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        var newPostModal = new bootstrap.Modal(document.getElementById('newPostModal'));
-        newPostModal.show();
-    });
-</script>
-{% endif %}
+    {% if open_modal_on_load %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var newPostModal = new bootstrap.Modal(document.getElementById('newPostModal'));
+            newPostModal.show();
+        });
+    </script>
+    {% endif %}
 {% endblock extra_scripts %}

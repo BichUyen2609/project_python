@@ -15,6 +15,7 @@ urlpatterns = [
     path('fundraising/', include('apps.fundraising.urls')), # Tương tự cho các app khác
     path('community/', include('apps.community.urls')), # URL cho app community
     path('knowledge/', include('apps.knowledge.urls')), # URL cho app knowledge
+    path('notifications/', include('apps.notifications.urls')), # URL cho app notifications
 ]
 
 

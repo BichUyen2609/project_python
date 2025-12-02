@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %} {% block title %}Cài đặt tài khoản{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %} ?v=1.1">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h4 class="fw-bold mb-0 text-brand-teal">Cài đặt tài khoản</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        
+                        <div class="settings-avatar-wrapper">
+                            <img src="{{ user.profile.avatar.url }}" class="settings-avatar-img mb-3">
+                        </div>
+
+                        <h5 class="fw-bold">{{ user.username }}</h5>
+                        <span class="badge badge-role">{{ user.profile.get_user_type_display }}</span>
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <h6 class="text-muted text-uppercase small fw-bold mb-3 border-bottom pb-2">Thông tin cá nhân</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Họ đệm</label>
+                                {{ u_form.first_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Tên</label>
+                                {{ u_form.last_name }}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Email</label>
+                            {{ u_form.email }}
+                            <div class="form-text">Không thể thay đổi email đăng nhập.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Số điện thoại</label>
+                            {{ p_form.phone_number }}
+                        </div>
+
+                        <h6 class="text-muted text-uppercase small fw-bold mb-3 mt-4 border-bottom pb-2">Hình ảnh</h6>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Thay đổi ảnh đại diện</label>
+                            {{ p_form.avatar }}
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'users:dashboard' %}" class="btn btn-light">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-primary fw-bold px-4">Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

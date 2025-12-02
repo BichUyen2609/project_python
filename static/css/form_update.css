@@ -1,7 +1,7 @@
 /* static/css/form_update.css */
 
 /* =================================================================== */
-/* 1. SETUP
+/* 1. SETUP: VARIABLES & FONT
 /* =================================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap');
 
@@ -16,14 +16,15 @@
     --border-color: #cfd8dc;
     --radius-card: 24px;
     --radius-input: 12px;
+    --radius-pill: 50px; /* Thêm biến này */
     --shadow: 0 15px 35px rgba(0, 137, 123, 0.08);
 }
 
 body {
-    font-family: 'Quicksand', sans-serif;
-    background-color: var(--secondary-bg);
-    background-image: url("https://www.transparenttextures.com/patterns/snow.png");
-    color: var(--text-main);
+    font-family: 'Quicksand', sans-serif !important;
+    background-color: var(--secondary-bg) !important;
+    background-image: url("https://www.transparenttextures.com/patterns/snow.png") !important;
+    color: var(--text-main) !important;
 }
 
 /* =================================================================== */
@@ -44,49 +45,90 @@ body {
     background: linear-gradient(90deg, var(--primary), #4db6ac);
 }
 
+.form-header {
+    margin-bottom: 2.5rem !important;
+}
+
 .header-icon {
     width: 60px; height: 60px;
     background: var(--primary-light); color: var(--primary);
     border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    font-size: 1.5rem; margin: 0 auto 1rem;
+    font-size: 1.6rem; margin: 0 auto 1rem;
+    box-shadow: 0 4px 10px rgba(0, 137, 123, 0.1);
 }
 
-.form-title { font-family: 'Playfair Display', serif; color: var(--primary); font-weight: 700; }
+.form-title { 
+    font-family: 'Playfair Display', serif; 
+    color: var(--primary) !important; 
+    font-weight: 700 !important; 
+    font-size: 2rem !important;
+}
 
 /* =================================================================== */
-/* 3. FORM ELEMENTS
+/* 3. FORM ELEMENTS & FLOATING LABELS (UPGRADED)
 /* =================================================================== */
 .section-label {
-    color: var(--primary); font-weight: 700; margin-bottom: 1.5rem;
-    border-bottom: 2px solid var(--primary-light); padding-bottom: 0.5rem;
+    color: var(--primary) !important; 
+    font-weight: 700 !important; 
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--primary-light); 
+    padding-bottom: 0.5rem;
     display: inline-block;
+    font-size: 1.2rem;
 }
 
 .form-control, .form-select {
-    border-radius: var(--radius-input);
-    border: 1px solid var(--border-color);
-    padding: 0.8rem 1rem;
-    background-color: #fafafa; transition: 0.3s;
+    /* Base style */
+    border-radius: var(--radius-input) !important;
+    border: 1px solid var(--border-color) !important;
+    padding: 0.8rem 1rem !important;
+    background-color: #fafafa !important; 
+    transition: 0.3s;
+    font-size: 1rem !important; /* Đảm bảo chữ to */
+    color: var(--text-main) !important;
+    height: auto !important; /* Quan trọng cho select/textarea */
+}
+
+/* Fix chiều cao cho input trong form-floating */
+.custom-floating .form-control {
+    height: calc(3.5rem + 2px) !important; /* Chuẩn chiều cao Floating Label */
+    padding: 1rem 1rem !important;
+}
+.custom-floating .form-select {
+    height: calc(3.5rem + 2px) !important;
+    padding: 0.6rem 1rem !important;
+}
+.custom-floating label {
+    padding: 1rem 1rem !important;
+    color: var(--text-muted) !important;
 }
 
 .form-control:focus, .form-select:focus {
-    background-color: var(--white); border-color: var(--primary);
-    box-shadow: 0 0 0 4px rgba(0, 137, 123, 0.1);
+    background-color: var(--white) !important; 
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 4px rgba(0, 137, 123, 0.1) !important;
 }
 
-textarea.form-control { min-height: 120px; }
+textarea.form-control { min-height: 140px !important; }
 
-/* Custom Floating Label */
+/* Custom Floating Label Focus Color */
 .custom-floating > .form-control:focus ~ label,
-.custom-floating > .form-control:not(:placeholder-shown) ~ label {
-    color: var(--primary); font-weight: 600;
-    transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+.custom-floating > .form-control:not(:placeholder-shown) ~ label,
+.custom-floating > .form-select ~ label {
+    color: var(--primary) !important; 
+    font-weight: 600 !important;
+    transform: scale(0.85) translateY(-0.85rem) translateX(0.15rem);
+}
+
+.form-text {
+    font-size: 0.85rem;
+    color: var(--text-muted) !important;
 }
 
 .dashed-line { border-top: 2px dashed #e0e0e0; margin: 3rem 0; opacity: 1; }
 
 /* =================================================================== */
-/* 4. CUSTOM FILE UPLOAD (FIX LỖI HIỂN THỊ DJANGO)
+/* 4. CUSTOM FILE UPLOAD (IMAGE INPUT)
 /* =================================================================== */
 .current-image-wrapper {
     position: relative; width: 150px; height: 150px; margin: 0 auto;
@@ -94,15 +136,16 @@ textarea.form-control { min-height: 120px; }
 
 .img-preview, .img-placeholder {
     width: 100%; height: 100%;
-    border-radius: 50%; object-fit: cover;
-    border: 5px solid var(--white);
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    border-radius: 50% !important; 
+    object-fit: cover;
+    border: 5px solid var(--white) !important;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1) !important;
 }
 
 .img-placeholder {
-    background-color: var(--primary-light);
+    background-color: var(--primary-light) !important;
     display: flex; align-items: center; justify-content: center;
-    color: var(--primary); font-size: 2rem;
+    color: var(--primary) !important; font-size: 2rem;
 }
 
 /* Wrapper chứa nút và input */
@@ -115,38 +158,34 @@ textarea.form-control { min-height: 120px; }
 /* Nút hiển thị (Visual) */
 .btn-upload-visual {
     width: 100%; height: 100%;
-    background-color: var(--primary); color: white;
+    background-color: var(--primary) !important; color: white !important;
     border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-    border: 3px solid white;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2) !important;
+    border: 3px solid white !important;
     transition: 0.3s;
 }
 
 .upload-btn-wrapper:hover .btn-upload-visual {
-    background-color: var(--primary-hover); transform: scale(1.1);
+    background-color: var(--primary-hover) !important; 
+    transform: scale(1.1);
 }
 
-/* --- [KEY FIX] LỚP PHỦ TÀNG HÌNH --- */
-/* Ẩn toàn bộ text/link mặc định của Django, chỉ giữ chức năng click */
+/* FIX: Ẩn toàn bộ text/link mặc định của Django FileInput */
 .django-input-overlay {
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
-    opacity: 0; /* Làm trong suốt */
+    opacity: 0; 
     cursor: pointer;
     overflow: hidden;
     z-index: 10;
 }
-
-/* Đảm bảo input bên trong (dù Django render thế nào) cũng lấp đầy nút */
 .django-input-overlay input[type="file"] {
     position: absolute; top: 0; left: 0;
-    width: 300px; height: 300px; /* Phóng to để chắc chắn bắt được click */
+    width: 300px; height: 300px;
     cursor: pointer;
-    font-size: 100px; /* Hack cũ để nút to ra */
+    font-size: 100px; 
 }
-
-/* Ẩn các thành phần thừa của Django widget mặc định */
 .django-input-overlay a, 
 .django-input-overlay label,
 .django-input-overlay span {
@@ -154,18 +193,33 @@ textarea.form-control { min-height: 120px; }
 }
 
 /* =================================================================== */
-/* 5. BUTTONS
+/* 5. BUTTONS (3D DREAM SHADOW ENFORCED)
 /* =================================================================== */
 .btn-primary {
-    background-color: var(--primary); border: none; font-weight: 600;
-    transition: all 0.3s;
+    /* Kế thừa style 3D từ dashboard.css hoặc tự định nghĩa lại cho an toàn */
+    background-color: var(--primary) !important; 
+    border: none !important; 
+    font-weight: 700 !important;
+    border-radius: var(--radius-pill) !important;
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 4px 0 var(--primary-dark) !important; 
+    margin-bottom: 4px;
+    color: #fff !important;
 }
 .btn-primary:hover {
-    background-color: var(--primary-hover); transform: translateY(-3px);
-    box-shadow: 0 10px 20px rgba(0, 137, 123, 0.2);
+    background-color: var(--primary-hover) !important; 
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--primary-dark) !important;
 }
-
-/* Responsive */
-@media (max-width: 768px) {
-    .form-card { padding: 2rem; }
+.btn-primary:active {
+    transform: translateY(4px) !important; 
+    box-shadow: none !important;
+}
+/* Style cho nút Hủy (Quay lại) */
+.btn-link {
+    color: var(--text-muted) !important;
+    font-weight: 600 !important;
+}
+.btn-link:hover {
+    color: var(--primary) !important;
 }

@@ -5,19 +5,42 @@
 <div class="container py-4">
     <div class="row justify-content-center">
         <div class="col-lg-8">
+            
             <div class="card shadow-sm mb-4">
                 <div class="card-body p-4">
                     <div class="d-flex justify-content-between align-items-start mb-3">
                         <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center fw-bold fs-5" style="width: 50px; height: 50px;">
-                                {{ post.author.username|slice:":1"|upper }}
+                            
+                            {% with author=post.author %}
+                            <div class="position-relative">
+                                {% if author.profile.avatar %}
+                                    <img src="{{ author.profile.avatar.url }}" class="rounded-circle shadow-sm" style="width: 50px; height: 50px; object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center fw-bold fs-5" style="width: 50px; height: 50px;">
+                                        {{ author.username|slice:":1"|upper }}
+                                    </div>
+                                {% endif %}
+                                
+                                {% if author.profile.user_type == 'expert' %}
+                                    <span class="position-absolute bottom-0 end-0 bg-white rounded-circle p-1 shadow-sm" style="width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-user-md text-primary" style="font-size: 12px;"></i>
+                                    </span>
+                                {% endif %}
                             </div>
+
                             <div class="ms-3">
-                                <h5 class="mb-0 fw-bold">{{ post.author.username }}</h5>
+                                <h5 class="mb-0 fw-bold d-flex align-items-center">
+                                    {{ author.username }}
+                                    {% if author.profile.user_type == 'expert' %}
+                                        <i class="fas fa-check-circle text-primary ms-1" title="Chuyên gia y tế đã xác thực"></i>
+                                        <span class="badge bg-primary-subtle text-primary ms-2 rounded-pill" style="font-size: 0.7rem;">Chuyên gia</span>
+                                    {% endif %}
+                                </h5>
                                 <small class="text-muted">
-    {{ post.created_at|date:"d/m/Y" }} lúc {{ post.created_at|date:"H:i" }}
-</small>
+                                    {{ post.created_at|date:"d/m/Y" }} lúc {{ post.created_at|date:"H:i" }}
+                                </small>
                             </div>
+                            {% endwith %}
                         </div>
                         
                         {% if user.is_authenticated and user != post.author %}
@@ -68,15 +91,31 @@
                     {% for comment in comments %}
                         <div class="d-flex mb-3">
                             <div class="flex-shrink-0">
-                                <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center small" style="width: 32px; height: 32px;">
-                                    {{ comment.author.username|slice:":1"|upper }}
+                                {% with commenter=comment.author %}
+                                <div class="position-relative">
+                                    {% if commenter.profile.avatar %}
+                                        <img src="{{ commenter.profile.avatar.url }}" class="rounded-circle shadow-sm" style="width: 32px; height: 32px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center small" style="width: 32px; height: 32px;">
+                                            {{ commenter.username|slice:":1"|upper }}
+                                        </div>
+                                    {% endif %}
                                 </div>
+                                {% endwith %}
                             </div>
+
                             <div class="ms-2 flex-grow-1">
-                                <div class="bg-light p-3 rounded-3">
-                                    <div class="fw-bold">{{ comment.author.username }}</div>
+                                <div class="bg-light p-3 rounded-3 {% if comment.author.profile.user_type == 'expert' %}border border-primary bg-primary-subtle{% endif %}">
+                                    <div class="fw-bold d-flex align-items-center">
+                                        {{ comment.author.username }}
+                                        {% if comment.author.profile.user_type == 'expert' %}
+                                            <i class="fas fa-check-circle text-primary ms-1 small"></i>
+                                            <span class="badge bg-primary text-white ms-2" style="font-size: 0.6rem;">Chuyên gia</span>
+                                        {% endif %}
+                                    </div>
                                     <div class="text-dark">{{ comment.content|linebreaksbr }}</div>
                                 </div>
+
                                 <div class="d-flex align-items-center mt-1 ms-1">
                                     <small class="text-muted me-3">{{ comment.created_at|naturaltime }}</small>
                                     <a href="#" class="text-decoration-none small fw-bold text-secondary" onclick="toggleReplyForm('reply-form-{{ comment.id }}'); return false;">Trả lời</a>
@@ -94,13 +133,25 @@
                                 {% for reply in comment.replies.all %}
                                     <div class="d-flex mt-3">
                                         <div class="flex-shrink-0">
-                                            <div class="rounded-circle bg-light border text-secondary d-flex justify-content-center align-items-center small" style="width: 28px; height: 28px;">
-                                                {{ reply.author.username|slice:":1"|upper }}
-                                            </div>
+                                            {% with replier=reply.author %}
+                                                {% if replier.profile.avatar %}
+                                                    <img src="{{ replier.profile.avatar.url }}" class="rounded-circle shadow-sm" style="width: 28px; height: 28px; object-fit: cover;">
+                                                {% else %}
+                                                    <div class="rounded-circle bg-light border text-secondary d-flex justify-content-center align-items-center small" style="width: 28px; height: 28px;">
+                                                        {{ replier.username|slice:":1"|upper }}
+                                                    </div>
+                                                {% endif %}
+                                            {% endwith %}
                                         </div>
-                                        <div class="ms-2">
-                                            <div class="bg-white border p-2 rounded-3">
-                                                <span class="fw-bold small">{{ reply.author.username }}</span>
+                                        
+                                        <div class="ms-2 flex-grow-1">
+                                            <div class="bg-white border p-2 rounded-3 {% if reply.author.profile.user_type == 'expert' %}border-primary bg-primary-subtle{% endif %}">
+                                                <span class="fw-bold small">
+                                                    {{ reply.author.username }}
+                                                    {% if reply.author.profile.user_type == 'expert' %}
+                                                        <i class="fas fa-check-circle text-primary ms-1" style="font-size: 10px;"></i>
+                                                    {% endif %}
+                                                </span>
                                                 <span class="text-dark small ms-1">{{ reply.content }}</span>
                                             </div>
                                             <small class="text-muted ms-1">{{ reply.created_at|naturaltime }}</small>

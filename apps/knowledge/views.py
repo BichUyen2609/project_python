@@ -1,7 +1,12 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q, Count
+from django.db.models import Sum
 from django.core.paginator import Paginator
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from .models import KnowledgeCategory, KnowledgeArticle, KnowledgeVideo, QuickLink
+
+from .forms import KnowledgeArticleForm
 
 def knowledge_dashboard(request):
     """
@@ -145,3 +150,105 @@ def video_detail(request, slug):
         'other_videos': other_videos
     }
     return render(request, 'knowledge/video_detail.html', context)
+@login_required
+def create_article(request):
+    """
+    Chức năng: Chuyên gia/Admin đăng bài viết mới.
+    LOGIC: CHỈ CHO PHÉP ĐĂNG NẾU TRẠNG THÁI PROFILE LÀ 'VERIFIED'
+    """
+    user = request.user
+    profile = user.profile
+    
+    # 1. Kiểm tra quyền hạn cơ bản (Expert/Staff)
+    is_authorized_type = (profile.user_type == 'expert' or user.is_staff)
+    
+    # 2. Kiểm tra trạng thái xác thực (Chỉ cho phép nếu Verified)
+    is_verified = (profile.verification_status == 'verified' or user.is_staff)
+
+    if not is_authorized_type:
+        messages.error(request, "Bạn không có quyền đăng bài viết kiến thức.")
+        return redirect('knowledge:dashboard')
+    
+    if is_authorized_type and not is_verified:
+        # Nếu là Expert, nhưng chưa được xác thực
+        messages.warning(request, "Bạn cần hoàn tất hồ sơ và được Admin xác thực để có quyền xuất bản.")
+        return redirect('users:dashboard') # Chuyển về Dashboard để gửi hồ sơ
+
+    # 3. Xử lý Form (Chỉ chạy nếu đủ quyền)
+    if request.method == 'POST':
+        form = KnowledgeArticleForm(request.POST, request.FILES)
+        if form.is_valid():
+            article = form.save(commit=False)
+            article.author = user
+            article.status = 'published' # Đã verified, nên publish luôn
+            article.save()
+            messages.success(request, "Đã đăng bài viết thành công!")
+            return redirect('knowledge:article_detail', slug=article.slug)
+    else:
+        form = KnowledgeArticleForm()
+
+    return render(request, 'knowledge/create_article.html', {'form': form})
+
+# -----------------------------------------------------
+# [NEW] View quản lý bài viết của riêng Bác sĩ
+# -----------------------------------------------------
+@login_required
+def manage_articles(request):
+    """
+    Trang quản lý các bài viết đã đăng/đang nháp của tác giả (Expert/Staff).
+    """
+    user = request.user
+    if user.profile.user_type not in ['expert', 'admin'] and not user.is_staff:
+        return redirect('knowledge:dashboard')
+
+    articles = user.knowledge_articles.all().order_by('-created_at')
+    
+    context = {
+        'articles': articles,
+        'draft_count': articles.filter(status='draft').count(),
+        'published_count': articles.filter(status='published').count(),
+        'total_views': articles.aggregate(Sum('views'))['views__sum'] or 0,
+    }
+    return render(request, 'knowledge/manage_articles.html', context)
+
+@login_required
+def edit_article(request, slug):
+    article = get_object_or_404(KnowledgeArticle, slug=slug)
+
+    # Kiểm tra quyền: Chỉ tác giả mới được sửa
+    if article.author != request.user:
+        messages.error(request, "Bạn không có quyền chỉnh sửa bài viết này.")
+        return redirect('knowledge:dashboard')
+
+    if request.method == 'POST':
+        form = KnowledgeArticleForm(request.POST, request.FILES, instance=article)
+        if form.is_valid():
+            # Nếu sửa bài, có thể muốn set lại trạng thái là draft để review lại? 
+            # Hoặc giữ nguyên. Ở đây mình giữ nguyên trạng thái cũ.
+            form.save()
+            messages.success(request, "Cập nhật bài viết thành công!")
+            return redirect('knowledge:article_detail', slug=article.slug)
+    else:
+        form = KnowledgeArticleForm(instance=article)
+
+    return render(request, 'knowledge/edit_article.html', {
+        'form': form, 
+        'article': article
+    })
+
+# 2. VIEW XÓA BÀI VIẾT
+@login_required
+def delete_article(request, slug):
+    article = get_object_or_404(KnowledgeArticle, slug=slug)
+
+    # Kiểm tra quyền
+    if article.author != request.user:
+        messages.error(request, "Bạn không có quyền xóa bài viết này.")
+        return redirect('knowledge:dashboard')
+
+    if request.method == 'POST':
+        article.delete()
+        messages.success(request, "Đã xóa bài viết.")
+        return redirect('users:dashboard') # Xóa xong quay về dashboard
+
+    return render(request, 'knowledge/article_confirm_delete.html', {'article': article})

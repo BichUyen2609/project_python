@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Hồ sơ của {{ target_user.last_name|default:target_user.username }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-4 mb-4">
+            <div class="card card-profile border-0 shadow-sm text-center p-4 h-100">
+                <div class="card-body">
+                    <div class="profile-avatar-container position-relative d-inline-block mb-3">
+                        <img src="{{ user_profile.avatar.url|default:'https://via.placeholder.com/150' }}" 
+                             class="profile-avatar rounded-circle border border-4 border-white shadow-sm" 
+                             style="width: 150px; height: 150px; object-fit: cover;">
+                        
+                        <span class="badge-role-floating position-absolute bottom-0 end-0 badge rounded-pill 
+                            {% if user_profile.user_type == 'expert' %}bg-primary
+                            {% elif user_profile.user_type == 'donor' %}bg-warning
+                            {% elif user_profile.user_type == 'volunteer' %}bg-success
+                            {% else %}bg-info{% endif %} 
+                            border border-2 border-white shadow-sm px-3 py-2">
+                            {{ user_profile.get_user_type_display }}
+                        </span>
+                    </div>
+
+                    <h4 class="profile-name fw-bold mb-1">{{ target_user.last_name }} {{ target_user.first_name }}</h4>
+                    <p class="profile-handle text-muted mb-3">@{{ target_user.username }}</p>
+
+                    {% if request.user != target_user %}
+                        {% if is_following %}
+                            <a href="{% url 'community:toggle_follow' target_user.username %}" class="btn btn-outline-secondary rounded-pill px-4 fw-bold w-100">
+                                <i class="fas fa-check me-1"></i> Đang theo dõi
+                            </a>
+                        {% else %}
+                            <a href="{% url 'community:toggle_follow' target_user.username %}" class="btn btn-primary rounded-pill px-4 fw-bold w-100">
+                                <i class="fas fa-user-plus me-1"></i> Theo dõi
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'users:settings' %}" class="btn btn-light rounded-pill px-4 w-100">
+                            <i class="fas fa-cog me-1"></i> Chỉnh sửa hồ sơ
+                        </a>
+                    {% endif %}
+
+                    <hr class="my-4 border-light">
+
+                    <div class="row text-center">
+                        <div class="col-4 profile-stats-col">
+                            <h5 class="fw-bold mb-0">{{ stats.posts_count }}</h5>
+                            <small class="text-muted">Bài viết</small>
+                        </div>
+                        <div class="col-4 profile-stats-col border-start-end">
+                            <h5 class="fw-bold mb-0">{{ stats.followers_count }}</h5>
+                            <small class="text-muted">Followers</small>
+                        </div>
+                        <div class="col-4 profile-stats-col">
+                            <h5 class="fw-bold mb-0">{{ stats.following_count }}</h5>
+                            <small class="text-muted">Following</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header activity-card-header bg-white py-3 border-bottom">
+                    <h5 class="fw-bold mb-0 text-brand-teal"><i class="fas fa-history text-primary me-2"></i>Hoạt động gần đây</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_posts %}
+                        <div class="list-group list-group-flush">
+                            {% for post in recent_posts %}
+                            <div class="list-group-item activity-item p-4">
+                                <div class="d-flex w-100 justify-content-between mb-2">
+                                    <h6 class="activity-title mb-1 fw-bold">
+                                        <a href="{% url 'community:post_detail' post.slug %}" class="text-decoration-none">{{ post.title }}</a>
+                                    </h6>
+                                    <small class="text-muted" style="font-size: 0.8rem;">{{ post.created_at|date:"d/m/Y" }}</small>
+                                </div>
+                                <p class="mb-2 text-muted small" style="line-height: 1.5;">
+                                    {{ post.summary|default:post.content|striptags|truncatewords:30 }}
+                                </p>
+                                <div class="activity-meta small text-primary opacity-75">
+                                    <span class="me-3"><i class="far fa-heart me-1"></i> {{ post.total_likes }} thích</span>
+                                    <span><i class="far fa-comment me-1"></i> {{ post.total_comments }} bình luận</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-ghost fa-3x mb-3 opacity-25"></i>
+                            <p>Người dùng này chưa có bài viết công khai nào.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

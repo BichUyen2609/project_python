@@ -1,4 +1,3 @@
-<!-- site1/templates/base.html -->
 {% load static %}
 <!doctype html>
 <html lang="vi">
@@ -14,7 +13,7 @@
     
     <link rel="stylesheet" href="{% static 'css/custom.css' %}?v=1.1">
     
-    <link rel="stylesheet" href="{% static 'css/dashboard.css' %} ?v=1.0">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=1.2">
 
     {% block extra_head %}
     {% endblock extra_head %}
@@ -31,36 +30,106 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 
-<ul class="navbar-nav mx-auto">
-    <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'core:home'%}">
-            <i class="fas fa-home me-1"></i> Trang chủ
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.url_name == 'journey_list' %}active{% endif %}" href="{% url 'journeys:journey_list' %}">
-            <i class="far fa-heart me-1"></i> Hành trình
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'community:dashboard' %}">
-            <i class="fas fa-users me-1"></i> Cộng đồng
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" href="{% url 'fundraising:campaign_list' %}">
-            <i class="fas fa-hand-holding-dollar me-1"></i> Gây quỹ
-        </a>
-    </li>
-    <li class="nav-item">
-    <a class="nav-link {% if request.resolver_match.app_name == 'knowledge' %}active{% endif %}" href="{% url 'knowledge:dashboard' %}">
-        <i class="fas fa-book-medical me-1"></i>Kiến thức
-    </a>
-    </li>
-</ul>
-                <ul class="navbar-nav align-items-center">
-                    <li class="nav-item"><a href="#" class="nav-link"><i class="far fa-bell"></i></a></li> 
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'core:home'%}">
+                            <i class="fas fa-home me-1"></i> Trang chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'journey_list' %}active{% endif %}" href="{% url 'journeys:journey_list' %}">
+                            <i class="far fa-heart me-1"></i> Hành trình
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'community:dashboard' %}">
+                            <i class="fas fa-users me-1"></i> Cộng đồng
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'fundraising:campaign_list' %}">
+                            <i class="fas fa-hand-holding-dollar me-1"></i> Gây quỹ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.app_name == 'knowledge' %}active{% endif %}" href="{% url 'knowledge:dashboard' %}">
+                        <i class="fas fa-book-medical me-1"></i>Kiến thức
+                    </a>
+                    </li>
+                </ul>
 
+                <ul class="navbar-nav align-items-center">
+                    
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown me-3">
+                            <a class="nav-link position-relative" href="#" id="notiDrop" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="far fa-bell fa-lg"></i>
+                                
+                                {% if notification_count > 0 %}
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger shadow-sm" style="font-size: 0.55rem; border: 2px solid #fff;">
+                                        {{ notification_count }}
+                                    </span>
+                                {% endif %}
+                            </a>
+
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-2" aria-labelledby="notiDrop" style="width: 360px; max-height: 500px; overflow-y: auto; border-radius: 15px;">
+                                <li class="d-flex justify-content-between align-items-center px-3 py-3 border-bottom bg-white sticky-top">
+                                    <span class="fw-bold text-dark">Thông báo</span>
+                                    <a href="{% url 'notifications:mark_all_read' %}" class="small text-muted text-decoration-none hover-underline">Đánh dấu đã đọc hết</a>
+                                </li>
+
+                                {% for notify in popup_notifications %}
+                                <li>
+                                    <a class="dropdown-item p-3 border-bottom {% if not notify.is_read %}bg-light{% else %}bg-white{% endif %}" href="{% url 'notifications:mark_read' notify.pk %}" style="white-space: normal;">
+                                        <div class="d-flex align-items-start">
+                                            <div class="me-3 position-relative flex-shrink-0">
+                                                {% if notify.sender %}
+                                                    <img src="{{ notify.sender.profile.avatar.url|default:'https://via.placeholder.com/40' }}" class="rounded-circle border border-1 border-light shadow-sm" width="45" height="45" style="object-fit: cover;">
+                                                    
+                                                    <span class="position-absolute bottom-0 end-0 badge rounded-pill bg-white border border-white p-0 shadow-sm" style="width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;">
+                                                        {% if notify.notification_type == 'comment' %}
+                                                            <i class="fas fa-comment-dots fa-xs text-info" style="font-size: 10px;"></i>
+                                                        {% elif notify.notification_type == 'like' %}
+                                                            <i class="fas fa-heart fa-xs text-danger" style="font-size: 10px;"></i>
+                                                        {% elif notify.notification_type == 'follow' %}
+                                                            <i class="fas fa-user-plus fa-xs text-success" style="font-size: 10px;"></i>
+                                                        {% else %}
+                                                            <i class="fas fa-bell fa-xs text-warning" style="font-size: 10px;"></i>
+                                                        {% endif %}
+                                                    </span>
+                                                {% else %}
+                                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center border" style="width: 45px; height: 45px;">
+                                                        <i class="fas fa-bullhorn text-secondary"></i>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+
+                                            <div class="flex-grow-1">
+                                                <p class="mb-1 text-dark" style="font-size: 0.9rem; line-height: 1.4;">
+                                                    <span class="fw-bold">{{ notify.title }}</span>
+                                                    <br>
+                                                    <span class="text-muted small">{{ notify.message|truncatechars:60 }}</span>
+                                                </p>
+                                                <small class="text-muted fw-bold" style="font-size: 0.75rem;">{{ notify.created_at|timesince }} trước</small>
+                                            </div>
+                                            
+                                            {% if not notify.is_read %}
+                                                <div class="ms-2 mt-2"><span class="badge bg-primary rounded-circle p-1"> </span></div>
+                                            {% endif %}
+                                        </div>
+                                    </a>
+                                </li>
+                                {% empty %}
+                                <li class="text-center p-5 text-muted">
+                                    <div class="mb-3 opacity-50">
+                                        <i class="far fa-bell-slash fa-3x"></i>
+                                    </div>
+                                    <p class="mb-0 small fw-bold">Chưa có thông báo nào mới.</p>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </li>
+                    {% endif %}
                     {% if user.is_authenticated %}
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -71,7 +140,12 @@
                                  {% if user.is_staff %}
                                      <li><a class="dropdown-item" href="/admin/" target="_blank"><i class="fas fa-user-shield fa-fw me-2"></i>Trang Quản trị</a></li>
                                  {% endif %}
-                                 <li><a class="dropdown-item" href="#"><i class="fas fa-cog fa-fw me-2"></i>Cài đặt tài khoản</a></li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'users:settings' %}">
+                                        <i class="fas fa-cog fa-fw me-2"></i>Cài đặt tài khoản
+                                    </a>
+                                </li>
+
                                  <li><hr class="dropdown-divider"></li>
                                  <li>
                                      <form action="{% url 'users:logout' %}" method="post" class="d-inline">
