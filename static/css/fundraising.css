@@ -1,7 +1,7 @@
 /* static/css/fundraising.css */
 
 /* =================================================================== */
-/* 1. SETUP: VARIABLES & FONT (ĐỒNG BỘ THEME CỔ TÍCH)
+/* 1. SETUP: VARIABLES & FONT (GIỮ NGUYÊN)
 /* =================================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&family=Patrick+Hand&display=swap');
 
@@ -20,7 +20,7 @@
     --text-body: #546e7a;
     
     /* UI Elements */
-    --radius-card: 24px;
+    --radius-card: 25px;            /* Bo góc lớn 25px cho đồng bộ */
     --radius-pill: 50px;
     --shadow-soft: 0 10px 40px -5px rgba(0, 137, 123, 0.08);
     --shadow-hover: 0 20px 50px -10px rgba(0, 137, 123, 0.15);
@@ -36,41 +36,64 @@ body {
 h1, h2, h3, h4, h5 { color: var(--primary-color); font-weight: 700; }
 .display-4, .display-5, .display-6 { font-family: 'Playfair Display', serif; color: var(--text-dark); }
 
+h3 {
+    color:#eceff1 !important
+}
+
 /* --- Global Utilities --- */
 .text-teal { color: var(--primary-color) !important; }
 .bg-soft-mint { background-color: var(--primary-light) !important; }
 
 /* Buttons Style */
+.btn {
+    border-radius: var(--radius-pill); 
+    font-weight: 700;
+    transition: all 0.3s; 
+    padding: 0.8rem 1.5rem; /* Cập nhật padding theo mẫu */
+}
+
+/* 1. Nút Teal (Primary) */
 .btn-teal {
     background-color: var(--primary-color);
-    color: white; border: none;
-    padding: 10px 30px; border-radius: var(--radius-pill);
-    font-weight: 700; letter-spacing: 0.5px;
-    box-shadow: 0 4px 15px rgba(0, 137, 123, 0.25);
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    border: none;
+    color: white;
+    /* Shadow theo mẫu Hero */
+    box-shadow: 0 4px 15px rgba(0, 137, 123, 0.3);
 }
 
 .btn-teal:hover {
-    background-color: var(--primary-hover); color: white;
     transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(0, 137, 123, 0.35);
+    background-color: var(--primary-hover);
+    /* Shadow đậm hơn khi hover */
+    box-shadow: 0 8px 20px rgba(0, 137, 123, 0.4);
+    color: white;
 }
 
+/* 2. Nút Outline (Secondary) */
+/* Cập nhật theo style: Viền xám nhạt -> Hover thành Teal */
 .btn-outline-teal {
-    border: 2px solid var(--primary-color);
-    color: var(--primary-color);
-    border-radius: var(--radius-pill);
-    font-weight: 700; padding: 8px 25px;
-    background: transparent; transition: 0.3s;
+    /* Mặc định: Viền xám - Chữ xám - Nền trong suốt */
+    border: 2px solid #cfd8dc; 
+    color: var(--text-body); 
+    background: transparent;
+    
+    /* Các thuộc tính chung */
+    font-weight: 700;
+    padding: 0.8rem 1.5rem;
+    border-radius: 50px; /* Bo tròn viên thuốc */
+    transition: all 0.3s ease;
 }
 
+/* Hiệu ứng khi di chuột (Hover): Chuyển sang màu Teal */
 .btn-outline-teal:hover {
-    background-color: var(--primary-color); color: white;
-    box-shadow: 0 5px 15px rgba(0, 137, 123, 0.2);
+    background: white;
+    color: var(--primary-color);        /* Chữ chuyển xanh */
+    border-color: var(--primary-color); /* Viền chuyển xanh */
+    box-shadow: 0 4px 10px rgba(0, 137, 123, 0.15); /* Thêm bóng nhẹ cho đẹp */
 }
 
 /* =================================================================== */
-/* 2. HEADER SECTION: DREAMY HERO
+/* 2. HEADER SECTION: ĐỒNG BỘ STYLE JOURNEY (BLOB ICON)
 /* =================================================================== */
 .header-section {
     position: relative;
@@ -78,7 +101,7 @@ h1, h2, h3, h4, h5 { color: var(--primary-color); font-weight: 700; }
     padding: 6rem 0 5rem;
     text-align: center;
     overflow: hidden;
-    margin-bottom: 3rem;
+    margin-bottom: 0rem;
 }
 
 /* Mây trôi (Pseudo-elements) */
@@ -92,15 +115,18 @@ h1, h2, h3, h4, h5 { color: var(--primary-color); font-weight: 700; }
 
 .header-section .container { position: relative; z-index: 1; }
 
+/* NÂNG CẤP: Icon hình Blob thay vì tròn đơn điệu */
 .icon-circle-lg {
-    width: 90px; height: 90px;
-    background: white; color: var(--primary-pop);
-    border-radius: 50%;
+    width: 80px; height: 80px; /* Nhỏ lại một chút cho tinh tế */
+    background: white; 
+    color: var(--primary-pop);
+    /* Tạo hình dáng tự nhiên (Blob) giống Journey */
+    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; 
     display: flex; align-items: center; justify-content: center;
     margin: 0 auto 1.5rem;
-    font-size: 2.5rem;
-    box-shadow: 0 10px 30px rgba(0, 137, 123, 0.15);
-    animation: float 4s ease-in-out infinite;
+    font-size: 2.2rem;
+    box-shadow: 0 10px 25px rgba(0, 137, 123, 0.1);
+    animation: float 4s ease-in-out infinite, blobPulse 3s ease-in-out infinite;
 }
 
 @keyframes float {
@@ -108,13 +134,19 @@ h1, h2, h3, h4, h5 { color: var(--primary-color); font-weight: 700; }
     50% { transform: translateY(-10px); }
 }
 
+@keyframes blobPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
 /* =================================================================== */
-/* 3. STATS CARDS: FLOATING BUBBLES
+/* 3. STATS CARDS: NÂNG CẤP (ICON NHỎ HƠN, CARD MỀM HƠN)
 /* =================================================================== */
 .stat-card {
     background: white;
     border-radius: var(--radius-card);
-    border: 1px solid rgba(255,255,255,0.8);
+    /* Viền xanh nhạt thay vì trắng mờ -> rõ nét và sạch hơn */
+    border: 1px solid var(--primary-light); 
     box-shadow: var(--shadow-soft);
     transition: all 0.3s ease;
     height: 100%; padding: 2rem 1.5rem;
@@ -124,17 +156,18 @@ h1, h2, h3, h4, h5 { color: var(--primary-color); font-weight: 700; }
 .stat-card:hover {
     transform: translateY(-8px);
     box-shadow: var(--shadow-hover);
-    border-color: var(--primary-light);
+    border-color: var(--primary-pop);
 }
 
 .stat-icon-wrapper {
-    width: 70px; height: 70px;
+    /* Thu nhỏ kích thước icon wrapper */
+    width: 60px; height: 60px; 
     background-color: var(--primary-light);
     color: var(--primary-color);
     border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 1.5rem;
-    font-size: 1.8rem;
+    margin: 0 auto 1rem; /* Giảm margin bottom */
+    /* Thu nhỏ font size icon */
     transition: 0.3s;
 }
 
@@ -143,8 +176,13 @@ h1, h2, h3, h4, h5 { color: var(--primary-color); font-weight: 700; }
     transform: rotate(10deg) scale(1.1);
 }
 
+.stat-card h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1.8rem; /* Chữ số to vừa phải */
+}
+
 /* =================================================================== */
-/* 4. PROCESS SECTION: STEPPING STONES
+/* 4. PROCESS SECTION (GIỮ NGUYÊN)
 /* =================================================================== */
 .process-step {
     padding: 20px; text-align: center; position: relative;
@@ -159,13 +197,12 @@ h1, h2, h3, h4, h5 { color: var(--primary-color); font-weight: 700; }
         background-size: 20px 100%;
         z-index: 0;
     }
-    /* Ẩn đường nối ở phần tử cuối cùng */
     .col-lg-3:last-child .process-step::after { display: none; }
 }
 
 .step-number {
     width: 60px; height: 60px;
-    background-color: var(--sunshine); /* Màu vàng nắng */
+    background-color: var(--sunshine);
     color: #f57f17;
     font-size: 1.5rem; font-weight: 800;
     border-radius: 50%;
@@ -183,7 +220,7 @@ h1, h2, h3, h4, h5 { color: var(--primary-color); font-weight: 700; }
 }
 
 /* =================================================================== */
-/* 5. CAMPAIGN CARDS: PREMIUM STYLE
+/* 5. CAMPAIGN CARDS (GIỮ NGUYÊN)
 /* =================================================================== */
 .campaign-card {
     border: none; border-radius: var(--radius-card);
@@ -199,7 +236,6 @@ h1, h2, h3, h4, h5 { color: var(--primary-color); font-weight: 700; }
     transform: translateY(-10px);
 }
 
-/* Dải màu trang trí trên cùng */
 .campaign-card::before {
     content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
     background: linear-gradient(90deg, var(--primary-pop), var(--primary-color));
@@ -214,7 +250,6 @@ h1, h2, h3, h4, h5 { color: var(--primary-color); font-weight: 700; }
 
 .campaign-card .card-body { padding: 1.5rem; }
 
-/* Progress Bar Animation */
 @keyframes progress-stripes { from { background-position: 1rem 0; } to { background-position: 0 0; } }
 
 .progress {
@@ -242,51 +277,106 @@ h1, h2, h3, h4, h5 { color: var(--primary-color); font-weight: 700; }
 .campaign-title:hover { color: var(--primary-color); }
 
 /* =================================================================== */
-/* 6. SUCCESS STORIES: BONG BÓNG KỶ NIỆM
+/* 6. SUCCESS STORIES: CÂU CHUYỆN HY VỌNG (UPGRADE)
 /* =================================================================== */
+
 .success-story-card {
-    background: white;
-    border-radius: 0 24px 24px 24px; /* Bo góc kiểu chat bubble */
-    padding: 2rem;
-    border: 1px solid #f0f0f0;
-    box-shadow: var(--shadow-soft);
-    text-align: center; position: relative;
-    margin-top: 2rem;
+    background: #ffffff;
+    /* Bo góc đều và mềm mại hơn */
+    border-radius: var(--radius-card); 
+    padding: 2.5rem 2rem 2rem; /* Tăng padding trên để bù cho avatar */
+    
+    /* Xóa viền xám cũ, thay bằng viền mờ tinh tế hoặc bỏ hẳn */
+    border: 1px solid rgba(255, 255, 255, 0.5); 
+    
+    /* Đổ bóng 2 lớp tạo chiều sâu 3D nhẹ */
+    box-shadow: 
+        0 10px 30px -5px rgba(0, 137, 123, 0.08),
+        0 5px 15px rgba(0,0,0,0.03);
+        
+    text-align: center; 
+    position: relative;
+    margin-top: 3.5rem; /* Tăng margin top để avatar không bị cắt */
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
+/* Hiệu ứng Hover: Bay lên và bóng đậm hơn */
+.success-story-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 
+        0 20px 40px -10px rgba(0, 137, 123, 0.15),
+        0 8px 10px rgba(0,0,0,0.05);
+    border-color: var(--primary-light);
+}
+
+/* Icon Quote (Dấu ngoặc kép) */
 .success-story-card::before {
-    content: '\f10d'; /* Icon Quote FontAwesome */
-    font-family: "Font Awesome 6 Free"; font-weight: 900;
-    position: absolute; top: -15px; left: 20px;
-    font-size: 2rem; color: var(--primary-light);
-    background: white; padding: 0 10px;
+    content: '\f10d'; /* FontAwesome Quote Left */
+    font-family: "Font Awesome 6 Free"; 
+    font-weight: 900;
+    
+    position: absolute; 
+    top: 20px; left: 20px;
+    
+    /* Biến icon thành hình tròn màu nhạt */
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+    border-radius: 50%;
+    font-size: 1.2rem;
+    opacity: 0.8;
 }
 
+/* Badge "Phẫu thuật thành công" */
 .success-badge {
     background-color: var(--primary-light);
     color: var(--primary-color);
-    padding: 6px 15px; border-radius: 20px;
-    font-size: 0.8rem; font-weight: 700;
-    display: inline-block; margin-bottom: 1rem;
+    padding: 8px 20px; 
+    border-radius: 50px; /* Bo tròn viên thuốc */
+    font-size: 0.85rem; 
+    font-weight: 700;
+    display: inline-block; 
+    margin-bottom: 1.2rem;
+    border: 1px solid transparent;
+    transition: 0.3s;
 }
 
+.success-story-card:hover .success-badge {
+    background-color: var(--primary-color);
+    color: white;
+    box-shadow: 0 4px 10px rgba(0, 137, 123, 0.2);
+}
+
+/* Avatar Tròn */
 .avatar-circle {
-    width: 90px; height: 90px;
-    border-radius: 50%; object-fit: cover;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
     border: 4px solid white;
     box-shadow: 0 5px 15px rgba(0,0,0,0.1);
     margin-bottom: 15px;
-    margin-top: -50px; /* Đẩy avatar lên trên mép card */
+    margin-top: -50px;
     background: white;
+    /* Thêm hai dòng sau để căn giữa */
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.success-story-card:hover .avatar-circle {
+    transform: scale(1.05); /* Phóng to nhẹ khi hover card */
+    border-color: var(--sunshine); /* Viền chuyển màu nắng ấm áp */
 }
 
 /* =================================================================== */
-/* 7. CTA SECTION
+/* 7. CTA SECTION (GIỮ NGUYÊN)
 /* =================================================================== */
 .cta-section {
     background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-pop) 100%);
     color: white;
     padding: 5rem 0;
-    border-radius: 0 0 50px 50px; /* Bo góc dưới */
+    border-radius: 0 0 50px 50px;
     text-align: center;
 }

@@ -245,3 +245,116 @@ h1.fw-bold {
     h1.fw-bold { font-size: 2rem; }
     .card.sticky-top { margin-top: 2rem; }
 }
+
+
+/* =========================================
+   MANAGER DASHBOARD (KHU VỰC QUẢN LÝ)
+   ========================================= */
+
+/* 1. Thẻ Card bao quanh */
+.border-warning.shadow-sm {
+    background-color: #fffcf5; /* Màu nền vàng rất nhạt để phân biệt */
+    border: 1px solid #ffeeba;
+    border-left: 5px solid #ffc107 !important; /* Giữ viền trái màu vàng đậm */
+    transition: all 0.3s ease;
+}
+
+.border-warning.shadow-sm:hover {
+    box-shadow: 0 0.5rem 1rem rgba(255, 193, 7, 0.15) !important; /* Đổ bóng vàng khi hover */
+    transform: translateY(-2px);
+}
+
+/* 2. Tiêu đề khu vực quản lý */
+.border-warning h5 {
+    color: #856404; /* Màu chữ vàng nâu đậm */
+    border-bottom: 1px dashed #ffeeba;
+    padding-bottom: 10px;
+}
+
+/* 3. Các nút bấm trong Dashboard */
+.border-warning .btn {
+    position: relative;
+    padding: 12px 15px;
+    border-width: 1px;
+    transition: all 0.2s ease-in-out;
+    display: flex;
+    align-items: center;
+}
+
+.border-warning .btn:hover {
+    padding-left: 20px; /* Hiệu ứng trượt nhẹ sang phải khi hover */
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.border-warning .btn i {
+    width: 25px; /* Cố định chiều rộng icon để text thẳng hàng */
+    text-align: center;
+}
+
+/* Style riêng cho nút Bước 1 (Upload) - Nét đứt để nhắc nhở việc cần làm */
+.border-warning .btn-outline-dark {
+    border-style: dashed;
+    background-color: white;
+}
+
+.border-warning .btn-outline-dark:hover {
+    background-color: #343a40;
+    border-style: solid;
+}
+
+/* Style riêng cho nút Bước 2 (Giải ngân) - Nổi bật nhất */
+.border-warning .btn-success {
+    background: linear-gradient(45deg, #198754, #20c997);
+    border: none;
+    box-shadow: 0 4px 10px rgba(25, 135, 84, 0.3);
+}
+
+.border-warning .btn-success:hover {
+    background: linear-gradient(45deg, #157347, #198754);
+    transform: scale(1.02);
+}
+
+/* 4. Phần ghi chú nhỏ bên dưới */
+.border-warning .bg-light.rounded {
+    background-color: #fff !important;
+    border: 1px solid #e9ecef;
+    color: #6c757d;
+}
+
+/* Làm đẹp cho các nút trong khu vực quản lý */
+/* Style cho nút Bước 1: Viền nét đứt, nền trắng */
+/* --- Nút Bước 1 (nhỏ lại) --- */
+.action-btn-step1 {
+    background-color: #fff;
+    border: 2px dashed #ced4da !important;
+    color: #495057;
+    padding: 6px 14px;          /* giảm kích cỡ */
+    font-size: 14px;            /* chữ nhỏ hơn */
+    border-radius: 10px;        /* bo mềm nhẹ */
+    transition: all 0.2s;
+}
+
+.action-btn-step1:hover {
+    border-color: #ffc107 !important;
+    background-color: #fff9db;
+    color: #000;
+    transform: translateY(-2px);
+}
+
+/* --- Nút Bước 2 (nhỏ lại) --- */
+.action-btn-step2 {
+    background: linear-gradient(135deg, #198754, #20c997);
+    border: none;
+    padding: 6px 16px;          /* nhỏ hơn mặc định */
+    font-size: 14px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(25, 135, 84, 0.2);
+    transition: all 0.2s;
+}
+
+.action-btn-step2:hover {
+    background: linear-gradient(135deg, #157347, #198754);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px rgba(25, 135, 84, 0.3);
+}
+

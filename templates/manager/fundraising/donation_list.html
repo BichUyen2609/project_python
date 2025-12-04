@@ -1,0 +1,380 @@
+{% extends 'manager/base.html' %}
+{% load humanize %}
+{% load static %}
+
+{% block title %}Lịch Sử Quyên Góp - Trái Tim Dũng Cảm{% endblock %}
+{% block header %}Dòng Tiền Quyên Góp{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        /* BẢNG MÀU PASTEL TÀI CHÍNH */
+        --brand-teal: #00897b;
+        
+        --pastel-green: #e8f5e9;      /* Tiền bạc/Thành công */
+        --pastel-green-text: #2e7d32;
+        
+        --pastel-orange: #fff3e0;     /* Cảnh báo/Chờ */
+        --pastel-orange-text: #ef6c00;
+        
+        --pastel-blue: #e3f2fd;       /* Thông tin chung */
+        --pastel-blue-text: #1565c0;
+        
+        --pastel-red: #ffebee;        /* Thất bại/Hủy */
+        --pastel-red-text: #c62828;
+        
+        --text-pencil: #455a64;
+        
+        /* Nền giấy */
+        --paper-bg: #fcfbf9;
+        --paper-texture: url("https://www.transparenttextures.com/patterns/cream-paper.png");
+    }
+
+    /* 1. CẤU HÌNH CHUNG */
+    body {
+        background-color: var(--paper-bg);
+        background-image: var(--paper-texture);
+        color: var(--text-pencil);
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.15rem;
+    }
+
+    /* 2. THẺ CARD (GIẤY NOTE) */
+    .admin-card {
+        background-color: #ffffff;
+        border: 1px solid rgba(0,0,0,0.05);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        transition: transform 0.2s ease;
+    }
+    .admin-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 137, 123, 0.08);
+    }
+
+    /* 3. FONTS TIÊU ĐỀ (VIẾT TAY) */
+    h1, h2, h3, h4, h5, h6, .hand-font {
+        font-family: 'Patrick Hand', cursive;
+    }
+
+    /* 4. KPI ICONS */
+    .icon-box-pastel {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+    .bg-pastel-green { background-color: var(--pastel-green); color: var(--pastel-green-text); }
+    .bg-pastel-orange { background-color: var(--pastel-orange); color: var(--pastel-orange-text); }
+    .bg-pastel-blue { background-color: var(--pastel-blue); color: var(--pastel-blue-text); }
+    .bg-pastel-red { background-color: var(--pastel-red); color: var(--pastel-red-text); }
+
+    /* 5. FORM INPUTS */
+    .form-control, .form-select {
+        background-color: #fff;
+        border: 1px solid #cfd8dc;
+        border-radius: 10px;
+        font-family: 'Patrick Hand', cursive;
+        color: var(--text-pencil);
+        padding: 0.6rem 1rem;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--brand-teal);
+        box-shadow: 0 0 0 4px rgba(0, 137, 123, 0.1);
+    }
+    
+    /* Input Group ghép nối */
+    .input-group-text {
+        border-radius: 10px 0 0 10px;
+        border: 1px solid #cfd8dc;
+        background-color: #f5f5f5;
+    }
+    .input-group .form-control {
+        border-radius: 0 10px 10px 0;
+    }
+
+    /* 6. TABLE STYLE (SỔ CÁI) */
+    .table-paper thead th {
+        font-family: 'Patrick Hand', cursive;
+        font-size: 1.1rem;
+        color: var(--brand-teal);
+        background-color: rgba(0, 137, 123, 0.03);
+        border-bottom: 2px solid #b2dfdb;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .table-paper tbody td {
+        border-bottom: 1px dashed #cfd8dc;
+        vertical-align: middle;
+        padding: 1rem;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f1f8e9;
+    }
+    /* Tổng kết cuối bảng */
+    tfoot {
+        background-color: var(--pastel-green);
+        border-top: 2px solid var(--pastel-green-text);
+    }
+
+    /* 7. BADGES */
+    .badge-pastel {
+        font-family: 'Patrick Hand', cursive;
+        padding: 0.4em 0.8em;
+        border-radius: 20px;
+        font-weight: normal;
+        font-size: 0.9rem;
+    }
+    .badge-success { background-color: var(--pastel-green); color: var(--pastel-green-text); }
+    .badge-pending { background-color: var(--pastel-orange); color: var(--pastel-orange-text); }
+    .badge-failed { background-color: var(--pastel-red); color: var(--pastel-red-text); }
+    .badge-info { background-color: var(--pastel-blue); color: var(--pastel-blue-text); }
+
+    /* 8. PAGINATION */
+    .page-link {
+        border: none;
+        color: var(--text-pencil);
+        font-family: 'Patrick Hand', cursive;
+        margin: 0 2px;
+        border-radius: 8px !important;
+    }
+    .page-link:hover {
+        background-color: var(--pastel-green);
+        color: var(--pastel-green-text);
+    }
+    .page-item.disabled .page-link {
+        background-color: transparent;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="card admin-card mb-4">
+    <div class="card-header bg-white border-bottom-0 py-3" style="border-radius: 16px 16px 0 0;">
+        <h6 class="m-0 fw-bold hand-font" style="color: var(--brand-teal);">
+            <i class="fas fa-filter me-2"></i>Bộ Lọc & Tìm Kiếm
+        </h6>
+    </div>
+    <div class="card-body pt-0 pb-4">
+        <form method="GET" class="row g-3 align-items-end">
+            
+            <div class="col-md-3">
+                <label class="form-label small hand-font fw-bold text-muted mb-1">Từ khóa</label>
+                <div class="input-group">
+                    <span class="input-group-text border-end-0"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" name="q" class="form-control border-start-0 ps-0" 
+                           placeholder="Mã GD, Tên người gửi..." 
+                           value="{{ request.GET.q }}">
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small hand-font fw-bold text-muted mb-1">Trạng thái</label>
+                <select name="status" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option value="success" {% if request.GET.status == 'success' %}selected{% endif %}>✅ Thành công</option>
+                    <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>⏳ Đang chờ</option>
+                    <option value="cancelled" {% if request.GET.status == 'cancelled' %}selected{% endif %}>⛔ Đã hủy</option>
+                    <option value="failed" {% if request.GET.status == 'failed' %}selected{% endif %}>⚠️ Thất bại</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label small hand-font fw-bold text-muted mb-1">Khoảng thời gian</label>
+                <div class="input-group">
+                    <input type="date" name="date_from" class="form-control rounded-start" value="{{ request.GET.date_from }}" title="Từ ngày" style="border-radius: 10px 0 0 10px;">
+                    <span class="input-group-text bg-white border-start-0 border-end-0" style="border-radius: 0;">-</span>
+                    <input type="date" name="date_to" class="form-control rounded-end" value="{{ request.GET.date_to }}" title="Đến ngày" style="border-radius: 0 10px 10px 0;">
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn flex-grow-1 fw-bold hand-font text-white" 
+                            style="background-color: var(--brand-teal); border-radius: 10px;">
+                        <i class="fas fa-filter me-1"></i> Lọc ngay
+                    </button>
+                    <a href="?export=csv{{ filter_params }}" class="btn hand-font text-white" 
+                       style="background-color: var(--pastel-green-text); border-radius: 10px;"
+                       title="Xuất file Excel/CSV">
+                        <i class="fas fa-file-csv me-1"></i> Xuất Excel
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card admin-card">
+    <div class="card-header bg-white border-bottom-0 py-3 d-flex justify-content-between align-items-center" style="border-radius: 16px 16px 0 0;">
+        <h6 class="m-0 fw-bold hand-font" style="color: var(--brand-teal);">
+            <i class="fas fa-list-ul me-2"></i>Sổ Giao Dịch
+        </h6>
+        <span class="badge bg-light text-dark hand-font border">Tổng: {{ page_obj.paginator.count }} bản ghi</span>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-hover table-paper align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Mã GD</th>
+                    <th>Nhà hảo tâm</th>
+                    <th class="text-end">Số tiền</th>
+                    <th class="ps-4">Chiến dịch ủng hộ</th>
+                    <th>Hình thức</th>
+                    <th>Thời gian</th>
+                    <th class="text-end pe-4">Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for donation in donations %}
+                <tr>
+                    <td class="ps-4">
+                        <span class="font-monospace text-dark small fw-bold" title="{{ donation.order_id }}" style="color: var(--brand-teal);">
+                            #{{ donation.order_id|truncatechars:10 }}
+                        </span>
+                        {% if donation.transaction_id %}
+                            <div class="small text-muted hand-font" style="font-size: 0.8rem;">Ref: {{ donation.transaction_id }}</div>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-pastel-blue d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; color: var(--pastel-blue-text);">
+                                {% if donation.is_anonymous %}
+                                    <i class="fas fa-user-secret"></i>
+                                {% else %}
+                                    <i class="fas fa-user"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div class="fw-bold text-dark small">{{ donation.donor_name }}</div>
+                                {% if donation.is_anonymous %}
+                                    <span class="badge bg-light text-muted border hand-font" style="font-size: 0.65rem;">Ẩn danh</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+
+                    <td class="text-end">
+                        <span class="fw-bold fs-5" style="font-family: 'Cormorant Garamond'; {% if donation.status == 'success' %}color: var(--pastel-green-text);{% else %}color: #90a4ae;{% endif %}">
+                            +{{ donation.amount|intcomma }} đ
+                        </span>
+                    </td>
+
+                    <td class="ps-4">
+                        <a href="{% url 'manager:campaign_edit' donation.campaign.pk %}" class="text-decoration-none text-dark d-block text-truncate small fw-bold" style="max-width: 200px;" title="{{ donation.campaign.title }}">
+                            {{ donation.campaign.title }}
+                        </a>
+                        <small class="text-muted hand-font">
+                            <i class="fas fa-child text-info me-1"></i>{{ donation.campaign.profile.nickname }}
+                        </small>
+                    </td>
+
+                    <td>
+                        {% if donation.payment_method == 'vietqr' %}
+                            <span class="badge-pastel badge-info border border-info-subtle">
+                                <i class="fas fa-qrcode me-1"></i> VietQR
+                            </span>
+                        {% elif donation.payment_method == 'manual_bank' %}
+                            <span class="badge-pastel badge-info border border-info-subtle">
+                                <i class="fas fa-university me-1"></i> CK Thủ công
+                            </span>
+                        {% elif donation.payment_method == 'cod' %}
+                            <span class="badge-pastel badge-success border border-success-subtle">
+                                <i class="fas fa-money-bill-wave me-1"></i> Tiền mặt
+                            </span>
+                        {% else %}
+                            <span class="badge bg-light text-dark border hand-font">{{ donation.get_payment_method_display }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="text-muted small">
+                        <div class="fw-bold">{{ donation.created_at|date:"d/m/Y" }}</div>
+                        <div class="hand-font">{{ donation.created_at|date:"H:i" }}</div>
+                    </td>
+
+                    <td class="text-end pe-4">
+                        {% if donation.status == 'success' %}
+                            <span class="badge-pastel badge-success">
+                                <i class="fas fa-check me-1"></i>Thành công
+                            </span>
+                        {% elif donation.status == 'pending' %}
+                            <span class="badge-pastel badge-pending">
+                                <i class="fas fa-clock me-1"></i>Đang chờ
+                            </span>
+                        {% elif donation.status == 'cancelled' %}
+                            <span class="badge-pastel badge-failed bg-light text-muted border">
+                                <i class="fas fa-ban me-1"></i>Đã hủy
+                            </span>
+                        {% else %}
+                            <span class="badge-pastel badge-failed">Thất bại</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <div class="opacity-50 mb-2"><i class="fas fa-file-invoice-dollar fa-3x"></i></div>
+                        <p class="fw-bold hand-font fs-5">Chưa tìm thấy giao dịch nào...</p>
+                        <a href="?" class="btn btn-sm btn-link hand-font text-muted">Xóa bộ lọc</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            
+            {% if donations %}
+            <tfoot>
+                <tr>
+                    <td colspan="2" class="text-end py-3 fw-bold text-uppercase small" style="color: var(--pastel-green-text); font-family: 'Patrick Hand'; font-size: 1.1rem;">
+                        Tổng cộng (Danh sách này):
+                    </td>
+                    <td class="text-end py-3 fw-bold" style="color: var(--pastel-green-text); font-family: 'Cormorant Garamond'; font-size: 1.4rem;">
+                        {{ total_amount|intcomma }} đ
+                    </td>
+                    <td colspan="4"></td>
+                </tr>
+            </tfoot>
+            {% endif %}
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="card-footer bg-white border-top-0 py-4" style="border-radius: 0 0 16px 16px;">
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{{ filter_params }}">
+                           <i class="fas fa-arrow-left"></i> Trước
+                        </a>
+                    </li>
+                {% endif %}
+                
+                <li class="page-item disabled">
+                    <span class="page-link hand-font text-dark fs-5">
+                        Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{{ filter_params }}">
+                           Sau <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,439 @@
+{% extends 'manager/base.html' %}
+{% load humanize %}
+
+{% block title %}Quản Lý Hồ Sơ Bệnh Nhi - Trái Tim Dũng Cảm{% endblock %}
+{% block header %}Hành Trình Của Bé{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        /* BẢNG MÀU PASTEL RIÊNG CHO Y TẾ */
+        --brand-teal: #00897b;
+        --brand-teal-light: #b2dfdb;
+        
+        --pastel-blue: #e1f5fe;       /* Xanh dương nhạt (Hồ sơ) */
+        --pastel-blue-text: #0277bd;
+        
+        --pastel-yellow: #fff9c4;     /* Vàng nhạt (Chờ duyệt) */
+        --pastel-yellow-text: #fbc02d;
+        
+        --pastel-green: #e8f5e9;      /* Xanh lá nhạt (Thành công) */
+        --pastel-green-text: #2e7d32;
+        
+        --pastel-purple: #f3e5f5;     /* Tím nhạt (Nổi bật) */
+        --pastel-purple-text: #7b1fa2;
+        
+        --text-pencil: #455a64;
+        
+        /* Nền giấy */
+        --paper-bg: #fcfbf9;
+        --paper-texture: url("https://www.transparenttextures.com/patterns/cream-paper.png");
+    }
+
+    /* 1. CẤU HÌNH CHUNG */
+    body {
+        background-color: var(--paper-bg);
+        background-image: var(--paper-texture);
+        color: var(--text-pencil);
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.15rem;
+    }
+
+    /* 2. THẺ CARD (GIẤY NOTE) */
+    .admin-card {
+        background-color: #ffffff;
+        border: 1px solid rgba(0,0,0,0.05);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        transition: transform 0.2s ease;
+    }
+    .admin-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 137, 123, 0.08);
+    }
+
+    /* 3. FONTS TIÊU ĐỀ (VIẾT TAY) */
+    h1, h2, h3, h4, h5, h6, .hand-font {
+        font-family: 'Patrick Hand', cursive;
+    }
+
+    /* 4. KPI ICONS */
+    .icon-box-pastel {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+    .bg-pastel-blue { background-color: var(--pastel-blue); color: var(--pastel-blue-text); }
+    .bg-pastel-yellow { background-color: var(--pastel-yellow); color: var(--pastel-yellow-text); }
+    .bg-pastel-green { background-color: var(--pastel-green); color: var(--pastel-green-text); }
+    .bg-pastel-purple { background-color: var(--pastel-purple); color: var(--pastel-purple-text); }
+
+    /* 5. FORM INPUTS */
+    .form-control, .form-select {
+        background-color: #fff;
+        border: 1px solid #cfd8dc;
+        border-radius: 10px;
+        font-family: 'Patrick Hand', cursive;
+        color: var(--text-pencil);
+        padding: 0.6rem 1rem;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--brand-teal);
+        box-shadow: 0 0 0 4px rgba(0, 137, 123, 0.1);
+    }
+
+    /* 6. TABLE STYLE */
+    .table-paper thead th {
+        font-family: 'Patrick Hand', cursive;
+        font-size: 1.1rem;
+        color: var(--brand-teal);
+        background-color: rgba(0, 137, 123, 0.03);
+        border-bottom: 2px solid var(--brand-teal-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .table-paper tbody td {
+        border-bottom: 1px dashed #cfd8dc;
+        vertical-align: middle;
+        padding: 1rem;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f1f8e9;
+    }
+
+    /* 7. BADGES & LABELS */
+    .badge-pastel {
+        font-family: 'Patrick Hand', cursive;
+        padding: 0.4em 0.8em;
+        border-radius: 20px;
+        font-weight: normal;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+    }
+    .badge-pastel.verified { background-color: var(--pastel-green); color: var(--pastel-green-text); }
+    .badge-pastel.pending { background-color: var(--pastel-yellow); color: var(--pastel-yellow-text); }
+    
+    /* 8. PAGINATION */
+    .page-link {
+        border: none;
+        color: var(--text-pencil);
+        font-family: 'Patrick Hand', cursive;
+        margin: 0 2px;
+        border-radius: 8px !important;
+    }
+    .page-link:hover {
+        background-color: var(--pastel-green);
+        color: var(--pastel-green-text);
+    }
+    .page-item.disabled .page-link {
+        background-color: transparent;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Tổng hồ sơ</h6>
+                    <div class="icon-box-pastel bg-pastel-blue">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold">{{ stats.total|default:0 }}</h2>
+                <div class="text-muted small">hồ sơ bệnh án</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Chờ xác thực</h6>
+                    <div class="icon-box-pastel bg-pastel-yellow">
+                        <i class="fas fa-file-medical-alt"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-yellow-text);">{{ stats.pending|default:0 }}</h2>
+                <div class="text-muted small">cần kiểm tra giấy tờ</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Điều trị xong</h6>
+                    <div class="icon-box-pastel bg-pastel-green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-green-text);">{{ stats.success_treatment|default:0 }}</h2>
+                <div class="text-muted small">ca phẫu thuật</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Hồ sơ nổi bật</h6>
+                    <div class="icon-box-pastel bg-pastel-purple">
+                        <i class="fas fa-star"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-purple-text);">{{ stats.featured|default:0 }}</h2>
+                <div class="text-muted small">được ghim trang chủ</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card admin-card mb-4">
+    <div class="card-body p-3">
+        <form method="GET" class="row g-3 align-items-center">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted" style="border-radius: 10px 0 0 10px; border: 1px solid #cfd8dc;">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" name="q" class="form-control border-start-0 ps-0" 
+                           style="border-radius: 0 10px 10px 0;"
+                           placeholder="Tên bé, bệnh lý..." value="{{ request.GET.q }}">
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">-- Trạng thái xác thực --</option>
+                    <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>Đang chờ duyệt</option>
+                    <option value="verified" {% if current_status == 'verified' %}selected{% endif %}>Đã xác thực</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <select name="treatment" class="form-select">
+                    <option value="">-- Tình trạng điều trị --</option>
+                    {% for code, label in treatment_choices %}
+                        <option value="{{ code }}" {% if current_treatment == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="btn w-100 fw-bold hand-font text-white" 
+                        style="background-color: var(--brand-teal); border-radius: 10px; padding: 0.6rem;">
+                    Lọc dữ liệu
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card admin-card">
+    <div class="card-header bg-white border-bottom-0 py-3 d-flex justify-content-between align-items-center" style="border-radius: 16px 16px 0 0;">
+        <h5 class="m-0 hand-font" style="color: var(--brand-teal);">
+            <i class="fas fa-child me-2"></i>Danh Sách Hồ Sơ
+        </h5>
+        <span class="badge bg-light text-dark hand-font border">Tổng: {{ page_obj.paginator.count }}</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-paper align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Thông tin bé</th>
+                    <th>Bệnh lý & Điều trị</th>
+                    <th>Phụ huynh</th>
+                    <th>Nhật ký</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end pe-4">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profile in profiles %}
+                <tr>
+                    <td class="ps-4 py-3">
+                        <div class="d-flex align-items-center">
+                            {% if profile.profile_image %}
+                                <img src="{{ profile.profile_image.url }}" class="rounded shadow-sm me-3 border border-2 border-white" width="56" height="56" style="object-fit: cover;">
+                            {% else %}
+                                <div class="rounded bg-light d-flex align-items-center justify-content-center me-3 text-muted border" style="width: 56px; height: 56px;">
+                                    <i class="fas fa-baby fa-lg"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <div>
+                                <div class="fw-bold" style="color: #263238;">{{ profile.nickname }}</div>
+                                <div class="small text-muted hand-font">
+                                    {{ profile.age_display }} • {{ profile.location }}
+                                </div>
+                                {% if profile.is_featured %}
+                                    <span class="badge bg-warning text-dark border border-warning rounded-pill mt-1" style="font-size: 0.6rem; font-family: 'Patrick Hand';">
+                                        <i class="fas fa-star me-1"></i>Nổi bật
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        <div class="fw-bold text-dark small">{{ profile.get_condition_category_display }}</div>
+                        <span class="badge bg-light text-secondary border mt-1 hand-font">
+                            {{ profile.get_treatment_status_display }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="small fw-bold">{{ profile.family_user.username }}</div>
+                        <div class="small text-muted hand-font">{{ profile.family_user.email|default:"--" }}</div>
+                    </td>
+
+                    <td>
+                        <span class="badge bg-info bg-opacity-10 text-info border border-info-subtle rounded-pill px-3 hand-font">
+                            {{ profile.journal_count }} bài viết
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if profile.is_verified_by_admin %}
+                            <span class="badge-pastel verified">
+                                <i class="fas fa-check-circle me-1"></i>Đã xác thực
+                            </span>
+                        {% else %}
+                            <span class="badge-pastel pending">
+                                <i class="fas fa-clock me-1"></i>Chờ duyệt
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td class="text-end pe-4">
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-light text-muted rounded-circle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm" style="border-radius: 12px;">
+                                <li>
+                                    <a class="dropdown-item hand-font" href="#">
+                                        <i class="fas fa-eye me-2 text-primary"></i>Xem chi tiết
+                                    </a>
+                                </li>
+                                
+                                <li>
+                                    <form method="POST" action="{% url 'manager:profile_toggle_featured' profile.pk %}">
+                                        {% csrf_token %}
+                                        <button class="dropdown-item hand-font">
+                                            {% if profile.is_featured %}
+                                                <i class="fas fa-star-half-alt me-2 text-warning"></i>Bỏ nổi bật
+                                            {% else %}
+                                                <i class="fas fa-star me-2 text-warning"></i>Ghim nổi bật
+                                            {% endif %}
+                                        </button>
+                                    </form>
+                                </li>
+
+                                {% if not profile.is_verified_by_admin %}
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><h6 class="dropdown-header text-warning hand-font">Phê duyệt hồ sơ</h6></li>
+                                    <li>
+                                        {% if profile.medical_documents %}
+                                            <a class="dropdown-item hand-font" href="{{ profile.medical_documents.url }}" target="_blank">
+                                                <i class="fas fa-file-medical me-2 text-info"></i>Xem giấy tờ
+                                            </a>
+                                        {% else %}
+                                            <span class="dropdown-item disabled fst-italic text-muted hand-font">
+                                                <i class="fas fa-exclamation-circle me-2"></i>Thiếu giấy tờ
+                                            </span>
+                                        {% endif %}
+                                    </li>
+                                    <li>
+                                        <form method="POST" action="{% url 'manager:profile_action' pk=profile.pk action='approve' %}">
+                                            {% csrf_token %}
+                                            <button class="dropdown-item text-success fw-bold hand-font" onclick="return confirm('Xác thực hồ sơ này?');">
+                                                <i class="fas fa-check me-2"></i>Duyệt ngay
+                                            </button>
+                                        </form>
+                                    </li>
+                                    <li>
+                                        <form method="POST" action="{% url 'manager:profile_action' pk=profile.pk action='reject' %}">
+                                            {% csrf_token %}
+                                            <button class="dropdown-item text-danger hand-font" onclick="return confirm('Từ chối và yêu cầu làm lại?');">
+                                                <i class="fas fa-times me-2"></i>Từ chối
+                                            </button>
+                                        </form>
+                                    </li>
+                                {% endif %}
+
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="POST" action="{% url 'manager:profile_delete' profile.pk %}">
+                                        {% csrf_token %}
+                                        <button class="dropdown-item text-danger hand-font" onclick="return confirm('Xóa vĩnh viễn hồ sơ này?');">
+                                            <i class="fas fa-trash-alt me-2"></i>Xóa hồ sơ
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5">
+                        <div class="text-muted opacity-50 mb-3">
+                            <i class="fas fa-child fa-3x"></i>
+                        </div>
+                        <p class="text-muted hand-font fs-5">Không tìm thấy hồ sơ nào cả...</p>
+                        <a href="?" class="btn btn-sm btn-outline-secondary hand-font">Xóa bộ lọc</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="card-footer bg-white border-top-0 py-4" style="border-radius: 0 0 16px 16px;">
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ current_status }}&treatment={{ current_treatment }}&q={{ search_query }}">
+                           <i class="fas fa-arrow-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+                
+                <li class="page-item disabled">
+                    <span class="page-link hand-font text-dark fs-5">
+                        Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ current_status }}&treatment={{ current_treatment }}&q={{ search_query }}">
+                           <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

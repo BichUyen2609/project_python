@@ -1,53 +1,65 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load humanize %}
 
-{% block title %}Cảm ơn bạn! | Trái Tim Dũng Cảm{% endblock %}
+{% block title %}Thanh toán thành công!{% endblock %}
 
 {% block content %}
 <div class="container py-5">
-    <div class="row justify-content-center align-items-center" style="min-height: 60vh;">
-        <div class="col-md-8 col-lg-6">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
             
-            <div class="card border-0 shadow-lg rounded-4 text-center overflow-hidden">
-                <div class="card-header border-0 py-5 bg-success text-white position-relative" style="background: linear-gradient(135deg, #198754, #20c997);">
-                    <div class="position-absolute top-50 start-50 translate-middle">
-                        <div class="bg-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 100px; height: 100px;">
-                            <i class="fas fa-heart text-danger display-4 pulse-animation"></i>
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-body p-5">
+                    
+                    <div class="mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-success text-white rounded-circle shadow-sm" style="width: 80px; height: 80px;">
+                            <i class="fas fa-check fa-3x"></i>
                         </div>
                     </div>
-                </div>
 
-                <div class="card-body px-4 pt-5 pb-4">
-                    <div class="mt-4">
-                        <h2 class="fw-bold text-success mb-3">Cảm ơn tấm lòng vàng của bạn!</h2>
-                        <p class="text-muted fs-5 mb-4">
-                            Sự ủng hộ của bạn là nguồn động viên to lớn dành cho bé và gia đình trong chiến dịch:
-                        </p>
+                    <h2 class="fw-bold text-success mb-3">Cảm ơn tấm lòng của bạn!</h2>
+                    <p class="text-muted mb-4">
+                        Giao dịch quyên góp của bạn đã được hệ thống ghi nhận thành công.
+                    </p>
+
+                    <div class="bg-light p-4 rounded-3 mb-4 text-start">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Mã giao dịch:</span>
+                            <span class="fw-bold text-dark">{{ donation.order_id }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Số tiền:</span>
+                            <span class="fw-bold text-primary fs-5">{{ donation.amount|intcomma }} đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Phương thức:</span>
+                            <span class="fw-bold text-dark">VietQR (Tự động)</span>
+                        </div>
+                        <hr class="dashed-line">
+                        <div class="mb-1">
+                            <small class="text-muted d-block">Đến chiến dịch:</small>
+                            <span class="fw-bold text-dark">{{ donation.campaign.title }}</span>
+                        </div>
+                    </div>
+
+                    <p class="small text-muted mb-4 fst-italic">
+                        <i class="fas fa-shield-alt text-primary me-1"></i>
+                        Số tiền quyên góp của bạn sẽ được hiển thị công khai trên danh sách ủng hộ và sử dụng minh bạch.
+                    </p>
+
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'fundraising:campaign_detail' pk=donation.campaign.pk %}" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm">
+                            <i class="fas fa-arrow-left me-2"></i> Quay lại chiến dịch
+                        </a>
                         
-                        <div class="alert alert-light border border-success border-opacity-25 rounded-3 mb-4">
-                            <h5 class="fw-bold mb-1 text-dark">{{ campaign.title }}</h5>
-                            <small class="text-muted">Gia đình bé {{ campaign.profile.nickname }} xin chân thành cảm ơn.</small>
-                        </div>
-
-                        <p class="small text-muted mb-4">
-                            <i class="fas fa-shield-alt text-primary me-1"></i>
-                            Số tiền quyên góp của bạn đã được ghi nhận và đảm bảo sử dụng đúng mục đích minh bạch.
-                        </p>
-
-                        <div class="d-grid gap-2 col-10 mx-auto">
-                            <a href="{% url 'fundraising:campaign_detail' pk=campaign.pk %}" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm">
-                                <i class="fas fa-arrow-left me-2"></i> Quay lại chiến dịch
-                            </a>
-                            
-                            <button onclick="shareCampaign()" class="btn btn-outline-success btn-lg rounded-pill fw-bold">
-                                <i class="fas fa-share-alt me-2"></i> Lan tỏa yêu thương
-                            </button>
-                            
-                            <a href="{% url 'fundraising:campaign_list' %}" class="btn btn-link text-decoration-none text-muted mt-2">
-                                Xem các hoàn cảnh khác
-                            </a>
-                        </div>
+                        <a href="{% url 'fundraising:campaign_statement' pk=donation.campaign.pk %}" class="btn btn-outline-secondary rounded-pill fw-bold">
+                            <i class="fas fa-file-invoice-dollar me-2"></i> Xem sao kê dòng tiền
+                        </a>
                     </div>
+
+                </div>
+                <div class="card-footer bg-light py-3 text-muted small">
+                    Một email xác nhận đã được gửi đến hộp thư của bạn.
                 </div>
             </div>
 
@@ -56,37 +68,9 @@
 </div>
 
 <style>
-    /* Hiệu ứng trái tim đập nhẹ */
-    @keyframes pulse {
-        0% { transform: scale(1); }
-        50% { transform: scale(1.15); }
-        100% { transform: scale(1); }
-    }
-    .pulse-animation {
-        animation: pulse 1.5s infinite;
+    .dashed-line {
+        border-top: 1px dashed #dee2e6;
+        margin: 1rem 0;
     }
 </style>
-
-<script>
-    // Script chia sẻ nhanh (giống trang detail)
-    function shareCampaign() {
-        const shareData = {
-            title: '{{ campaign.title }}',
-            text: 'Tôi vừa ủng hộ cho bé {{ campaign.profile.nickname }}. Hãy cùng chung tay giúp đỡ nhé!',
-            url: "{% url 'fundraising:campaign_detail' pk=campaign.pk %}"
-        };
-
-        // Nếu trình duyệt hỗ trợ Web Share API (Mobile)
-        if (navigator.share) {
-            navigator.share(shareData)
-                .then(() => console.log('Shared successfully'))
-                .catch((err) => console.log('Error sharing', err));
-        } else {
-            // Fallback: Copy link
-            const fullUrl = window.location.origin + "{% url 'fundraising:campaign_detail' pk=campaign.pk %}";
-            navigator.clipboard.writeText(fullUrl);
-            alert("Đã sao chép liên kết chiến dịch! Bạn hãy gửi cho bạn bè nhé.");
-        }
-    }
-</script>
 {% endblock %}

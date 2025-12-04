@@ -1,5 +1,5 @@
 from django import forms
-from .models import KnowledgeArticle
+from .models import KnowledgeArticle, KnowledgeVideo
 
 class KnowledgeArticleForm(forms.ModelForm):
     """
@@ -23,4 +23,19 @@ class KnowledgeArticleForm(forms.ModelForm):
             'content': 'Nội dung',
             'thumbnail': 'Ảnh bìa',
             'tags': 'Thẻ (Tags)',
+        }
+
+class KnowledgeVideoForm(forms.ModelForm):
+    class Meta:
+        model = KnowledgeVideo
+        fields = ['title', 'category', 'speaker', 'video_url', 'duration', 'thumbnail']
+        
+        # Cập nhật widgets để thêm class Bootstrap 'form-control'
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nhập tiêu đề video...'}),
+            'category': forms.Select(attrs={'class': 'form-select'}),
+            'speaker': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Tên bác sĩ/diễn giả'}),
+            'video_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://www.youtube.com/watch?v=...'}),
+            'duration': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'VD: 10:30'}),
+            'thumbnail': forms.FileInput(attrs={'class': 'form-control'}),
         }

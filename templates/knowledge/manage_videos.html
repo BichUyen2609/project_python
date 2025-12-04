@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản lý Video của tôi{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header & Thống kê -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-primary">Quản lý Video</h2>
+            <p class="text-muted">Danh sách các video hướng dẫn bạn đã đăng tải.</p>
+        </div>
+        <div>
+            <a href="{% url 'knowledge:create_video' %}" class="btn btn-success">
+                <i class="fas fa-plus-circle me-1"></i> Đăng Video Mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-light border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="text-muted">Tổng số Video</h5>
+                    <h3 class="fw-bold">{{ videos.count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-light border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="text-muted">Tổng lượt xem</h5>
+                    <h3 class="fw-bold text-info">{{ total_views }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách Video -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th scope="col" class="ps-4">Video</th>
+                            <th scope="col">Danh mục</th>
+                            <th scope="col">Ngày đăng</th>
+                            <th scope="col" class="text-center">Lượt xem</th>
+                            <th scope="col" class="text-end pe-4">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for video in videos %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    {% if video.thumbnail %}
+                                        <img src="{{ video.thumbnail.url }}" alt="" class="rounded me-3" style="width: 80px; height: 45px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="bg-secondary rounded me-3 d-flex align-items-center justify-content-center text-white" style="width: 80px; height: 45px;">
+                                            <i class="fas fa-play"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <a href="{% url 'knowledge:video_detail' video.slug %}" class="text-decoration-none fw-bold text-dark">
+                                            {{ video.title|truncatechars:50 }}
+                                        </a>
+                                        <div class="small text-muted">{{ video.duration }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if video.category %}
+                                    <span class="badge bg-info text-dark">{{ video.category.name }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Chưa phân loại</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ video.created_at|date:"d/m/Y" }}</td>
+                            <td class="text-center fw-bold">{{ video.views }}</td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'knowledge:video_detail' video.slug %}" class="btn btn-sm btn-outline-primary me-1" title="Xem">
+                                    
+                                </a>
+                                <a href="{% url 'knowledge:edit_video' video.slug %}" class="btn btn-sm btn-outline-warning me-1" title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'knowledge:delete_video' video.slug %}" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <img src="https://via.placeholder.com/100?text=Empty" alt="Empty" class="mb-3 opacity-50">
+                                <p class="text-muted">Bạn chưa đăng video nào.</p>
+                                <a href="{% url 'knowledge:create_video' %}" class="btn btn-primary btn-sm">Đăng ngay</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

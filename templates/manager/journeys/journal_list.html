@@ -1,0 +1,417 @@
+{% extends 'manager/base.html' %}
+{% load humanize %}
+
+{% block title %}Quản Lý Nhật Ký - Trái Tim Dũng Cảm{% endblock %}
+{% block header %}Nhật Ký Hành Trình{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        /* BẢNG MÀU PASTEL NHẬT KÝ */
+        --brand-teal: #00897b;
+        --brand-teal-light: #b2dfdb;
+        
+        --pastel-blue: #e3f2fd;       /* Tổng bài viết */
+        --pastel-blue-text: #1565c0;
+        
+        --pastel-pink: #fce4ec;       /* Hình ảnh (Memory) */
+        --pastel-pink-text: #c2185b;
+        
+        --pastel-yellow: #fff9c4;     /* Mốc quan trọng (Highlight) */
+        --pastel-yellow-text: #fbc02d;
+        
+        --pastel-green: #e8f5e9;      /* Hôm nay (Fresh) */
+        --pastel-green-text: #2e7d32;
+        
+        --text-pencil: #455a64;
+        
+        /* Nền giấy */
+        --paper-bg: #fcfbf9;
+        --paper-texture: url("https://www.transparenttextures.com/patterns/cream-paper.png");
+    }
+
+    /* 1. CẤU HÌNH CHUNG */
+    body {
+        background-color: var(--paper-bg);
+        background-image: var(--paper-texture);
+        color: var(--text-pencil);
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.15rem;
+    }
+
+    /* 2. THẺ CARD (GIẤY NOTE) */
+    .admin-card {
+        background-color: #ffffff;
+        border: 1px solid rgba(0,0,0,0.05);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        transition: transform 0.2s ease;
+    }
+    .admin-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 137, 123, 0.08);
+    }
+
+    /* 3. FONTS TIÊU ĐỀ (VIẾT TAY) */
+    h1, h2, h3, h4, h5, h6, .hand-font {
+        font-family: 'Patrick Hand', cursive;
+    }
+
+    /* 4. KPI ICONS */
+    .icon-box-pastel {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+    .bg-pastel-blue { background-color: var(--pastel-blue); color: var(--pastel-blue-text); }
+    .bg-pastel-pink { background-color: var(--pastel-pink); color: var(--pastel-pink-text); }
+    .bg-pastel-yellow { background-color: var(--pastel-yellow); color: var(--pastel-yellow-text); }
+    .bg-pastel-green { background-color: var(--pastel-green); color: var(--pastel-green-text); }
+
+    /* 5. FORM INPUTS */
+    .form-control, .form-select {
+        background-color: #fff;
+        border: 1px solid #cfd8dc;
+        border-radius: 10px;
+        font-family: 'Patrick Hand', cursive;
+        color: var(--text-pencil);
+        padding: 0.6rem 1rem;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--brand-teal);
+        box-shadow: 0 0 0 4px rgba(0, 137, 123, 0.1);
+    }
+
+    /* 6. TABLE STYLE */
+    .table-paper thead th {
+        font-family: 'Patrick Hand', cursive;
+        font-size: 1.1rem;
+        color: var(--brand-teal);
+        background-color: rgba(0, 137, 123, 0.03);
+        border-bottom: 2px solid var(--brand-teal-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .table-paper tbody td {
+        border-bottom: 1px dashed #cfd8dc;
+        vertical-align: middle;
+        padding: 1rem;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f1f8e9;
+    }
+
+    /* 7. PHOTO POLAROID STYLE */
+    .photo-polaroid {
+        border: 3px solid #fff;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        border-radius: 4px;
+        transition: transform 0.2s;
+    }
+    .photo-polaroid:hover {
+        transform: rotate(-3deg) scale(1.1);
+        z-index: 10;
+    }
+
+    /* 8. BADGES */
+    .badge-pastel {
+        font-family: 'Patrick Hand', cursive;
+        padding: 0.4em 0.8em;
+        border-radius: 20px;
+        font-weight: normal;
+        font-size: 0.9rem;
+    }
+    .badge-milestone { background-color: var(--pastel-yellow); color: var(--pastel-yellow-text); }
+    .badge-tag { background-color: var(--pastel-blue); color: var(--pastel-blue-text); }
+
+    /* 9. PAGINATION */
+    .page-link {
+        border: none;
+        color: var(--text-pencil);
+        font-family: 'Patrick Hand', cursive;
+        margin: 0 2px;
+        border-radius: 8px !important;
+    }
+    .page-link:hover {
+        background-color: var(--pastel-green);
+        color: var(--pastel-green-text);
+    }
+    .page-item.disabled .page-link {
+        background-color: transparent;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Tổng bài viết</h6>
+                    <div class="icon-box-pastel bg-pastel-blue">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold">{{ stats.total_entries|intcomma }}</h2>
+                <div class="text-muted small">trang nhật ký</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Khoảnh khắc ảnh</h6>
+                    <div class="icon-box-pastel bg-pastel-pink">
+                        <i class="fas fa-camera-retro"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-pink-text);">{{ stats.total_photos|intcomma }}</h2>
+                <div class="text-muted small">bài viết có ảnh</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Mốc quan trọng</h6>
+                    <div class="icon-box-pastel bg-pastel-yellow">
+                        <i class="fas fa-flag"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-yellow-text);">{{ stats.milestones|intcomma }}</h2>
+                <div class="text-muted small">sự kiện đáng nhớ</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Đăng hôm nay</h6>
+                    <div class="icon-box-pastel bg-pastel-green">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-green-text);">+{{ stats.today_count }}</h2>
+                <div class="text-muted small">cập nhật mới nhất</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card admin-card mb-4">
+    <div class="card-body p-3">
+        {% if current_profile %}
+        <div class="mb-3 ps-1">
+            <span class="badge-pastel badge-tag fs-6 border border-info-subtle">
+                <i class="fas fa-filter me-1"></i> Nhật ký của bé: <strong>{{ current_profile.nickname }}</strong>
+            </span>
+            <a href="?" class="btn btn-sm btn-link text-decoration-none hand-font ms-2" style="color: var(--brand-teal);">
+                Xem tất cả
+            </a>
+        </div>
+        {% endif %}
+
+        <form method="GET" class="row g-3 align-items-center">
+            <input type="hidden" name="profile_id" value="{{ current_profile_id|default:'' }}">
+            
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted" style="border-radius: 10px 0 0 10px; border: 1px solid #cfd8dc;">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" name="q" class="form-control border-start-0 ps-0" 
+                           style="border-radius: 0 10px 10px 0;"
+                           placeholder="Tìm nội dung, tiêu đề, tên bé..." value="{{ search_query }}">
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="form-check form-switch pt-1 ms-2">
+                    <input class="form-check-input" type="checkbox" name="milestone" value="true" id="milestoneCheck" 
+                           style="cursor: pointer;"
+                           {% if is_milestone == 'true' %}checked{% endif %} onchange="this.form.submit()">
+                    <label class="form-check-label hand-font text-muted fs-6 mt-1" for="milestoneCheck">
+                        <i class="fas fa-flag text-warning me-1"></i>Chỉ hiện mốc quan trọng
+                    </label>
+                </div>
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="btn w-100 fw-bold hand-font text-white" 
+                        style="background-color: var(--brand-teal); border-radius: 10px; padding: 0.6rem;">
+                    Lọc nhật ký
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card admin-card">
+    <div class="card-header bg-white border-bottom-0 py-3 d-flex justify-content-between align-items-center" style="border-radius: 16px 16px 0 0;">
+        <h5 class="m-0 hand-font" style="color: var(--brand-teal);">
+            <i class="fas fa-book-open me-2"></i>Danh Sách Nhật Ký
+        </h5>
+        <span class="badge bg-light text-dark hand-font border">Tổng: {{ page_obj.paginator.count }}</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-paper align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Hình ảnh</th>
+                    <th>Nội dung cập nhật</th>
+                    <th>Hồ sơ bé</th>
+                    <th>Tương tác</th>
+                    <th>Thời gian</th>
+                    <th class="text-end pe-4">Xử lý</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in entries %}
+                <tr>
+                    <td class="ps-4 py-3">
+                        {% if entry.photo %}
+                            <a href="{{ entry.photo.url }}" target="_blank">
+                                <img src="{{ entry.photo.url }}" class="photo-polaroid" width="70" height="70" style="object-fit: cover;">
+                            </a>
+                        {% else %}
+                            <div class="rounded bg-light border d-flex align-items-center justify-content-center text-muted" style="width: 70px; height: 70px; border-radius: 8px;">
+                                <i class="fas fa-pen-nib fa-lg opacity-50"></i>
+                            </div>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="d-flex align-items-center mb-1">
+                            <span class="fw-bold text-dark me-2 fs-5" style="font-family: 'Cormorant Garamond';">{{ entry.title }}</span>
+                            {% if entry.is_milestone %}
+                                <span class="badge-pastel badge-milestone border border-warning">
+                                    <i class="fas fa-flag me-1"></i>Mốc
+                                </span>
+                            {% endif %}
+                        </div>
+                        <p class="small text-muted mb-0 text-truncate fst-italic" style="max-width: 350px;">
+                            {{ entry.content|striptags }}
+                        </p>
+                    </td>
+
+                    <td>
+                        <a href="?profile_id={{ entry.profile.id }}" class="text-decoration-none fw-bold small hand-font fs-6" style="color: var(--brand-teal);">
+                            <i class="fas fa-child me-1"></i>{{ entry.profile.nickname }}
+                        </a>
+                        <div class="small text-muted mt-1 hand-font">
+                            Bởi: {{ entry.profile.family_user.username }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <div class="small text-muted hand-font">
+                            <i class="fas fa-heart text-danger me-1"></i>{{ entry.like_count }} yêu thích
+                        </div>
+                    </td>
+
+                    <td class="small text-muted">
+                        <div class="fw-bold">{{ entry.created_at|date:"d/m/Y" }}</div>
+                        <div class="hand-font">{{ entry.created_at|date:"H:i" }}</div>
+                    </td>
+
+                    <td class="text-end pe-4">
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-light text-muted rounded-circle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="border-radius: 12px;">
+                                <li>
+                                    <a class="dropdown-item hand-font" href="#" target="_blank">
+                                        <i class="fas fa-external-link-alt me-2 text-primary"></i>Xem bài viết
+                                    </a>
+                                </li>
+                                
+                                <li>
+                                    <form method="POST" action="{% url 'manager:journal_toggle_milestone' entry.pk %}">
+                                        {% csrf_token %}
+                                        <button class="dropdown-item hand-font">
+                                            {% if entry.is_milestone %}
+                                                <i class="far fa-flag me-2 text-warning"></i>Bỏ đánh dấu Mốc
+                                            {% else %}
+                                                <i class="fas fa-flag me-2 text-warning"></i>Đánh dấu Mốc
+                                            {% endif %}
+                                        </button>
+                                    </form>
+                                </li>
+
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="POST" action="{% url 'manager:journal_delete' entry.pk %}">
+                                        {% csrf_token %}
+                                        <button class="dropdown-item text-danger hand-font" onclick="return confirm('Xóa bài nhật ký này? Hành động không thể hoàn tác.');">
+                                            <i class="fas fa-trash-alt me-2"></i>Xóa bài viết
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5">
+                        <div class="text-muted opacity-50 mb-3">
+                            <i class="fas fa-book-open fa-3x"></i>
+                        </div>
+                        <p class="text-muted hand-font fs-5">Chưa có trang nhật ký nào...</p>
+                        <a href="?" class="btn btn-sm btn-outline-secondary hand-font">Xóa bộ lọc</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="card-footer bg-white border-top-0 py-4" style="border-radius: 0 0 16px 16px;">
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&profile_id={{ current_profile_id }}&milestone={{ is_milestone }}">
+                           <i class="fas fa-arrow-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+                
+                <li class="page-item disabled">
+                    <span class="page-link hand-font text-dark fs-5">
+                        Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&profile_id={{ current_profile_id }}&milestone={{ is_milestone }}">
+                           <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

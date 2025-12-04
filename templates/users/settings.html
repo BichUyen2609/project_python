@@ -1,27 +1,40 @@
 {% extends "base.html" %}
-{% load static %} {% block title %}Cài đặt tài khoản{% endblock %}
+{% load static %}
+
+{% block title %}Cài đặt tài khoản{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/dashboard.css' %} ?v=1.1">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=1.2">
 {% endblock %}
 
 {% block content %}
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            <div class="card shadow-sm border-0">
+            <div class="card card-settings shadow-sm border-0">
                 <div class="card-header bg-white py-3">
                     <h4 class="fw-bold mb-0 text-brand-teal">Cài đặt tài khoản</h4>
                 </div>
                 <div class="card-body p-4">
+                    
                     <div class="text-center mb-4">
-                        
                         <div class="settings-avatar-wrapper">
-                            <img src="{{ user.profile.avatar.url }}" class="settings-avatar-img mb-3">
+                            {% if user.profile.avatar %}
+                                <img src="{{ user.profile.avatar.url }}" class="settings-avatar-img mb-3">
+                            {% else %}
+                                <img src="{% static 'img/default_avatar.png' %}" class="settings-avatar-img mb-3">
+                            {% endif %}
                         </div>
 
                         <h5 class="fw-bold">{{ user.username }}</h5>
-                        <span class="badge badge-role">{{ user.profile.get_user_type_display }}</span>
+                        
+                        <span class="badge badge-role 
+                            {% if user.profile.user_type == 'expert' %}bg-primary
+                            {% elif user.profile.user_type == 'donor' %}bg-warning text-dark
+                            {% elif user.profile.user_type == 'volunteer' %}bg-success
+                            {% else %}bg-secondary{% endif %}">
+                            {{ user.profile.get_user_type_display }}
+                        </span>
                     </div>
 
                     <form method="POST" enctype="multipart/form-data">
@@ -48,15 +61,63 @@
                             {{ p_form.phone_number }}
                         </div>
 
+                        {% if user.profile.user_type == 'expert' %}
+                        <div class="mt-4 p-3 bg-light rounded border border-primary border-opacity-25">
+                            <h6 class="text-primary text-uppercase small fw-bold mb-3 border-bottom border-primary border-opacity-25 pb-2">
+                                <i class="fas fa-user-md me-2"></i>Hồ sơ Chuyên môn
+                            </h6>
+                            
+                            <div class="mb-3 d-flex align-items-center">
+                                <span class="fw-bold me-2">Trạng thái:</span>
+                                {% if user.profile.verification_status == 'verified' %}
+                                    <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Đã xác thực</span>
+                                {% elif user.profile.verification_status == 'pending' %}
+                                    <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Đang chờ duyệt</span>
+                                {% elif user.profile.verification_status == 'rejected' %}
+                                    <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Bị từ chối</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Chưa gửi hồ sơ</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Chuyên khoa</label>
+                                    {{ e_form.specialization }} 
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Nơi công tác</label>
+                                    {{ e_form.workplace }}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Tài liệu xác minh (Bằng cấp/Thẻ NV)</label>
+                                {% if user.profile.verification_document %}
+                                    <div class="mb-2 small">
+                                        <i class="fas fa-file-alt text-success me-1"></i>
+                                        Đang lưu: <a href="{{ user.profile.verification_document.url }}" target="_blank" class="text-decoration-none">Xem tài liệu hiện tại</a>
+                                    </div>
+                                {% endif %}
+                                
+                                {{ e_form.verification_document }}
+                                <div class="form-text text-muted small">
+                                    <i class="fas fa-info-circle me-1"></i>Tải lên ảnh chụp mới sẽ chuyển trạng thái về "Chờ duyệt".
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
                         <h6 class="text-muted text-uppercase small fw-bold mb-3 mt-4 border-bottom pb-2">Hình ảnh</h6>
                         <div class="mb-4">
                             <label class="form-label fw-bold">Thay đổi ảnh đại diện</label>
                             {{ p_form.avatar }}
                         </div>
 
-                        <div class="d-flex justify-content-end gap-2">
-                            <a href="{% url 'users:dashboard' %}" class="btn btn-light">Hủy bỏ</a>
-                            <button type="submit" class="btn btn-primary fw-bold px-4">Lưu thay đổi</button>
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'users:dashboard' %}" class="btn btn-light text-muted fw-bold px-4">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-primary fw-bold px-4 shadow-sm">
+                                <i class="fas fa-save me-2"></i>Lưu thay đổi
+                            </button>
                         </div>
                     </form>
                 </div>

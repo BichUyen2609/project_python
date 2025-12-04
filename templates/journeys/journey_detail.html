@@ -5,7 +5,7 @@
 {% block title %}Hành trình của bé {{ profile.nickname }}{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/journeys_detail.css' %}?v=1.0">
+<link rel="stylesheet" href="{% static 'css/journeys_detail.css' %}?v=2.8">
 <style>
     /* CSS cho phần Reply và Share */
     .reply-form { display: none; margin-top: 10px; margin-left: 40px; }
@@ -14,13 +14,35 @@
     .btn-share-fb:hover { background: #145dbf; color: white; }
     .btn-copy-link { background: #e0e0e0; color: #333; border: none; }
     .btn-copy-link:hover { background: #d0d0d0; }
+    
+    /* Dropdown menu cho CRUD */
+    .crud-dropdown .dropdown-toggle::after { display: none; }
+    .crud-dropdown .dropdown-item { font-size: 0.9rem; padding: 6px 12px; }
+    .crud-dropdown .dropdown-item:hover { background-color: #f8f9fa; }
+    .crud-dropdown .text-danger:hover { background-color: #fee2e2; color: #dc3545; }
+
+    /* Ẩn hiện nút sửa xóa comment */
+    .comment-actions { opacity: 0; transition: opacity 0.2s; }
+    .group-hover-actions:hover .comment-options,
+    .group-hover-actions:hover .comment-actions { opacity: 1 !important; }
+    
+    /* Tinh chỉnh form sửa comment inline (nếu dùng) */
+    .comment-edit-form textarea {
+        resize: none;
+        border-radius: 15px;
+        background-color: #f8f9fa;
+    }
+    .comment-edit-form textarea:focus {
+        background-color: #fff;
+        box-shadow: 0 0 0 2px rgba(0,137,123,0.1);
+        border-color: #00897b;
+    }
 </style>
 {% endblock extra_head %}
 
 {% block content %}
 <div class="page-container">
     <div class="container py-5">
-
         <div class="profile-card content-wrapper">
             <div class="row g-4 align-items-center">
                 <div class="col-lg-4 text-center">
@@ -133,7 +155,11 @@
                     </div>
                     <div class="fund-actions text-center mt-4">
                         {% if user.is_authenticated and user == profile.family_user %}
-                            <a href="#" class="btn btn-outline-brand rounded-pill px-4">Quản lý chiến dịch</a>
+                            <a href="{% url 'fundraising:campaign_detail' pk=active_campaign.pk %}" 
+                                class="btn btn-outline-brand rounded-pill px-4">
+                                Quản lý chiến dịch
+                            </a>
+
                         {% else %}
                             <a href="{% url 'fundraising:campaign_detail' active_campaign.pk %}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-dream">❤️ Ủng hộ ngay</a>
                         {% endif %}
@@ -185,11 +211,26 @@
                                     <span class="post-date text-muted small">{{ entry.created_at|date:"d/m/Y H:i" }}</span>
                                 </div>
                                 
-                                {% if entry.is_milestone %}
-                                    <span class="badge bg-warning text-dark rounded-pill shadow-sm">
-                                        <i class="fas fa-star me-1"></i> Mốc quan trọng
-                                    </span>
-                                {% endif %}
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if entry.is_milestone %}
+                                        <span class="badge bg-warning text-dark rounded-pill shadow-sm">
+                                            <i class="fas fa-star me-1"></i> Mốc quan trọng
+                                        </span>
+                                    {% endif %}
+
+                                    {% if user.is_authenticated and user == profile.family_user %}
+                                    <div class="dropdown crud-dropdown ms-2">
+                                        <button class="btn btn-light btn-sm rounded-circle dropdown-toggle p-0" type="button" data-bs-toggle="dropdown" style="width: 30px; height: 30px;">
+                                            <i class="fas fa-ellipsis-v text-muted"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                            <li><a class="dropdown-item" href="{% url 'journeys:edit_journal_entry' entry.pk %}"><i class="fas fa-edit text-primary me-2"></i>Chỉnh sửa</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item text-danger" href="{% url 'journeys:delete_journal_entry' entry.pk %}" onclick="return confirm('Bạn có chắc chắn muốn xóa bài viết này không?');"><i class="fas fa-trash-alt me-2"></i>Xóa bài</a></li>
+                                        </ul>
+                                    </div>
+                                    {% endif %}
+                                </div>
                             </div>
 
                             <div class="post-body mt-3">{{ entry.content|linebreaksbr }}</div>
@@ -216,39 +257,97 @@
                                 <div class="collapse show" id="comments-{{ entry.id }}">
                                     <div class="comments-list">
                                         {% for comment in entry.comments.all %}
-                                            {% if not comment.parent %} <div class="comment-container mb-3">
-                                                <div class="comment-item d-flex">
-                                                    {% if comment.author.profile.avatar %}
-                                                        <img src="{{ comment.author.profile.avatar.url }}" class="comment-avatar rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
-                                                    {% else %}
-                                                        <img src="{% static 'img/default_avatar.png' %}" class="comment-avatar rounded-circle" style="width: 32px; height: 32px;">
-                                                    {% endif %}
+                                            {% if not comment.parent %} 
+                                            <div class="comment-container mb-3" id="comment-row-{{ comment.id }}">
+                                                <div class="comment-item d-flex group-hover-actions">
+                                                    <div class="flex-shrink-0">
+                                                        {% if comment.author.profile.avatar %}
+                                                            <img src="{{ comment.author.profile.avatar.url }}" class="comment-avatar rounded-circle" style="width: 32px; height: 32px; object-fit: cover;">
+                                                        {% else %}
+                                                            <img src="{% static 'img/default_avatar.png' %}" class="comment-avatar rounded-circle" style="width: 32px; height: 32px;">
+                                                        {% endif %}
+                                                    </div>
+
                                                     <div class="flex-grow-1 ms-2">
-                                                        <div class="comment-bubble bg-light p-2 rounded">
-                                                            <div class="d-flex justify-content-between">
-                                                                <strong class="small">{{ comment.author.last_name|default:comment.author.username }}</strong>
-                                                                <small class="text-muted" style="font-size: 0.7rem;">{{ comment.created_at|timesince }} trước</small>
+                                                        <div class="comment-display" id="comment-display-{{ comment.id }}">
+                                                            <div class="comment-bubble bg-light p-2 rounded position-relative">
+                                                                <div class="d-flex justify-content-between">
+                                                                    <strong class="small">{{ comment.author.last_name|default:comment.author.username }}</strong>
+                                                                    
+                                                                    {% if user.is_authenticated %}
+                                                                        <div class="comment-actions d-flex gap-1 align-items-center">
+                                                                            {% if user == comment.author %}
+                                                                                <button onclick="toggleEditComment('{{ comment.id }}')" class="btn btn-link p-0 text-muted" title="Sửa"><i class="fas fa-pen fa-xs"></i></button>
+                                                                            {% endif %}
+                                                                            {% if user == comment.author or user == profile.family_user %}
+                                                                                <a href="{% url 'journeys:delete_comment' comment.id %}" class="text-danger ms-1" onclick="return confirm('Xóa bình luận này?')" title="Xóa"><i class="fas fa-times fa-xs"></i></a>
+                                                                            {% endif %}
+                                                                        </div>
+                                                                    {% endif %}
+                                                                </div>
+                                                                <p class="mb-0 small text-break">{{ comment.content }}</p>
                                                             </div>
-                                                            <p class="mb-0 small">{{ comment.content }}</p>
+                                                            
+                                                            <div class="d-flex align-items-center mt-1 ms-1 gap-3">
+                                                                <small class="text-muted" style="font-size: 0.7rem;">{{ comment.created_at|timesince }} trước</small>
+                                                                <a href="javascript:void(0)" onclick="toggleReplyForm('reply-form-{{ comment.id }}')" class="text-decoration-none small fw-bold text-secondary">Phản hồi</a>
+                                                            </div>
                                                         </div>
-                                                        
-                                                        <div class="ms-1 mt-1">
-                                                            <a href="javascript:void(0)" onclick="toggleReplyForm('reply-form-{{ comment.id }}')" class="text-decoration-none small text-muted fw-bold">Phản hồi</a>
+
+                                                        <div class="comment-edit-form d-none" id="comment-edit-{{ comment.id }}">
+                                                            <form method="POST" action="{% url 'journeys:edit_comment' comment.id %}">
+                                                                {% csrf_token %}
+                                                                <textarea name="content" class="form-control form-control-sm mb-2" rows="2">{{ comment.content }}</textarea>
+                                                                <div class="d-flex justify-content-end gap-2">
+                                                                    <button type="button" class="btn btn-sm btn-light rounded-pill" onclick="toggleEditComment('{{ comment.id }}')">Hủy</button>
+                                                                    <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Lưu</button>
+                                                                </div>
+                                                            </form>
                                                         </div>
                                                     </div>
                                                 </div>
 
                                                 {% for reply in comment.replies.all %}
-                                                <div class="comment-item reply-item d-flex mt-2">
-                                                    {% if reply.author.profile.avatar %}
-                                                        <img src="{{ reply.author.profile.avatar.url }}" class="comment-avatar rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
-                                                    {% else %}
-                                                        <img src="{% static 'img/default_avatar.png' %}" class="comment-avatar rounded-circle" style="width: 28px; height: 28px;">
-                                                    {% endif %}
+                                                <div class="comment-item reply-item d-flex mt-2 group-hover-actions">
+                                                    <div class="flex-shrink-0">
+                                                        {% if reply.author.profile.avatar %}
+                                                            <img src="{{ reply.author.profile.avatar.url }}" class="comment-avatar rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
+                                                        {% else %}
+                                                            <img src="{% static 'img/default_avatar.png' %}" class="comment-avatar rounded-circle" style="width: 28px; height: 28px;">
+                                                        {% endif %}
+                                                    </div>
+
                                                     <div class="flex-grow-1 ms-2">
-                                                        <div class="comment-bubble bg-light p-2 rounded">
-                                                            <strong class="small">{{ reply.author.last_name|default:reply.author.username }}</strong>
-                                                            <p class="mb-0 small">{{ reply.content }}</p>
+                                                        <div class="comment-display" id="comment-display-{{ reply.id }}">
+                                                            <div class="comment-bubble bg-light p-2 rounded position-relative">
+                                                                <div class="d-flex justify-content-between">
+                                                                    <strong class="small">{{ reply.author.last_name|default:reply.author.username }}</strong>
+                                                                    
+                                                                    {% if user.is_authenticated %}
+                                                                        <div class="comment-actions d-flex gap-1 align-items-center">
+                                                                            {% if user == reply.author %}
+                                                                                <button onclick="toggleEditComment('{{ reply.id }}')" class="btn btn-link p-0 text-muted" title="Sửa"><i class="fas fa-pen fa-xs"></i></button>
+                                                                            {% endif %}
+                                                                            {% if user == reply.author or user == profile.family_user %}
+                                                                                <a href="{% url 'journeys:delete_comment' reply.id %}" class="text-danger ms-1" onclick="return confirm('Xóa phản hồi này?')" title="Xóa"><i class="fas fa-times fa-xs"></i></a>
+                                                                            {% endif %}
+                                                                        </div>
+                                                                    {% endif %}
+                                                                </div>
+                                                                <p class="mb-0 small text-break">{{ reply.content }}</p>
+                                                            </div>
+                                                            <small class="text-muted ms-1" style="font-size: 0.7rem;">{{ reply.created_at|timesince }} trước</small>
+                                                        </div>
+
+                                                        <div class="comment-edit-form d-none" id="comment-edit-{{ reply.id }}">
+                                                            <form method="POST" action="{% url 'journeys:edit_comment' reply.id %}">
+                                                                {% csrf_token %}
+                                                                <textarea name="content" class="form-control form-control-sm mb-2" rows="1">{{ reply.content }}</textarea>
+                                                                <div class="d-flex justify-content-end gap-2">
+                                                                    <button type="button" class="btn btn-sm btn-light rounded-pill" onclick="toggleEditComment('{{ reply.id }}')">Hủy</button>
+                                                                    <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Lưu</button>
+                                                                </div>
+                                                            </form>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -259,7 +358,8 @@
                                                     <form method="POST" class="d-flex gap-2">
                                                         {% csrf_token %}
                                                         <input type="hidden" name="journal_entry_id" value="{{ entry.pk }}">
-                                                        <input type="hidden" name="parent_id" value="{{ comment.id }}"> <input type="text" name="content" class="form-control form-control-sm rounded-pill" placeholder="Trả lời {{ comment.author.username }}..." required>
+                                                        <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                                                        <input type="text" name="content" class="form-control form-control-sm rounded-pill" placeholder="Trả lời {{ comment.author.username }}..." required>
                                                         <button type="submit" name="submit_comment" class="btn btn-sm btn-primary rounded-circle"><i class="fas fa-paper-plane"></i></button>
                                                     </form>
                                                     {% else %}
@@ -343,12 +443,26 @@
 {% block extra_scripts %}
 <script>
     // Hàm bật tắt form trả lời
-    function toggleReplyForm(formId) {
-        var form = document.getElementById(formId);
+    function toggleReplyForm(id) {
+        var form = document.getElementById(id);
         if (form.style.display === "block") {
             form.style.display = "none";
         } else {
             form.style.display = "block";
+        }
+    }
+
+    // Hàm bật tắt chế độ sửa bình luận
+    function toggleEditComment(id) {
+        var displayDiv = document.getElementById('comment-display-' + id);
+        var editForm = document.getElementById('comment-edit-' + id);
+        
+        if (editForm.classList.contains('d-none')) {
+            displayDiv.classList.add('d-none');
+            editForm.classList.remove('d-none');
+        } else {
+            displayDiv.classList.remove('d-none');
+            editForm.classList.add('d-none');
         }
     }
 

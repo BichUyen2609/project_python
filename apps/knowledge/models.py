@@ -1,3 +1,4 @@
+#apps/knowledge/models.py
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils.text import slugify
@@ -109,11 +110,15 @@ class KnowledgeArticle(models.Model):
 # 3. VIDEO HƯỚNG DẪN
 # ==============================================================================
 
+
 class KnowledgeVideo(models.Model):
     """
     Video hướng dẫn (Link Youtube/Vimeo).
     """
     category = models.ForeignKey(KnowledgeCategory, on_delete=models.SET_NULL, null=True, blank=True, related_name='videos', verbose_name="Danh mục")
+    
+    # [THÊM MỚI] Trường này để biết ai là người đăng video
+    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='knowledge_videos', verbose_name="Người đăng")
     
     title = models.CharField(max_length=200, verbose_name="Tiêu đề video")
     slug = models.SlugField(unique=True, blank=True, max_length=255)

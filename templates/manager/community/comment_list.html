@@ -1,0 +1,390 @@
+{% extends 'manager/base.html' %}
+{% load humanize %}
+{% load static %}
+
+{% block title %}Quản Lý Bình Luận - Trái Tim Dũng Cảm{% endblock %}
+{% block header %}Bình Luận Cộng Đồng{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        /* BẢNG MÀU PASTEL BÌNH LUẬN */
+        --brand-teal: #00897b;
+        
+        --pastel-blue: #e3f2fd;       /* Tổng bình luận */
+        --pastel-blue-text: #1565c0;
+        
+        --pastel-purple: #f3e5f5;     /* Gốc */
+        --pastel-purple-text: #7b1fa2;
+        
+        --pastel-orange: #fff3e0;     /* Phản hồi */
+        --pastel-orange-text: #ef6c00;
+        
+        --pastel-green: #e8f5e9;      /* Mới 7 ngày */
+        --pastel-green-text: #2e7d32;
+        
+        --text-pencil: #455a64;
+        
+        /* Nền giấy */
+        --paper-bg: #fcfbf9;
+        --paper-texture: url("https://www.transparenttextures.com/patterns/cream-paper.png");
+    }
+
+    /* 1. CẤU HÌNH CHUNG */
+    body {
+        background-color: var(--paper-bg);
+        background-image: var(--paper-texture);
+        color: var(--text-pencil);
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.15rem;
+    }
+
+    /* 2. THẺ CARD */
+    .admin-card {
+        background-color: #ffffff;
+        border: 1px solid rgba(0,0,0,0.05);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        transition: transform 0.2s ease;
+    }
+    .admin-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 137, 123, 0.08);
+    }
+
+    /* 3. FONTS TIÊU ĐỀ (VIẾT TAY) */
+    h1, h2, h3, h4, h5, h6, .hand-font {
+        font-family: 'Patrick Hand', cursive;
+    }
+
+    /* 4. KPI ICONS */
+    .icon-box-pastel {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+    .bg-pastel-blue { background-color: var(--pastel-blue); color: var(--pastel-blue-text); }
+    .bg-pastel-purple { background-color: var(--pastel-purple); color: var(--pastel-purple-text); }
+    .bg-pastel-orange { background-color: var(--pastel-orange); color: var(--pastel-orange-text); }
+    .bg-pastel-green { background-color: var(--pastel-green); color: var(--pastel-green-text); }
+
+    /* 5. FORM INPUTS */
+    .form-control, .form-select {
+        background-color: #fff;
+        border: 1px solid #cfd8dc;
+        border-radius: 10px;
+        font-family: 'Patrick Hand', cursive;
+        color: var(--text-pencil);
+        padding: 0.6rem 1rem;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--brand-teal);
+        box-shadow: 0 0 0 4px rgba(0, 137, 123, 0.1);
+    }
+
+    /* 6. TABLE STYLE */
+    .table-paper thead th {
+        font-family: 'Patrick Hand', cursive;
+        font-size: 1.1rem;
+        color: var(--brand-teal);
+        background-color: rgba(0, 137, 123, 0.03);
+        border-bottom: 2px solid #b2dfdb;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .table-paper tbody td {
+        border-bottom: 1px dashed #cfd8dc;
+        vertical-align: middle;
+        padding: 1rem;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f1f8e9;
+    }
+
+    /* 7. BADGES */
+    .badge-pastel {
+        font-family: 'Patrick Hand', cursive;
+        padding: 0.4em 0.8em;
+        border-radius: 20px;
+        font-weight: normal;
+        font-size: 0.9rem;
+    }
+    .badge-reply { background-color: #eee; color: #616161; border: 1px solid #bdbdbd; }
+
+    /* 8. LIST GROUP (QUICK ACTIONS) */
+    .list-group-sketch .list-group-item {
+        border: none;
+        border-bottom: 1px dashed #cfd8dc;
+        font-family: 'Patrick Hand', cursive;
+        color: var(--text-pencil);
+        padding: 1rem;
+        background: transparent;
+    }
+    .list-group-sketch .list-group-item:last-child { border-bottom: none; }
+    .list-group-sketch .list-group-item:hover { background-color: #e3f2fd; }
+    .list-group-sketch .list-group-item.active {
+        background-color: var(--brand-teal);
+        color: #fff;
+        font-weight: bold;
+    }
+
+    /* 9. PAGINATION */
+    .page-link {
+        border: none;
+        color: var(--text-pencil);
+        font-family: 'Patrick Hand', cursive;
+        margin: 0 2px;
+        border-radius: 8px !important;
+    }
+    .page-link:hover {
+        background-color: var(--pastel-green);
+        color: var(--pastel-green-text);
+    }
+    .page-item.disabled .page-link { background-color: transparent; font-weight: bold; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="row g-4 mb-4">
+    {% with stats=stats %}
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Tổng Bình Luận</h6>
+                    <div class="icon-box-pastel bg-pastel-blue">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-blue-text);">{{ stats.total_comments|intcomma }}</h2>
+                <div class="text-muted small hand-font">lượt thảo luận</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Bình Luận Gốc</h6>
+                    <div class="icon-box-pastel bg-pastel-purple">
+                        <i class="fas fa-comment-dots"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-purple-text);">{{ stats.total_parent_comments|intcomma }}</h2>
+                <div class="text-muted small hand-font">ý kiến trực tiếp</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Phản Hồi</h6>
+                    <div class="icon-box-pastel bg-pastel-orange">
+                        <i class="fas fa-reply-all"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-orange-text);">{{ stats.total_replies|intcomma }}</h2>
+                <div class="text-muted small hand-font">trả lời bình luận</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Mới (7 ngày)</h6>
+                    <div class="icon-box-pastel bg-pastel-green">
+                        <i class="fas fa-history"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-green-text);">{{ stats.new_comments_7d|intcomma }}</h2>
+                <div class="text-muted small hand-font">hoạt động gần đây</div>
+            </div>
+        </div>
+    </div>
+    {% endwith %}
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card admin-card mb-4">
+            <div class="card-body p-3">
+                <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+                    <input type="hidden" name="post" value="{{ current_post_pk }}">
+                    
+                    <div class="input-group flex-grow-1" style="min-width: 200px;">
+                        <span class="input-group-text border-end-0 bg-white" style="border-radius: 10px 0 0 10px;">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" name="q" class="form-control border-start-0 ps-0" 
+                               style="border-radius: 0 10px 10px 0;"
+                               placeholder="Tìm nội dung/tác giả..." value="{{ search_query }}">
+                    </div>
+                    
+                    <select name="parent_only" class="form-select w-auto" onchange="this.form.submit()">
+                        <option value="false" {% if parent_only == 'false' %}selected{% endif %}>Tất cả</option>
+                        <option value="true" {% if parent_only == 'true' %}selected{% endif %}>Bình luận Gốc</option>
+                    </select>
+
+                    <button class="btn text-white fw-bold hand-font" type="submit" 
+                            style="background-color: var(--brand-teal); border-radius: 10px;">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card admin-card">
+            <div class="card-header bg-white border-bottom-0 py-3" style="border-radius: 16px 16px 0 0;">
+                <h6 class="m-0 fw-bold hand-font" style="color: var(--brand-teal);">
+                    <i class="fas fa-list-ul me-2"></i>Danh sách Bình luận
+                </h6>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover table-paper align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4" style="width: 40%;">Nội dung</th>
+                            <th>Bài viết gốc</th>
+                            <th>Tác giả</th>
+                            <th>Thời gian</th>
+                            <th class="text-end pe-4">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comment in comments %}
+                        <tr>
+                            <td class="ps-4">
+                                {% if comment.parent %}
+                                    <span class="badge-pastel badge-reply me-2" style="font-size: 0.7rem;">
+                                        <i class="fas fa-level-up-alt fa-rotate-90 me-1"></i>Phản hồi
+                                    </span>
+                                {% endif %}
+                                <span class="d-block text-dark fst-italic">"{{ comment.content|truncatechars:80 }}"</span>
+                                {% if comment.reply_count > 0 %}
+                                    <small class="text-info fw-bold hand-font mt-1 d-block">{{ comment.reply_count }} phản hồi</small>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if comment.post %}
+                                    <a href="{% url 'community:post_detail' slug=comment.post.slug %}" class="text-dark text-decoration-none d-block fw-bold small" target="_blank" title="{{ comment.post.title }}">
+                                        {{ comment.post.title|truncatechars:30 }}
+                                        <i class="fas fa-external-link-alt small ms-1 text-primary"></i>
+                                    </a>
+                                    <small class="text-muted hand-font">ID: {{ comment.post.pk }}</small>
+                                {% elif comment.journal_entry %}
+                                    <a href="{% url 'journeys:journey_detail' pk=comment.journal_entry.pk %}" class="text-dark text-decoration-none d-block fw-bold small" target="_blank">
+                                        [Nhật ký] #{{ comment.journal_entry.pk }}
+                                        <i class="fas fa-external-link-alt small ms-1 text-primary"></i>
+                                    </a>
+                                {% else %}
+                                    <span class="text-danger hand-font">Không xác định</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="fw-bold small">{{ comment.author.username }}</div>
+                            </td>
+
+                            <td>
+                                <div class="small hand-font">{{ comment.created_at|date:"d/m/Y H:i" }}</div>
+                            </td>
+
+                            <td class="text-end pe-4">
+                                <a href="{% url 'manager:comment_delete' pk=comment.pk %}" 
+                                   class="btn btn-sm btn-outline-danger border-0 rounded-circle" 
+                                   title="Xóa vĩnh viễn"
+                                   onclick="return confirm('Bạn có chắc chắn xóa bình luận này? Hành động này không thể hoàn tác!')">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="far fa-comments fa-3x mb-3 opacity-50"></i>
+                                <p class="hand-font fs-5">Không tìm thấy bình luận nào.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if is_paginated %}
+            <div class="card-footer bg-white border-top-0 py-4" style="border-radius: 0 0 16px 16px;">
+                <nav>
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&post={{ current_post_pk }}&parent_only={{ parent_only }}">
+                                    <i class="fas fa-arrow-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                        <li class="page-item disabled">
+                            <span class="page-link hand-font text-dark fs-5">
+                                Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&post={{ current_post_pk }}&parent_only={{ parent_only }}">
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card admin-card mb-4">
+            <div class="card-header bg-white border-bottom-0 py-3" style="border-radius: 16px 16px 0 0;">
+                <h6 class="m-0 fw-bold hand-font" style="color: var(--brand-teal);">
+                    <i class="fas fa-search me-2"></i>Cần Kiểm Duyệt
+                </h6>
+            </div>
+            <div class="list-group list-group-sketch list-group-flush px-3 pb-3">
+                {% for post in top_commented_posts %}
+                    <a href="?post={{ post.pk }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if current_post_pk|slugify == post.pk|slugify %}active{% endif %}">
+                        <span class="text-truncate" style="max-width: 200px;">{{ post.title }}</span>
+                        <span class="badge bg-white text-dark border border-secondary rounded-pill hand-font">{{ post.total_comments|intcomma }}</span>
+                    </a>
+                {% empty %}
+                    <span class="list-group-item text-muted hand-font">Không có bài viết nào nổi bật.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card admin-card" style="background-color: #ffebee; border: 1px solid #ffcdd2;">
+            <div class="card-header bg-transparent border-bottom-0 py-3">
+                <h6 class="m-0 fw-bold hand-font" style="color: #c62828;">
+                    <i class="fas fa-exclamation-circle me-1"></i>Lưu ý Quản lý
+                </h6>
+            </div>
+            <div class="card-body hand-font text-dark pt-0">
+                <p class="mb-2">Kiểm tra các bình luận bị báo cáo spam hoặc có ngôn ngữ không phù hợp.</p>
+                <p class="mb-0">Sử dụng cột <strong>Bài viết gốc</strong> để xem ngữ cảnh của bình luận trước khi xóa.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

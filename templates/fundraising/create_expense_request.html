@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Yêu Cầu Giải Ngân - {{ campaign.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-teal text-white p-4">
+                    <h4 class="mb-0 fw-bold"><i class="fas fa-file-invoice-dollar me-2"></i> Tạo Yêu Cầu Giải Ngân</h4>
+                    <p class="mb-0 small opacity-75">Chiến dịch: {{ campaign.title }}</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <div class="alert alert-info d-flex align-items-center mb-4">
+                        <i class="fas fa-wallet fa-2x me-3"></i>
+                        <div>
+                            <strong>Số dư khả dụng:</strong>
+                            <span class="fs-5 fw-bold text-primary">{{ campaign.remaining_balance|intcomma }} đ</span>
+                            <div class="small">Bạn chỉ có thể yêu cầu tối đa số tiền này.</div>
+                        </div>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            {{ form.title.label_tag }}
+                            {{ form.title }}
+                            {{ form.title.errors }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.amount.label_tag }}
+                                <div class="input-group">
+                                    {{ form.amount }}
+                                    <span class="input-group-text">VNĐ</span>
+                                </div>
+                                {{ form.amount.errors }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.date.label_tag }}
+                                {{ form.date }}
+                                {{ form.date.errors }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.category.label_tag }}
+                            {{ form.category }}
+                            {{ form.category.errors }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Chứng từ đính kèm (Bắt buộc)</label>
+                            <div class="card bg-light border-0 p-3">
+                                {% if form.proof_documents.field.queryset.exists %}
+                                    <div class="document-list">
+                                        {{ form.proof_documents }}
+                                    </div>
+                                    <div class="form-text mt-2 text-muted">
+                                        <i class="fas fa-info-circle"></i> Chọn các hóa đơn liên quan đến khoản chi này.
+                                    </div>
+                                {% else %}
+                                    <p class="text-danger mb-2">Chưa có chứng từ nào.</p>
+                                    <a href="{% url 'fundraising:upload_verification_document' pk=campaign.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-upload me-1"></i> Tải lên chứng từ ngay
+                                    </a>
+                                {% endif %}
+                            </div>
+                            {{ form.proof_documents.errors }}
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'fundraising:campaign_detail' pk=campaign.pk %}" class="btn btn-outline-secondary px-4">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-teal px-4 fw-bold">Gửi Yêu Cầu</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* CSS nhỏ để chỉnh checkbox đẹp hơn */
+    .document-list ul { list-style: none; padding-left: 0; margin-bottom: 0; }
+    .document-list li { margin-bottom: 8px; padding: 8px; background: white; border: 1px solid #eee; border-radius: 5px; }
+    .document-list input[type="checkbox"] { margin-right: 10px; transform: scale(1.2); }
+    .btn-teal { background-color: #009688; color: white; }
+    .btn-teal:hover { background-color: #00796b; color: white; }
+    .bg-teal { background-color: #009688; }
+</style>
+{% endblock %}

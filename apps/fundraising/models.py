@@ -1,3 +1,4 @@
+# apps/fundraising/models.py
 from django.db import models
 from django.contrib.auth.models import User
 from datetime import date
@@ -80,43 +81,46 @@ class FundraisingCampaign(models.Model):
 class Donation(models.Model):
     """
     Lưu thông tin về mỗi lượt quyên góp.
-    Hỗ trợ tích hợp cổng thanh toán (Momo, ZaloPay, v.v.)
+    Hỗ trợ tích hợp Webhook VietQR (Casso/SePay).
     """
     PAYMENT_METHOD_CHOICES = (
-        ('momo', 'Ví Momo'),
-        ('zalopay', 'ZaloPay'),
-        ('vnpay', 'VNPay'),
-        ('shopeepay', 'ShopeePay'),
-        ('bank_transfer', 'Chuyển khoản ngân hàng'),
+        ('vietqr', 'Chuyển khoản (VietQR)'), # Chính là bank_transfer nhưng tự động
+        ('manual_bank', 'Chuyển khoản thủ công'),
         ('cod', 'Tiền mặt'),
     )
 
     PAYMENT_STATUS_CHOICES = (
-        ('pending', 'Đang xử lý'), 
+        ('pending', 'Đang chờ chuyển khoản'), 
         ('success', 'Thành công'), 
         ('failed', 'Thất bại'),    
         ('cancelled', 'Đã hủy'),   
     )
 
     campaign = models.ForeignKey(FundraisingCampaign, on_delete=models.CASCADE, related_name='donations')
-    donor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Nhà hảo tâm")
+    
+    # User (nếu đã login) hoặc Null (khách vãng lai)
+    donor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Tài khoản nhà hảo tâm")
+    
+    # Thông tin người quyên góp (Lưu đè kể cả user để snapshot)
     donor_name = models.CharField(max_length=100, verbose_name="Tên hiển thị")
+    donor_email = models.EmailField(max_length=255, blank=True, null=True, verbose_name="Email (Khách)")
+    donor_phone = models.CharField(max_length=20, blank=True, null=True, verbose_name="SĐT (Khách)")
+    
     amount = models.DecimalField(max_digits=12, decimal_places=0, verbose_name="Số tiền")
     message = models.TextField(blank=True, verbose_name="Lời nhắn")
     is_anonymous = models.BooleanField(default=False, verbose_name="Ẩn danh")
     
-    # Các trường phục vụ Payment Gateway
-    order_id = models.CharField(max_length=100, unique=True, null=True, blank=True, verbose_name="Mã đơn hàng hệ thống")
-    transaction_id = models.CharField(max_length=100, null=True, blank=True, verbose_name="Mã giao dịch từ Cổng TT")
-    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, default='bank_transfer', verbose_name="Phương thức thanh toán")
-    status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending', verbose_name="Trạng thái thanh toán")
+    # --- Payment Gateway Fields ---
+    order_id = models.CharField(max_length=100, unique=True, null=True, blank=True, verbose_name="Mã đơn hàng (Order ID)")
+    transaction_id = models.CharField(max_length=100, null=True, blank=True, verbose_name="Mã tham chiếu NH (FT...)")
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, default='vietqr', verbose_name="Phương thức")
+    status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending', verbose_name="Trạng thái")
     
-    is_paid = models.BooleanField(default=False, verbose_name="Đã thanh toán (Legacy)") 
+    is_paid = models.BooleanField(default=False, verbose_name="Đã nhận tiền") 
 
     created_at = models.DateTimeField(auto_now_add=True)
 
     def save(self, *args, **kwargs):
-        # Đồng bộ is_paid
         if self.status == 'success':
             self.is_paid = True
         else:
@@ -124,8 +128,7 @@ class Donation(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.donor_name} - {self.amount} ({self.get_status_display()})"
-
+        return f"{self.order_id} - {self.amount} - {self.status}"
 
 class CampaignPostVerification(models.Model):
     """
@@ -145,8 +148,7 @@ class CampaignPostVerification(models.Model):
 
 class CampaignExpense(models.Model):
     """
-    Đại diện cho một khoản chi tiêu thực tế.
-    Áp dụng quy trình Maker-Checker (Người kiểm tra - Người duyệt chi).
+    Đóng vai trò là PayoutRequest (Yêu cầu giải ngân).
     """
     CATEGORY_CHOICES = (
         ('surgery', 'Chi phí phẫu thuật'),
@@ -158,10 +160,10 @@ class CampaignExpense(models.Model):
     )
 
     STATUS_CHOICES = (
-        ('pending', 'Chờ kiểm tra'),        # Mới tạo, chưa ai check
-        ('verified', 'Đã kiểm tra hóa đơn'),# Admin 1 (Maker) đã check hóa đơn OK
-        ('approved', 'Đã giải ngân'),       # Admin 2 (Approver) đã chuyển tiền
-        ('rejected', 'Từ chối'),            # Hủy
+        ('pending', 'Chờ duyệt'),           # Gia đình tạo, Admin chưa xem
+        ('verified', 'Đã duyệt hồ sơ'),     # Admin xác nhận chứng từ OK
+        ('approved', 'Đã chuyển tiền'),     # Admin đã chuyển khoản (Payout thành công)
+        ('rejected', 'Từ chối'),            # Không hợp lệ
     )
 
     campaign = models.ForeignKey(FundraisingCampaign, on_delete=models.CASCADE, related_name='expenses')
@@ -174,11 +176,11 @@ class CampaignExpense(models.Model):
     proof_documents = models.ManyToManyField(CampaignPostVerification, blank=True, related_name='related_expenses', verbose_name="Chứng từ đính kèm")
     
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name="Trạng thái")
-    note = models.TextField(blank=True, verbose_name="Ghi chú của Admin")
+    note = models.TextField(blank=True, verbose_name="Ghi chú của Admin (Lý do từ chối/Mã giao dịch chi)")
 
-    # [NEW] Fields cho quy trình Maker-Checker
-    verifier = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='verified_expenses', verbose_name="Người kiểm tra hóa đơn (Maker)")
-    approver = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_expenses', verbose_name="Người chuyển tiền (Checker)")
+    # Maker-Checker logic
+    verifier = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='verified_expenses', verbose_name="Người kiểm tra (Maker)")
+    approver = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_expenses', verbose_name="Người duyệt chi (Checker)")
     
     created_at = models.DateTimeField(auto_now_add=True)
 

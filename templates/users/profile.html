@@ -1,22 +1,37 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load humanize %}
 
 {% block title %}Hồ sơ của {{ target_user.last_name|default:target_user.username }}{% endblock %}
 
 {% block content %}
 <div class="container py-5">
     <div class="row justify-content-center">
+        
         <div class="col-lg-4 mb-4">
             <div class="card card-profile border-0 shadow-sm text-center p-4 h-100">
                 <div class="card-body">
                     <div class="profile-avatar-container position-relative d-inline-block mb-3">
-                        <img src="{{ user_profile.avatar.url|default:'https://via.placeholder.com/150' }}" 
-                             class="profile-avatar rounded-circle border border-4 border-white shadow-sm" 
-                             style="width: 150px; height: 150px; object-fit: cover;">
+                        {% if user_profile.avatar %}
+                            <img src="{{ user_profile.avatar.url }}" 
+                                 class="profile-avatar rounded-circle border border-4 border-white shadow-sm" 
+                                 style="width: 150px; height: 150px; object-fit: cover;">
+                        {% else %}
+                            <div class="profile-avatar rounded-circle border border-4 border-white shadow-sm bg-secondary text-white d-flex align-items-center justify-content-center display-1 fw-bold" 
+                                 style="width: 150px; height: 150px;">
+                                {{ target_user.username|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
                         
+                        {% if user_profile.user_type == 'expert' %}
+                            <span class="position-absolute top-0 start-100 translate-middle p-2 bg-white border border-light rounded-circle shadow-sm" style="margin-left: -25px; margin-top: 25px;">
+                                <i class="fas fa-user-md text-primary fa-lg"></i>
+                            </span>
+                        {% endif %}
+
                         <span class="badge-role-floating position-absolute bottom-0 end-0 badge rounded-pill 
                             {% if user_profile.user_type == 'expert' %}bg-primary
-                            {% elif user_profile.user_type == 'donor' %}bg-warning
+                            {% elif user_profile.user_type == 'donor' %}bg-warning text-dark
                             {% elif user_profile.user_type == 'volunteer' %}bg-success
                             {% else %}bg-info{% endif %} 
                             border border-2 border-white shadow-sm px-3 py-2">
@@ -24,21 +39,26 @@
                         </span>
                     </div>
 
-                    <h4 class="profile-name fw-bold mb-1">{{ target_user.last_name }} {{ target_user.first_name }}</h4>
+                    <h4 class="profile-name fw-bold mb-1 d-flex align-items-center justify-content-center">
+                        {{ target_user.last_name }} {{ target_user.first_name }}
+                        {% if user_profile.user_type == 'expert' %}
+                            <i class="fas fa-check-circle text-primary ms-2 fs-6" title="Chuyên gia y tế đã xác thực"></i>
+                        {% endif %}
+                    </h4>
                     <p class="profile-handle text-muted mb-3">@{{ target_user.username }}</p>
 
                     {% if request.user != target_user %}
                         {% if is_following %}
-                            <a href="{% url 'community:toggle_follow' target_user.username %}" class="btn btn-outline-secondary rounded-pill px-4 fw-bold w-100">
+                            <a href="{% url 'community:toggle_follow' target_user.pk %}" class="btn btn-outline-secondary rounded-pill px-4 fw-bold w-100">
                                 <i class="fas fa-check me-1"></i> Đang theo dõi
                             </a>
                         {% else %}
-                            <a href="{% url 'community:toggle_follow' target_user.username %}" class="btn btn-primary rounded-pill px-4 fw-bold w-100">
+                            <a href="{% url 'community:toggle_follow' target_user.pk %}" class="btn btn-primary rounded-pill px-4 fw-bold w-100">
                                 <i class="fas fa-user-plus me-1"></i> Theo dõi
                             </a>
                         {% endif %}
                     {% else %}
-                        <a href="{% url 'users:settings' %}" class="btn btn-light rounded-pill px-4 w-100">
+                        <a href="{% url 'users:settings' %}" class="btn btn-light rounded-pill px-4 w-100 border">
                             <i class="fas fa-cog me-1"></i> Chỉnh sửa hồ sơ
                         </a>
                     {% endif %}
@@ -59,6 +79,22 @@
                             <small class="text-muted">Following</small>
                         </div>
                     </div>
+                    
+                    {% if user_profile.user_type == 'expert' and user_profile.specialization %}
+                    <div class="mt-3 pt-3 border-top text-start">
+                        <small class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Thông tin chuyên môn</small>
+                        <div class="mt-2">
+                            <div class="d-flex align-items-center mb-1">
+                                <i class="fas fa-briefcase text-primary me-2 w-20 text-center"></i>
+                                <span class="small fw-bold">{{ user_profile.specialization }}</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-hospital text-primary me-2 w-20 text-center"></i>
+                                <span class="small">{{ user_profile.workplace }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -72,19 +108,49 @@
                     {% if recent_posts %}
                         <div class="list-group list-group-flush">
                             {% for post in recent_posts %}
-                            <div class="list-group-item activity-item p-4">
-                                <div class="d-flex w-100 justify-content-between mb-2">
-                                    <h6 class="activity-title mb-1 fw-bold">
-                                        <a href="{% url 'community:post_detail' post.slug %}" class="text-decoration-none">{{ post.title }}</a>
-                                    </h6>
-                                    <small class="text-muted" style="font-size: 0.8rem;">{{ post.created_at|date:"d/m/Y" }}</small>
+                            <div class="list-group-item activity-item p-4 hover-bg-light">
+                                <div class="d-flex mb-2 align-items-center">
+                                    <div class="me-2">
+                                        {% if user_profile.avatar %}
+                                            <img src="{{ user_profile.avatar.url }}" class="rounded-circle shadow-sm" style="width: 32px; height: 32px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 12px;">
+                                                {{ target_user.username|slice:":1"|upper }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="lh-1">
+                                        <span class="fw-bold text-dark d-flex align-items-center">
+                                            {{ target_user.username }}
+                                            {% if user_profile.user_type == 'expert' %}
+                                                <i class="fas fa-check-circle text-primary ms-1" style="font-size: 0.8rem;"></i>
+                                            {% endif %}
+                                        </span>
+                                        <div class="d-flex align-items-center text-muted" style="font-size: 0.75rem;">
+                                            <span>{{ post.created_at|date:"d/m/Y" }}</span>
+                                            {% if user_profile.user_type == 'expert' %}
+                                                <span class="mx-1">•</span>
+                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-0" style="font-size: 0.6rem;">Chuyên gia</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
                                 </div>
+
+                                <h6 class="activity-title mb-1 fw-bold mt-2">
+                                    <a href="{% url 'community:post_detail' post.slug %}" class="text-decoration-none text-dark stretched-link hover-primary">
+                                        {{ post.title }}
+                                    </a>
+                                </h6>
+                                
                                 <p class="mb-2 text-muted small" style="line-height: 1.5;">
                                     {{ post.summary|default:post.content|striptags|truncatewords:30 }}
                                 </p>
-                                <div class="activity-meta small text-primary opacity-75">
-                                    <span class="me-3"><i class="far fa-heart me-1"></i> {{ post.total_likes }} thích</span>
-                                    <span><i class="far fa-comment me-1"></i> {{ post.total_comments }} bình luận</span>
+                                
+                                <div class="activity-meta small text-muted d-flex gap-3">
+                                    <span><i class="far fa-heart me-1"></i> {{ post.total_likes }}</span>
+                                    <span><i class="far fa-comment me-1"></i> {{ post.total_comments }}</span>
+                                    <span><i class="far fa-eye me-1"></i> {{ post.views }}</span>
                                 </div>
                             </div>
                             {% endfor %}
@@ -100,4 +166,28 @@
         </div>
     </div>
 </div>
+
+<style>
+    .hover-primary:hover {
+        color: #00897b !important;
+    }
+    .hover-bg-light:hover {
+        background-color: #f8f9fa;
+    }
+    /* Thêm stretched-link để bấm vào cả thẻ card */
+    .stretched-link::after {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1;
+        content: "";
+    }
+    /* Fix vị trí cho các phần tử đè lên link */
+    .position-relative {
+        z-index: 2;
+    }
+    .w-20 { width: 20px; }
+</style>
 {% endblock %}

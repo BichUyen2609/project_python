@@ -1,0 +1,156 @@
+{% extends 'manager/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - Quản Lý Bài Viết{% endblock %}
+{% block header %}{{ title }}{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    
+    <div class="row">
+        <!-- CỘT TRÁI: Nội dung chính -->
+        <div class="col-lg-8">
+            <div class="card admin-card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <!-- Tiêu đề -->
+                    <div class="mb-4">
+                        <label for="{{ form.title.id_for_label }}" class="form-label fw-bold">Tiêu đề bài viết <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Nội dung (CKEditor) -->
+                    <div class="mb-3">
+                        <label for="{{ form.content.id_for_label }}" class="form-label fw-bold">Nội dung chi tiết <span class="text-danger">*</span></label>
+                        <!-- Textarea này sẽ được JS biến thành CKEditor -->
+                        {{ form.content }} 
+                        {% if form.content.errors %}
+                            <div class="text-danger small mt-1">{{ form.content.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: Cài đặt & Publish -->
+        <div class="col-lg-4">
+            <!-- 1. Card Hành động -->
+            <div class="card admin-card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white fw-bold text-primary border-bottom">
+                    <i class="fas fa-cog me-2"></i>Đăng bài
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Trạng thái:</label>
+                        {{ form.status }}
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        {{ form.is_featured }}
+                        <label class="form-check-label" for="{{ form.is_featured.id_for_label }}">Đánh dấu Nổi bật</label>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary fw-bold">
+                            <i class="fas fa-save me-2"></i>Lưu bài viết
+                        </button>
+                        <a href="{% url 'manager:article_list' %}" class="btn btn-outline-secondary">
+                            Hủy bỏ
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Card Danh mục -->
+            <div class="card admin-card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white fw-bold text-dark border-bottom">
+                    <i class="fas fa-folder me-2"></i>Phân loại
+                </div>
+                <div class="card-body">
+                    <label class="form-label small text-muted">Chọn danh mục:</label>
+                    {{ form.category }}
+                    {% if form.category.errors %}
+                        <div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 3. Card Ảnh đại diện (Thumbnail) -->
+            <!-- Chỉ hiện nếu trong form có field thumbnail -->
+            {% if form.thumbnail %}
+            <div class="card admin-card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white fw-bold text-dark border-bottom">
+                    <i class="fas fa-image me-2"></i>Ảnh đại diện
+                </div>
+                <div class="card-body text-center">
+                    <!-- Khu vực xem trước ảnh -->
+                    <div class="mb-3">
+                        <img id="imagePreview" 
+                             src="{% if form.instance.thumbnail %}{{ form.instance.thumbnail.url }}{% else %}https://via.placeholder.com/300x200?text=No+Image{% endif %}" 
+                             class="img-fluid rounded border shadow-sm" 
+                             style="max-height: 200px; width: 100%; object-fit: cover;">
+                    </div>
+                    
+                    {{ form.thumbnail }}
+                    
+                    <small class="text-muted d-block mt-2 text-start">
+                        <i class="fas fa-info-circle me-1"></i>Định dạng: JPG, PNG.
+                    </small>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- 1. CKEditor 5 CDN (Trình soạn thảo văn bản) -->
+<script src="https://cdn.ckeditor.com/ckeditor5/40.0.0/classic/ckeditor.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Tìm textarea có id_content (mặc định của Django form field 'content')
+        const contentField = document.querySelector('#id_content');
+        
+        if (contentField) {
+            ClassicEditor
+                .create(contentField, {
+                    toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', 'undo', 'redo'],
+                    placeholder: 'Nhập nội dung bài viết tại đây...'
+                })
+                .catch(error => {
+                    console.error(error);
+                });
+        }
+
+        // 2. Script xem trước ảnh (Image Preview)
+        const thumbnailInput = document.querySelector('input[type="file"]');
+        const imagePreview = document.getElementById('imagePreview');
+
+        if (thumbnailInput && imagePreview) {
+            thumbnailInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        imagePreview.src = e.target.result;
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    });
+</script>
+
+<style>
+    /* Tùy chỉnh chiều cao CKEditor */
+    .ck-editor__editable_inline {
+        min-height: 400px;
+    }
+</style>
+{% endblock %}

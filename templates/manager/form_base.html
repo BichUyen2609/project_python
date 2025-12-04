@@ -1,0 +1,249 @@
+{% extends 'manager/base.html' %}
+{% load static %}
+
+{% block title %}{{ title|default:"Biểu mẫu" }} - Trái Tim Dũng Cảm{% endblock %}
+{% block header %}{{ title }}{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        /* BẢNG MÀU PASTEL FORM */
+        --brand-teal: #00897b;
+        --brand-teal-light: #b2dfdb;
+        
+        --text-pencil: #455a64;
+        --input-border: #cfd8dc;
+        
+        --pastel-green: #e8f5e9;
+        --pastel-green-text: #2e7d32;
+        
+        --pastel-red: #ffebee;
+        --pastel-red-text: #c62828;
+
+        /* Nền giấy */
+        --paper-bg: #fcfbf9;
+        --paper-texture: url("https://www.transparenttextures.com/patterns/cream-paper.png");
+    }
+
+    /* 1. CẤU HÌNH CHUNG */
+    body {
+        background-color: var(--paper-bg);
+        background-image: var(--paper-texture);
+        color: var(--text-pencil);
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.15rem;
+    }
+
+    /* 2. THẺ CARD (TỜ GIẤY) */
+    .admin-card {
+        background-color: #ffffff;
+        border: 1px solid rgba(0,0,0,0.05);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        position: relative;
+        overflow: hidden;
+    }
+    /* Đường kẻ màu trên đầu card */
+    .admin-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: repeating-linear-gradient(
+            45deg,
+            var(--brand-teal),
+            var(--brand-teal) 10px,
+            var(--brand-teal-light) 10px,
+            var(--brand-teal-light) 20px
+        );
+    }
+
+    /* 3. FONTS TIÊU ĐỀ (VIẾT TAY) */
+    h1, h2, h3, h4, h5, h6, .hand-font {
+        font-family: 'Patrick Hand', cursive;
+    }
+
+    /* 4. FORM ELEMENTS */
+    .form-label {
+        font-family: 'Patrick Hand', cursive;
+        color: var(--brand-teal);
+        font-weight: bold;
+        font-size: 1.1rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .form-control, .form-select, .form-control:read-only {
+        background-color: #fff;
+        border: 1px solid var(--input-border);
+        border-radius: 10px;
+        font-family: 'Patrick Hand', cursive; /* Nhập liệu bằng font viết tay */
+        color: var(--text-pencil);
+        padding: 0.6rem 1rem;
+        font-size: 1.1rem;
+        transition: all 0.2s;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--brand-teal);
+        box-shadow: 0 0 0 4px rgba(0, 137, 123, 0.1);
+        background-color: #fdfdfd;
+    }
+
+    .form-text {
+        font-family: 'Cormorant Garamond', serif;
+        font-style: italic;
+        color: #78909c;
+        font-size: 0.95rem;
+        margin-top: 0.3rem;
+    }
+
+    /* 5. CHECKBOX/SWITCH STYLE */
+    .form-check-input {
+        width: 3em; /* To hơn chút */
+        height: 1.5em;
+        margin-top: 0.1em;
+        cursor: pointer;
+        background-color: #eceff1;
+        border-color: #cfd8dc;
+    }
+    .form-check-input:checked {
+        background-color: var(--brand-teal);
+        border-color: var(--brand-teal);
+    }
+    .switch-container {
+        background-color: #f9fafb;
+        border: 1px dashed var(--input-border);
+        border-radius: 12px;
+        transition: background-color 0.2s;
+    }
+    .switch-container:hover {
+        background-color: #f0f4c3; /* Vàng chanh nhạt khi hover */
+        border-color: var(--brand-teal);
+    }
+
+    /* 6. BUTTONS */
+    .btn {
+        border-radius: 10px;
+        font-family: 'Patrick Hand', cursive;
+        font-weight: bold;
+        padding: 0.5rem 1.5rem;
+        letter-spacing: 0.5px;
+        transition: transform 0.2s;
+    }
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+    .btn-primary {
+        background-color: var(--brand-teal);
+        border-color: var(--brand-teal);
+    }
+    .btn-light {
+        background-color: #fff;
+        border-color: var(--input-border);
+        color: var(--text-pencil);
+    }
+
+    /* 7. ALERTS (LỖI) */
+    .alert-danger {
+        background-color: var(--pastel-red);
+        color: var(--pastel-red-text);
+        border: 1px solid #ffcdd2;
+        border-radius: 10px;
+        font-family: 'Patrick Hand', cursive;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <div class="card admin-card">
+            <div class="card-header bg-white border-bottom-0 pt-4 pb-2 ps-4">
+                <h4 class="m-0 fw-bold hand-font" style="color: var(--text-pencil);">
+                    {% if 'thêm' in title|lower or 'tạo' in title|lower %}
+                        <i class="fas fa-plus-circle me-2 text-success"></i>
+                    {% else %}
+                        <i class="fas fa-edit me-2 text-primary"></i>
+                    {% endif %}
+                    {{ title|default:"Biểu mẫu" }}
+                </h4>
+            </div>
+            
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger mb-4">
+                            {% for error in form.non_field_errors %}
+                                <div><i class="fas fa-exclamation-triangle me-2"></i>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                    <div class="mb-4">
+                        {% if field.field.widget.input_type == 'checkbox' %}
+                            <div class="form-check form-switch p-3 switch-container d-flex align-items-center">
+                                {{ field }} <div class="ms-3">
+                                    <label class="form-check-label hand-font fw-bold" for="{{ field.id_for_label }}" style="color: var(--text-pencil); font-size: 1.1rem; cursor: pointer;">
+                                        {{ field.label }}
+                                    </label>
+                                    {% if field.help_text %}
+                                        <div class="form-text mt-0">{{ field.help_text }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        
+                        {% elif field.field.widget.input_type == 'file' %}
+                            <label class="form-label">{{ field.label }}</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0" style="border-radius: 10px 0 0 10px; border-color: var(--input-border);">
+                                    <i class="fas fa-upload text-muted"></i>
+                                </span>
+                                {{ field }}
+                            </div>
+                            {% if field.help_text %}
+                                <div class="form-text">{{ field.help_text }}</div>
+                            {% endif %}
+
+                        {% else %}
+                            <label class="form-label" for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                                {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                            </label>
+                            {{ field }}
+                            
+                            {% if field.help_text %}
+                                <div class="form-text">{{ field.help_text|safe }}</div>
+                            {% endif %}
+                        {% endif %}
+                        
+                        {% if field.errors %}
+                            <div class="text-danger hand-font small mt-1 ps-1">
+                                {% for error in field.errors %}
+                                    <div><i class="fas fa-times-circle me-1"></i>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <div class="d-flex justify-content-end gap-2 mt-5 pt-3 border-top" style="border-color: #eceff1 !important;">
+                        <a href="{{ request.META.HTTP_REFERER|default:'/' }}" class="btn btn-light px-4 shadow-sm">
+                            <i class="fas fa-arrow-left me-1"></i> Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4 shadow-sm text-white">
+                            <i class="fas fa-save me-1"></i> Lưu dữ liệu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

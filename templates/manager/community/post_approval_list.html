@@ -1,0 +1,111 @@
+{% extends 'admin_base.html' %}
+{% load humanize %}
+
+{% block title %}Duyệt Bài Viết - Quản Trị Viên{% endblock %}
+{% block header_title %}Kiểm Duyệt Nội Dung{% endblock %}
+
+{% block admin_content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card admin-card shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-primary">
+                    <i class="fas fa-comments me-2"></i>Bài viết chờ duyệt 
+                    <span class="badge bg-danger ms-2">{{ total_pending }}</span>
+                </h6>
+            </div>
+            
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light text-secondary small text-uppercase">
+                            <tr>
+                                <th class="ps-4" style="width: 45%;">Nội dung bài viết</th>
+                                <th style="width: 20%;">Tác giả</th>
+                                <th style="width: 15%;">Nơi đăng</th>
+                                <th style="width: 10%;">Thời gian</th>
+                                <th class="text-end pe-4" style="width: 10%;">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for post in posts %}
+                            <tr>
+                                <td class="ps-4 py-3">
+                                    <h6 class="fw-bold mb-1 text-dark">{{ post.title }}</h6>
+                                    <p class="text-muted small mb-1 text-truncate" style="max-width: 400px;">
+                                        {{ post.content|striptags|truncatechars:120 }}
+                                    </p>
+                                    <a href="{% url 'community:post_detail' post.slug %}" target="_blank" class="btn btn-link btn-sm p-0 text-decoration-none">
+                                        <i class="fas fa-external-link-alt me-1"></i>Xem toàn văn
+                                    </a>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if post.author.profile.avatar %}
+                                            <img src="{{ post.author.profile.avatar.url }}" class="rounded-circle me-2" width="32" height="32" style="object-fit: cover;">
+                                        {% else %}
+                                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-size: 12px;">
+                                                {{ post.author.username|slice:":1"|upper }}
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <span class="fw-bold d-block">{{ post.author.username }}</span>
+                                            <small class="text-muted">{{ post.author.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if post.group %}
+                                        <span class="badge bg-info text-dark"><i class="fas fa-users me-1"></i>{{ post.group.name }}</span>
+                                    {% elif post.topic %}
+                                        <span class="badge bg-light text-dark border"><i class="fas fa-tag me-1"></i>{{ post.topic.name }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Chung</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ post.created_at|date:"d/m H:i" }}</small>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group">
+                                        <a href="{% url 'manager:community_post_action' post.id 'approve' %}" class="btn btn-success btn-sm" title="Duyệt bài">
+                                            <i class="fas fa-check"></i>
+                                        </a>
+                                        <a href="{% url 'manager:community_post_action' post.id 'reject' %}" class="btn btn-outline-danger btn-sm" title="Từ chối" onclick="return confirm('Bạn chắc chắn muốn từ chối bài viết này?');">
+                                            <i class="fas fa-times"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="fas fa-check-circle fa-3x mb-3 text-success opacity-25"></i>
+                                    <p>Tuyệt vời! Không có bài viết nào cần duyệt.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            {% if is_paginated %}
+            <div class="card-footer bg-white py-3">
+                <nav>
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Trước</a></li>
+                        {% endif %}
+                        <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                        {% if page_obj.has_next %}
+                            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Sau</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

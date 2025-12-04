@@ -1,9 +1,24 @@
 {% extends 'base.html' %}
+{% load static %}
 {% load humanize %}
 
 {% block content %}
 <div class="bg-white border-bottom shadow-sm">
     <div class="container py-4">
+        
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb bg-transparent p-0 m-0 align-items-center">
+                <li class="breadcrumb-item">
+                    <a href="{% url 'community:dashboard' %}" class="breadcrumb-link text-uppercase fw-bold small text-muted text-decoration-none">Cộng đồng</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{% url 'community:group_list' %}" class="breadcrumb-link text-uppercase fw-bold small text-muted text-decoration-none">Nhóm hỗ trợ</a>
+                </li>
+                <li class="breadcrumb-item active small text-uppercase fw-bold text-dark" aria-current="page">
+                    {{ group.name|truncatechars:30 }}
+                </li>
+            </ol>
+        </nav>
         <div class="row align-items-center">
             <div class="col-md-9 d-flex align-items-center">
                 {% if group.cover_image %}
@@ -45,7 +60,11 @@
                             <i class="fas fa-check me-1"></i>Đã tham gia
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item text-danger" href="{% url 'community:leave_group' group.slug %}" onclick="return confirm('Bạn có chắc muốn rời nhóm?')">Rời nhóm</a></li>
+                            {% if is_admin %}
+                                <li><a class="dropdown-item fw-bold" href="#"><i class="fas fa-cog me-2"></i>Cài đặt nhóm</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                            {% endif %}
+                            <li><a class="dropdown-item text-danger" href="{% url 'community:leave_group' group.slug %}" onclick="return confirm('Bạn có chắc muốn rời nhóm? Nếu bạn là Admin duy nhất, quyền Admin sẽ được chuyển cho người khác.')">Rời nhóm</a></li>
                         </ul>
                     </div>
                 {% elif membership_status == 'pending' %}
@@ -81,14 +100,24 @@
                             <div class="list-group list-group-flush mb-4">
                                 {% for mem in pending_members %}
                                 <div class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
-                                    <div>
-                                        <span class="fw-bold">{{ mem.user.username }}</span>
-                                        <br>
-                                        <small class="text-muted">Xin vào: {{ mem.joined_at|timesince }} trước</small>
+                                    <div class="d-flex align-items-center">
+                                        {% if mem.user.profile.avatar %}
+                                            <img src="{{ mem.user.profile.avatar.url }}" class="rounded-circle me-2" width="32" height="32">
+                                        {% else %}
+                                            <div class="rounded-circle bg-white border d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                                {{ mem.user.username|slice:":1" }}
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <span class="fw-bold">{{ mem.user.username }}</span>
+                                            <small class="text-muted d-block" style="font-size: 0.75rem;">Xin vào: {{ mem.joined_at|timesince }} trước</small>
+                                        </div>
                                     </div>
-                                    <a href="{% url 'community:approve_member' group.slug mem.user.id %}" class="btn btn-sm btn-primary fw-bold">
-                                        <i class="fas fa-check me-1"></i>Duyệt
-                                    </a>
+                                    <div class="btn-group">
+                                        <a href="{% url 'community:approve_member' group.slug mem.user.id %}" class="btn btn-sm btn-primary fw-bold">
+                                            <i class="fas fa-check me-1"></i>Duyệt
+                                        </a>
+                                    </div>
                                 </div>
                                 {% endfor %}
                             </div>
@@ -115,6 +144,9 @@
                                             <a href="{% url 'community:post_detail' p_post.slug %}" class="btn btn-sm btn-outline-dark">Xem</a>
                                             <a href="{% url 'community:approve_group_post' p_post.id %}" class="btn btn-sm btn-success fw-bold">
                                                 <i class="fas fa-check"></i> Duyệt
+                                            </a>
+                                            <a href="{% url 'community:delete_post' p_post.slug %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Từ chối và xóa bài viết này?');">
+                                                <i class="fas fa-times"></i>
                                             </a>
                                         </div>
                                     </div>
@@ -154,43 +186,59 @@
                 {% for post in posts %}
                     <div class="card shadow-sm mb-3 border-0 hover-card">
                         <div class="card-body">
-                            <div class="d-flex mb-2 align-items-center">
-                                
-                                {% with author=post.author %}
-                                <div class="flex-shrink-0 me-2 position-relative">
-                                    {% with avatar_url=author.profile.avatar.url|default:'' %}
-                                    {% if avatar_url %}
-                                        <img src="{{ avatar_url }}" class="rounded-circle shadow-sm" style="width: 38px; height: 38px; object-fit: cover;">
-                                    {% else %}
-                                        <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-size: 14px;">
-                                            {{ author.username|slice:":1"|upper }}
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0 me-2 position-relative">
+                                        {% with author=post.author %}
+                                        {% with avatar_url=author.profile.avatar.url|default:'' %}
+                                        {% if avatar_url %}
+                                            <img src="{{ avatar_url }}" class="rounded-circle shadow-sm" style="width: 38px; height: 38px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-size: 14px;">
+                                                {{ author.username|slice:":1"|upper }}
+                                            </div>
+                                        {% endif %}
+                                        {% if author.profile.user_type == 'expert' %}
+                                            <span class="position-absolute bottom-0 end-0 bg-white rounded-circle p-0 shadow-sm border border-white" style="width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;">
+                                                <i class="fas fa-user-md text-primary" style="font-size: 10px;"></i>
+                                            </span>
+                                        {% endif %}
+                                        {% endwith %}
+                                        
+                                        <div>
+                                            <span class="fw-bold text-dark d-flex align-items-center">
+                                                {{ author.username }}
+                                                {% if author.profile.user_type == 'expert' %}
+                                                    <i class="fas fa-check-circle text-primary ms-1" style="font-size: 0.8rem;" title="Chuyên gia y tế"></i>
+                                                {% endif %}
+                                            </span>
+                                            <div class="d-flex align-items-center small text-muted" style="line-height: 1;">
+                                                <span>{{ post.created_at|naturaltime }}</span>
+                                                {% if author.profile.user_type == 'expert' %}
+                                                    <span class="mx-1">•</span>
+                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-0" style="font-size: 0.65rem;">Chuyên gia</span>
+                                                {% endif %}
+                                            </div>
                                         </div>
-                                    {% endif %}
-                                    
-                                    {% if author.profile.user_type == 'expert' %}
-                                        <span class="position-absolute bottom-0 end-0 bg-white rounded-circle p-0 shadow-sm border border-white" style="width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;">
-                                            <i class="fas fa-user-md text-primary" style="font-size: 10px;"></i>
-                                        </span>
-                                    {% endif %}
-                                    {% endwith %}
-                                </div>
-                                
-                                <div>
-                                    <span class="fw-bold text-dark d-flex align-items-center">
-                                        {{ author.username }}
-                                        {% if author.profile.user_type == 'expert' %}
-                                            <i class="fas fa-check-circle text-primary ms-1" style="font-size: 0.8rem;" title="Chuyên gia y tế"></i>
-                                        {% endif %}
-                                    </span>
-                                    <div class="d-flex align-items-center small text-muted" style="line-height: 1;">
-                                        <span>{{ post.created_at|naturaltime }}</span>
-                                        {% if author.profile.user_type == 'expert' %}
-                                            <span class="mx-1">•</span>
-                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-0" style="font-size: 0.65rem;">Chuyên gia</span>
-                                        {% endif %}
+                                        {% endwith %}
                                     </div>
+
+                                    {% if user.is_authenticated %}
+                                        {% if user == post.author or is_admin %}
+                                        <div class="dropdown">
+                                            <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                                {% if user == post.author %}
+                                                    <li><a class="dropdown-item" href="{% url 'community:edit_post' post.slug %}"><i class="fas fa-edit text-primary me-2"></i>Chỉnh sửa</a></li>
+                                                {% endif %}
+                                                <li><a class="dropdown-item text-danger" href="{% url 'community:delete_post' post.slug %}" onclick="return confirm('Xóa bài viết này?');"><i class="fas fa-trash-alt me-2"></i>Xóa bài</a></li>
+                                            </ul>
+                                        </div>
+                                        {% endif %}
+                                    {% endif %}
                                 </div>
-                                {% endwith %}
                             </div>
 
                             <a href="{% url 'community:post_detail' post.slug %}" class="text-decoration-none text-dark stretched-link">
@@ -228,7 +276,20 @@
                     <hr>
                     <ul class="list-unstyled small mb-0">
                         <li class="mb-2"><i class="fas fa-users text-primary me-2 w-20"></i>Dành cho: <strong>{{ group.get_target_audience_display }}</strong></li>
-                        <li class="mb-2"><i class="fas fa-user-shield text-warning me-2 w-20"></i>Admin: <strong>{{ group.created_by.username }}</strong></li>
+                        
+                        <li class="mb-2">
+    <i class="fas fa-user-shield text-warning me-2 w-20"></i>Admin: 
+    {% for admin_mem in group_admins %}
+        <strong>
+            <a href="{% url 'users:profile' admin_mem.user.id %}" class="text-decoration-none text-dark">
+                {{ admin_mem.user.username }}
+            </a>
+        </strong>{% if not forloop.last %}, {% endif %}
+    {% empty %}
+        <span class="text-muted">Đang cập nhật</span>
+    {% endfor %}
+</li>
+                        
                         <li><i class="fas fa-calendar-alt text-success me-2 w-20"></i>Thành lập: {{ group.created_at|date:"d/m/Y" }}</li>
                     </ul>
                 </div>
@@ -236,4 +297,47 @@
         </div>
     </div>
 </div>
+
+<style>
+    .hover-card:hover {
+        transform: translateY(-3px);
+        transition: transform 0.2s ease;
+    }
+    .hover-primary:hover {
+        color: #0d6efd !important;
+    }
+    .last-no-border:last-child {
+        border-bottom: none !important;
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+    }
+    /* Stretched link fix để nút dropdown hoạt động được */
+    .stretched-link {
+        position: static; /* Override default relative of card */
+    }
+    .stretched-link::after {
+        position: absolute;
+        top: 0; right: 0; bottom: 0; left: 0;
+        z-index: 1;
+        content: "";
+    }
+    /* Đưa dropdown lên trên lớp link */
+    .dropdown, .btn {
+        position: relative;
+        z-index: 2; 
+    }
+
+    /* --- BREADCRUMB STYLE (Đồng bộ) --- */
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: "›";
+        font-family: sans-serif;
+        color: #adb5bd;
+        font-size: 1.2rem;
+        line-height: 1;
+        vertical-align: middle;
+    }
+    .breadcrumb-link:hover {
+        color: #00897b !important; /* Teal color */
+    }
+</style>
 {% endblock %}

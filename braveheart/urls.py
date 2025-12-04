@@ -16,6 +16,7 @@ urlpatterns = [
     path('community/', include('apps.community.urls')), # URL cho app community
     path('knowledge/', include('apps.knowledge.urls')), # URL cho app knowledge
     path('notifications/', include('apps.notifications.urls')), # URL cho app notifications
+    path('quan-ly/', include('apps.manager.urls')),
 ]
 
 

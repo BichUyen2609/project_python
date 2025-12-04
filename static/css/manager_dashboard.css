@@ -1,0 +1,193 @@
+/* =========================================
+   THEME: BRAVE HEART DASHBOARD (PAPER STYLE)
+   ========================================= */
+
+:root {
+    /* Bảng màu chính - Tông ấm, giấy cũ & thiên nhiên */
+    --bg-paper: #fdfbf7; /* Màu kem nền giấy */
+    --card-bg: #ffffff;
+    --text-primary: #374151; /* Xám đen thay vì đen tuyền để dịu mắt */
+    --text-secondary: #6b7280;
+    --brand-teal: #00897b; /* Màu chủ đạo của dự án */
+    --brand-gold: #ffca28; /* Màu điểm nhấn */
+    --border-subtle: rgba(0, 0, 0, 0.05);
+    --shadow-soft: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+    --font-heading: 'Merriweather', 'Times New Roman', serif; /* Font có chân cho tiêu đề */
+    --font-body: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* 1. NỀN & TYPOGRAPHY TỔNG THỂ */
+body {
+    background-color: var(--bg-paper);
+    /* Tạo hiệu ứng vân giấy nhẹ (Noise texture) */
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+    color: var(--text-primary);
+    font-family: var(--font-body);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    /* Các tiêu đề dùng font có chân để tạo cảm giác trang trọng, cổ điển */
+    font-family: var(--font-body); /* Dashboard cần dễ đọc nên ưu tiên sans-serif, nhưng có thể đổi thành --font-heading nếu muốn vintage hơn */
+    font-weight: 700;
+    color: #1f2937;
+}
+
+/* 2. CARD STYLE (CÁC KHỐI GIẤY) */
+.admin-card {
+    background-color: var(--card-bg);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    border-radius: 12px; /* Bo góc mềm mại */
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Hiệu ứng khi di chuột vào card */
+.admin-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+/* Đường viền trang trí trên đầu card (giống tập hồ sơ) */
+.admin-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--brand-teal), #4db6ac);
+    opacity: 0.8;
+}
+
+/* 3. KPI ICON BOXES */
+.icon-box {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 12px !important; /* Vuông bo góc thay vì tròn hẳn sẽ hiện đại hơn */
+    background-color: rgba(0, 137, 123, 0.08) !important; /* Nền mờ của màu teal */
+    color: var(--brand-teal) !important;
+    transition: all 0.3s ease;
+}
+
+/* Màu riêng cho từng loại icon dựa trên class text-xxx có sẵn trong HTML */
+.text-warning .icon-box { background-color: rgba(255, 202, 40, 0.15) !important; color: #f57f17 !important; }
+.text-success .icon-box { background-color: rgba(76, 175, 80, 0.1) !important; color: #2e7d32 !important; }
+.text-info .icon-box { background-color: rgba(41, 182, 246, 0.1) !important; color: #0277bd !important; }
+
+.admin-card:hover .icon-box {
+    transform: scale(1.1); /* Phóng to nhẹ icon khi hover card */
+}
+
+/* 4. TEXT & LABELS */
+.text-muted {
+    color: #9ca3af !important;
+}
+
+.text-uppercase.small {
+    letter-spacing: 0.05em;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Số liệu KPI to */
+.card-body h2 {
+    font-family: var(--font-heading); /* Số liệu dùng font có chân cho nghệ thuật */
+    letter-spacing: -0.5px;
+}
+
+/* 5. TABLES (TOP DONORS, CAMPAIGNS) */
+.table-responsive {
+    border-radius: 0 0 12px 12px;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background-color: #f8f9fa; /* Màu xám rất nhạt */
+    border-bottom: 2px solid #e5e7eb;
+    color: #6b7280;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.table tbody td {
+    border-bottom: 1px solid #f3f4f6;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #fdfbf7; /* Hover ra màu giấy cũ */
+}
+
+/* Số thứ tự Top 1, 2, 3 */
+tbody tr:nth-child(1) td:first-child { color: #d4af37 !important; font-size: 1.2em; } /* Gold */
+tbody tr:nth-child(2) td:first-child { color: #a0a0a0 !important; font-size: 1.1em; } /* Silver */
+tbody tr:nth-child(3) td:first-child { color: #cd7f32 !important; font-size: 1.1em; } /* Bronze */
+
+/* 6. PROGRESS BAR */
+.progress {
+    background-color: #e5e7eb;
+    border-radius: 10px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.progress-bar {
+    border-radius: 10px;
+    /* Hiệu ứng sọc chéo cho thanh tiến độ */
+    background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);
+    background-size: 1rem 1rem;
+}
+
+/* 7. RECENT DONATIONS LIST */
+.list-group-item {
+    border-color: #f3f4f6;
+    transition: background-color 0.2s;
+}
+
+.list-group-item:hover {
+    background-color: #fafafa !important;
+}
+
+.list-group-item .fas.fa-heart {
+    animation: heartbeat 1.5s infinite;
+}
+
+@keyframes heartbeat {
+    0% { transform: scale(1); }
+    10% { transform: scale(1.1); }
+    20% { transform: scale(1); }
+    30% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+/* 8. ALERT SECTION (PENDING TASKS) */
+.border-warning.border-start {
+    border-left-width: 6px !important;
+    background-color: #fffbef; /* Vàng kem rất nhạt */
+}
+
+/* Badge thông báo */
+.badge.rounded-pill {
+    box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);
+    border: 2px solid #fff; /* Viền trắng để tách biệt */
+}
+
+/* 9. NÚT BẤM (BUTTONS) */
+.btn-outline-primary, .btn-outline-warning, .btn-outline-danger, .btn-outline-success {
+    border-width: 1px;
+    border-radius: 8px;
+    font-weight: 500;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.btn-outline-primary:hover { background-color: var(--brand-teal); border-color: var(--brand-teal); }

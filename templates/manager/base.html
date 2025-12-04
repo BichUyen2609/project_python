@@ -1,0 +1,323 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Quản Trị Viên - Trái Tim Dũng Cảm{% endblock %}</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Patrick+Hand&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="{% static 'css/manager_dashboard_paper.css' %}">
+
+    <style>
+        :root { 
+            --admin-dark: #263238; /* Màu than chì đậm cho sidebar (hợp với nét chì) */
+            --sidebar-width: 260px;
+            --header-height: 70px;
+        }
+        
+        body { 
+            /* Để nền giấy từ file manager_dashboard_paper.css hiển thị */
+            background-color: transparent; 
+            font-family: 'Cormorant Garamond', serif; /* Font mặc định kiểu sách */
+            font-size: 1.1rem;
+            overflow-x: hidden;
+        }
+        
+        /* --- SIDEBAR (Gáy sách/Bìa da) --- */
+        .sidebar {
+            height: 100vh; 
+            width: var(--sidebar-width); 
+            position: fixed; 
+            top: 0; left: 0;
+            background-color: var(--admin-dark);
+            /* Thêm vân da nhẹ cho sidebar nếu muốn */
+            background-image: url("https://www.transparenttextures.com/patterns/black-scales.png");
+            color: #cfd8dc; 
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.3s ease-in-out;
+            border-right: 1px solid rgba(0,0,0,0.2);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+        }
+        
+        /* Brand */
+        .sidebar-brand { 
+            height: var(--header-height);
+            display: flex; align-items: center; padding-left: 25px;
+            font-family: 'Patrick Hand', cursive; /* Logo font viết tay */
+            font-size: 1.5rem; 
+            font-weight: 700; 
+            color: #fff; 
+            background-color: rgba(0,0,0,0.2);
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+        }
+
+        /* Menu Links */
+        .nav-link { 
+            color: #b0bec5; 
+            padding: 12px 25px; 
+            transition: all 0.2s; 
+            display: flex; align-items: center;
+            font-family: 'Inter', sans-serif; /* Menu dùng font không chân cho dễ đọc */
+            font-weight: 500; font-size: 0.9rem;
+            border-left: 4px solid transparent;
+        }
+        
+        .nav-link:hover { 
+            color: #fff; 
+            background-color: rgba(255,255,255,0.05);
+        }
+        
+        .nav-link.active { 
+            color: #fff; 
+            background-color: rgba(255,255,255,0.1);
+            border-left-color: #00897b; /* Màu Teal thương hiệu */
+        }
+        
+        .nav-link i { 
+            width: 24px; text-align: center; margin-right: 12px; 
+        }
+        
+        .sidebar-header {
+            text-transform: uppercase; 
+            font-family: 'Patrick Hand', cursive;
+            font-size: 0.9rem; 
+            font-weight: 700; 
+            color: #78909c; 
+            padding: 25px 25px 10px;
+            letter-spacing: 1px;
+        }
+        
+        /* Scrollbar Sidebar */
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-thumb { background: #546e7a; border-radius: 3px; }
+        
+        /* --- MAIN CONTENT --- */
+        .main-content { 
+            margin-left: var(--sidebar-width); 
+            padding: 30px; 
+            min-height: 100vh;
+            transition: margin-left 0.3s ease-in-out;
+        }
+        
+        /* Mobile Toggle */
+        @media (max-width: 991.98px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+
+        /* Avatar dropdown */
+        .dropdown-menu {
+            border: 2px solid #37474f;
+            border-radius: 0; /* Vuông vức */
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <a href="{% url 'manager:dashboard' %}" class="text-decoration-none">
+            <div class="sidebar-brand">
+                <i class="fas fa-heart me-2 text-danger"></i> BraveHeart
+            </div>
+        </a>
+        
+        <nav class="nav flex-column pb-5">
+            <a href="{% url 'manager:dashboard' %}" class="nav-link {% if request.path == '/quan-ly/' or request.path == '/manager/' %}active{% endif %}">
+                <i class="fas fa-chart-pie"></i> Tổng quan (Dashboard)
+            </a>
+
+            <div class="sidebar-header">Người dùng & Hồ sơ</div>
+            
+            <a href="{% url 'manager:user_list' %}" class="nav-link {% if '/users/' in request.path %}active{% endif %}">
+                <i class="fas fa-users"></i> Người dùng hệ thống
+            </a>
+            
+            <a href="{% url 'manager:journey_profile_list' %}" class="nav-link {% if '/profiles/' in request.path %}active{% endif %}">
+                <i class="fas fa-child"></i> Hồ sơ Bệnh nhi
+            </a>
+            
+            <a href="{% url 'manager:journey_journal_list' %}" class="nav-link {% if '/entries/' in request.path %}active{% endif %}">
+                <i class="fas fa-book-medical"></i> Nhật ký Hành trình
+            </a>
+
+            <div class="sidebar-header">Tài chính & Gây quỹ</div>
+            
+            <a href="{% url 'manager:campaign_list' %}" class="nav-link {% if '/campaigns/' in request.path %}active{% endif %}">
+                <i class="fas fa-heart"></i> Chiến dịch Gây quỹ
+            </a>
+            
+            <a href="{% url 'manager:expense_list' %}" class="nav-link {% if '/expenses/' in request.path %}active{% endif %}">
+                <i class="fas fa-file-invoice-dollar"></i> Quản lý Giải ngân
+            </a>
+            
+            <a href="{% url 'manager:donation_list' %}" class="nav-link {% if '/donations/' in request.path %}active{% endif %}">
+                <i class="fas fa-donate"></i> Lịch sử Quyên góp
+            </a>
+
+            <div class="sidebar-header">Cộng đồng</div>
+            
+            <a href="{% url 'manager:group_list' %}" class="nav-link {% if '/groups/' in request.path %}active{% endif %}">
+                <i class="fas fa-users-rectangle"></i> Quản lý Nhóm
+            </a>
+
+            <a href="{% url 'manager:post_list' %}" class="nav-link {% if '/posts/' in request.path %}active{% endif %}">
+                <i class="fas fa-newspaper"></i> Bài viết Diễn đàn
+            </a>
+            
+            <a href="{% url 'manager:topic_list' %}" class="nav-link {% if '/topics/' in request.path %}active{% endif %}">
+                <i class="fas fa-hashtag"></i> Chủ đề (Topics)
+            </a>
+            
+            <a href="{% url 'manager:event_list' %}" class="nav-link {% if '/events/' in request.path %}active{% endif %}">
+                <i class="fas fa-calendar-check"></i> Sự kiện
+            </a>
+            
+            <a href="{% url 'manager:comment_list' %}" class="nav-link {% if '/comments/' in request.path %}active{% endif %}">
+                <i class="fas fa-comments"></i> Kiểm duyệt Bình luận
+            </a>
+
+            <a href="{% url 'manager:follow_list' %}" class="nav-link {% if '/follows/' in request.path %}active{% endif %}">
+                <i class="fas fa-user-friends"></i> Quản lý Theo dõi
+            </a>
+
+            <div class="sidebar-header">Thư viện Kiến thức</div>
+            
+            <a href="{% url 'manager:article_list' %}" class="nav-link {% if '/articles/' in request.path %}active{% endif %}">
+                <i class="fas fa-notes-medical"></i> Bài viết Y khoa
+            </a>
+            
+            <a href="{% url 'manager:video_list' %}" class="nav-link {% if '/videos/' in request.path %}active{% endif %}">
+                <i class="fab fa-youtube"></i> Video Hướng dẫn
+            </a>
+            
+            <a href="{% url 'manager:category_list' %}" class="nav-link {% if '/categories/' in request.path %}active{% endif %}">
+                <i class="fas fa-folder-tree"></i> Danh mục
+            </a>
+
+            <div class="sidebar-header">Hệ thống</div>
+            
+            <a href="{% url 'manager:notification_list' %}" class="nav-link {% if '/notifications/' in request.path %}active{% endif %}">
+                <i class="fas fa-bell"></i> Nhật ký Thông báo
+            </a>
+
+            <div class="mt-4 px-3 pb-5">
+                <a href="/" class="btn btn-outline-secondary btn-sm w-100 mb-2 text-start" style="border-style: dashed;">
+                    <i class="fas fa-arrow-left me-2"></i> Về trang chủ
+                </a>
+                {% if user.is_authenticated %}
+                <form action="{% url 'users:logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100 text-start" style="border-style: dashed;">
+                        <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4 p-3 rounded shadow-sm" style="background-color: rgba(255,255,255,0.6); border: 2px solid #37474f; border-radius: 255px 15px 225px 15px/15px 225px 15px 255px !important;">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-light d-lg-none me-3 border-dark" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <h4 class="fw-bold text-dark mb-0" style="font-family: 'Patrick Hand', cursive;">
+                    {% block header %}{% endblock %}
+                </h4>
+            </div>
+            
+            <div class="d-flex align-items-center">
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark" data-bs-toggle="dropdown">
+                        {% if user.profile.avatar %}
+                            <img src="{{ user.profile.avatar.url }}" class="rounded-circle border border-dark" width="36" height="36" style="object-fit: cover;">
+                        {% else %}
+                            <div class="rounded-circle bg-white text-dark border border-dark d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; font-family: 'Patrick Hand'; font-weight: bold;">
+                                {{ user.username|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+                        <div class="ms-2 d-none d-md-block text-start">
+                            <div class="fw-bold small" style="font-family: 'Patrick Hand'; font-size: 1rem;">{{ user.username }}</div>
+                            <div class="text-muted" style="font-size: 0.7rem;">Quản trị viên</div>
+                        </div>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end p-2">
+                        <li><a class="dropdown-item rounded" href="{% url 'users:settings' %}"><i class="fas fa-cog me-2"></i>Cài đặt</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form action="{% url 'users:logout' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger rounded"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" 
+                         role="alert"
+                         style="border: 2px solid #37474f; border-radius: 5px; background-color: #fff;">
+                        <div class="d-flex align-items-center" style="font-family: 'Patrick Hand';">
+                            {% if message.tags == 'success' %}<i class="fas fa-check-circle me-2 fs-5 text-success"></i>{% endif %}
+                            {% if message.tags == 'error' or message.tags == 'danger' %}<i class="fas fa-exclamation-circle me-2 fs-5 text-danger"></i>{% endif %}
+                            {% if message.tags == 'warning' %}<i class="fas fa-exclamation-triangle me-2 fs-5 text-warning"></i>{% endif %}
+                            <div>{{ message }}</div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+        
+        <footer class="mt-5 text-center text-muted small pb-4" style="font-family: 'Patrick Hand';">
+            <hr class="mb-3" style="border-top: 1px dashed #37474f;">
+            &copy; {% now "Y" %} <strong>BraveHeart Admin</strong>. Viết nên những điều kỳ diệu.
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const toggleBtn = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            
+            if(toggleBtn){
+                toggleBtn.addEventListener('click', function() {
+                    sidebar.classList.toggle('show');
+                });
+            }
+            
+            // Close sidebar when clicking outside on mobile
+            document.addEventListener('click', function(event) {
+                const isClickInside = sidebar.contains(event.target) || toggleBtn.contains(event.target);
+                if (!isClickInside && sidebar.classList.contains('show')) {
+                    sidebar.classList.remove('show');
+                }
+            });
+        });
+    </script>
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

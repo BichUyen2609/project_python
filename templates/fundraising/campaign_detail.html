@@ -158,21 +158,23 @@
                     {% endif %}
                 </div>
 
-                {# --- TAB 3: LỊCH SỬ & MINH BẠCH (FIXED & UPGRADED) --- #}
+                {# --- TAB 3: LỊCH SỬ & MINH BẠCH --- #}
                 <div class="tab-pane fade" id="history" role="tabpanel">
                     
                     <div class="row mb-5">
-                        <div class="col-md-6">
+                        <div class="col-md-6 mb-4 mb-md-0">
                             <h6 class="fw-bold mb-3 text-center">Biểu đồ giải ngân thực tế</h6>
                             {% if expense_stats %}
                                 <div style="height: 300px; position: relative; width: 100%;">
                                     <canvas id="expenseChart"></canvas>
                                 </div>
                             {% else %}
-                                <div class="alert alert-light text-center border py-5">
-                                    <i class="fas fa-piggy-bank text-success mb-3 display-4"></i><br>
-                                    <span class="fw-bold text-muted">Chưa có dữ liệu giải ngân</span><br>
-                                    <small>Số tiền đang được bảo lưu an toàn tại Quỹ.</small>
+                                <div class="alert alert-light text-center border py-5 h-100 d-flex flex-column justify-content-center">
+                                    <div>
+                                        <i class="fas fa-piggy-bank text-success mb-3 display-4"></i><br>
+                                        <span class="fw-bold text-muted">Chưa có dữ liệu giải ngân</span><br>
+                                        <small>Số tiền đang được bảo lưu an toàn tại Quỹ.</small>
+                                    </div>
                                 </div>
                             {% endif %}
                         </div>
@@ -203,16 +205,47 @@
                                 </a>
                             </div>
                             
-                            {% if is_owner %}
-                            <div class="mt-3">
-                                <a href="{% url 'fundraising:upload_verification_document' campaign.pk %}" class="btn btn-warning w-100 fw-bold shadow-sm">
-                                    <i class="fas fa-upload me-2"></i> Cập nhật hóa đơn chi tiêu
-                                </a>
-                                <small class="text-muted d-block mt-1 text-center fst-italic">
-                                    *Vui lòng tải lên hóa đơn để BQT xác thực và giải ngân
-                                </small>
-                            </div>
-                            {% endif %}
+{% if is_owner %}
+<div class="card mt-4 mb-4 border-0 shadow-sm" style="background-color: #fffcf5; border-left: 4px solid #ffc107 !important;">
+    <div class="card-body p-3">
+        
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold text-dark mb-0">
+                <i class="fas fa-user-cog me-2 text-warning"></i> Quản lý chiến dịch
+            </h6>
+            <a href="{% url 'fundraising:post_campaign_news' pk=campaign.pk %}" class="btn btn-sm btn-light text-primary border-0 fw-bold" style="font-size: 0.85rem;">
+                <i class="fas fa-pen-nib me-1"></i> Viết nhật ký
+            </a>
+        </div>
+
+        <div class="row g-2">
+            <div class="col-6">
+                <a href="{% url 'fundraising:upload_verification_document' pk=campaign.pk %}" 
+                   class="btn btn-outline-dark w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3 action-btn-step1">
+                    <i class="fas fa-file-upload text-warning mb-1 fs-5"></i> 
+                    <span class="d-block fw-bold text-uppercase" style="font-size: 0.8rem;">Bước 1</span>
+                    <span class="text-muted" style="font-size: 0.75rem;">Up chứng từ</span>
+                </a>
+            </div>
+
+            <div class="col-6">
+                <a href="{% url 'fundraising:create_expense_request' pk=campaign.pk %}" 
+                   class="btn btn-success w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3 action-btn-step2 pulse-animation">
+                    <i class="fas fa-hand-holding-usd mb-1 fs-5"></i> 
+                    <span class="d-block fw-bold text-uppercase" style="font-size: 0.8rem;">Bước 2</span>
+                    <span class="text-white-50" style="font-size: 0.75rem;">Rút tiền</span>
+                </a>
+            </div>
+        </div>
+        
+        <div class="mt-2 text-center">
+            <small class="text-muted fst-italic" style="font-size: 0.7rem;">
+                * Hoàn thành Bước 1 trước khi làm Bước 2.
+            </small>
+        </div>
+    </div>
+</div>
+{% endif %}
                         </div>
                     </div>
 
@@ -298,7 +331,7 @@
                     </div>
 
                     <div class="text-center mb-4">
-                        <h2 class="fw-bold mb-0 text">{{ campaign.current_amount|intcomma }} đ</h2>
+                        <h2 class="fw-bold mb-0 text-success">{{ campaign.current_amount|intcomma }} đ</h2>
                         <div class="text-muted small">trên mục tiêu <span class="fw-bold">{{ campaign.goal_amount|intcomma }} đ</span></div>
                     </div>
 
@@ -355,7 +388,9 @@
                                     </div>
                                     <small class="text-muted d-block" style="font-size: 0.75rem;">
                                         {{ donation.created_at|timesince }} trước • 
-                                        {% if donation.payment_method == 'momo' %}
+                                        {% if donation.payment_method == 'vietqr' %}
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.6rem">VietQR</span>
+                                        {% elif donation.payment_method == 'momo' %}
                                             <span class="badge bg-danger-subtle text-danger" style="font-size: 0.6rem">Momo</span>
                                         {% elif donation.payment_method == 'zalopay' %}
                                             <span class="badge bg-info-subtle text-info" style="font-size: 0.6rem">Zalo</span>
@@ -432,7 +467,6 @@
 <script>
     // 1. Script Chia sẻ Nâng cao
     function shareCampaign() {
-        // Nếu là Mobile -> Dùng Native Share
         if (navigator.share) {
             navigator.share({
                 title: '{{ campaign.title }}',
@@ -440,7 +474,6 @@
                 url: window.location.href
             }).catch((error) => console.log('Error sharing', error));
         } else {
-            // Nếu là PC -> Mở Modal Bootstrap
             var myModal = new bootstrap.Modal(document.getElementById('shareModal'));
             myModal.show();
         }
@@ -540,7 +573,7 @@
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: false, // Quan trọng: cho phép theo height của div cha
+                maintainAspectRatio: false, 
                 cutout: '70%',
                 plugins: {
                     legend: {
@@ -591,6 +624,9 @@
         background-color: #f8f9fa;
         cursor: pointer;
         transition: 0.3s;
+    }
+    .dashed-line {
+        border-top: 2px dashed #dee2e6;
     }
 </style>
 {% endblock %}

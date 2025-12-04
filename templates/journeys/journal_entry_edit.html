@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Chỉnh sửa bài viết - {{ entry.title }}{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/form_update.css' %}?v=3.0">
+{% endblock extra_head %}
+
+{% block content %}
+<div class="update-page-container">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                
+                <div class="form-card">
+                    <div class="form-header text-center mb-4">
+                        <div class="header-icon">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <h2 class="form-title h3">Chỉnh sửa bài viết</h2>
+                        <p class="text-muted">Cập nhật lại khoảnh khắc này</p>
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data" class="dreamy-form">
+                        {% csrf_token %}
+                        
+                        <div class="form-group mb-4">
+                            <label class="section-label w-100 border-0 mb-2">Tiêu đề</label>
+                            {{ form.title }}
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="section-label w-100 border-0 mb-2">Nội dung</label>
+                            {{ form.content }}
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="section-label w-100 border-0 mb-3">Hình ảnh</label>
+                            
+                            <div class="d-flex align-items-center gap-4">
+                                <div class="current-image-wrapper m-0" style="width: 100px; height: 100px;">
+                                    {% if entry.photo %}
+                                        <img src="{{ entry.photo.url }}" class="img-preview">
+                                    {% else %}
+                                        <div class="img-placeholder rounded-circle" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #e0f2f1; color: #00897b;">
+                                            <i class="fas fa-image fa-2x"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="flex-grow-1">
+                                    <label class="form-label fw-bold small text-muted mb-2">Thay đổi ảnh (Tùy chọn)</label>
+                                    {{ form.photo }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-check bg-light p-3 rounded mb-4 d-flex align-items-center">
+                            {{ form.is_milestone }}
+                            <label class="form-check-label ms-2 fw-bold text-dark" for="{{ form.is_milestone.id_for_label }}">
+                                <i class="fas fa-star text-warning me-1"></i> Đánh dấu là cột mốc quan trọng
+                            </label>
+                        </div>
+
+                        <hr class="dashed-line my-4">
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'journeys:journey_detail' entry.profile.pk %}" class="btn btn-link text-muted text-decoration-none">
+                                <i class="fas fa-times me-2"></i>Hủy bỏ
+                            </a>
+                            <button type="submit" class="btn btn-primary rounded-pill px-5 shadow-dream">
+                                <i class="fas fa-save me-2"></i> Lưu lại
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

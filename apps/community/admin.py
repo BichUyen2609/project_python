@@ -1,149 +1,222 @@
+#apps/community/admin.py
 from django.contrib import admin
+from django.db.models import Count, Q
 from django.utils.html import format_html
+from django.utils.translation import gettext_lazy as _
 from .models import (
     ForumTopic, ForumPost, PostComment, 
     CommunityGroup, GroupMember, 
     CommunityEvent, UserFollow
 )
 
-# --- 1. QUẢN LÝ CHỦ ĐỀ ---
+# ==============================================================================
+# 1. QUẢN LÝ CHỦ ĐỀ (TOPIC)
+# ==============================================================================
 @admin.register(ForumTopic)
 class ForumTopicAdmin(admin.ModelAdmin):
-    list_display = ('name', 'slug', 'post_count_display', 'color_display')
-    prepopulated_fields = {'slug': ('name',)} 
+    list_display = ('name_display', 'slug', 'post_count', 'color_preview')
     search_fields = ('name',)
-
-    def post_count_display(self, obj):
-        return obj.posts.filter(status='published').count()
-    post_count_display.short_description = "Số bài viết"
-
-    def color_display(self, obj):
-        return format_html(
-            '<span style="background-color: {}; width: 20px; height: 20px; display: inline-block; border-radius: 50%; border: 1px solid #ccc;"></span> {}',
-            obj.color, obj.color
+    prepopulated_fields = {'slug': ('name',)}
+    
+    def get_queryset(self, request):
+        # Tối ưu: Đếm số bài viết trong 1 câu lệnh SQL
+        qs = super().get_queryset(request)
+        return qs.annotate(
+            _post_count=Count('posts', filter=Q(posts__status='published'))
         )
-    color_display.short_description = "Màu sắc"
+
+    @admin.display(description='Chủ đề', ordering='name')
+    def name_display(self, obj):
+        return format_html(
+            '<span style="color: {}; font-weight: bold;">{}</span>',
+            obj.color, obj.name
+        )
+
+    @admin.display(description='Số bài viết', ordering='_post_count')
+    def post_count(self, obj):
+        return obj._post_count
+
+    @admin.display(description='Màu sắc')
+    def color_preview(self, obj):
+        return format_html(
+            '<div style="background-color: {}; width: 24px; height: 24px; border-radius: 50%; border: 1px solid #ddd;"></div>',
+            obj.color
+        )
 
 
-# --- 2. QUẢN LÝ NHÓM & THÀNH VIÊN ---
-
+# ==============================================================================
+# 2. QUẢN LÝ NHÓM & THÀNH VIÊN (GROUP)
+# ==============================================================================
 class GroupMemberInline(admin.TabularInline):
-    """
-    Cho phép quản lý thành viên (Duyệt/Chặn) ngay trong trang chi tiết Nhóm
-    """
     model = GroupMember
-    extra = 1
-    raw_id_fields = ('user',) 
+    extra = 0
+    autocomplete_fields = ['user'] # Tối ưu: Tìm kiếm user thay vì dropdown list
     fields = ('user', 'role', 'status', 'joined_at')
-    readonly_fields = ('joined_at',) # Ngày tham gia không sửa được
+    readonly_fields = ('joined_at',)
+    classes = ['collapse'] # Thu gọn mặc định cho đỡ rối
 
 @admin.register(CommunityGroup)
 class CommunityGroupAdmin(admin.ModelAdmin):
-    list_display = ('name', 'privacy_label', 'audience_label', 'is_official', 'created_by', 'total_members')
-    list_filter = ('privacy', 'is_official', 'target_audience', 'created_at')
+    list_display = ('name', 'status_badges', 'created_by', 'member_count_display', 'created_at')
+    list_filter = ('is_official', 'privacy', 'target_audience')
     search_fields = ('name', 'description')
     prepopulated_fields = {'slug': ('name',)}
-    inlines = [GroupMemberInline] 
+    autocomplete_fields = ['created_by'] # Tối ưu tìm kiếm người tạo
+    inlines = [GroupMemberInline]
+    date_hierarchy = 'created_at'
 
-    def total_members(self, obj):
-        return obj.member_count # Sử dụng property đã định nghĩa trong model
-    total_members.short_description = "Thành viên (Đã duyệt)"
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.annotate(
+            _member_count=Count('groupmember', filter=Q(groupmember__status='approved'))
+        ).select_related('created_by')
 
-    def privacy_label(self, obj):
-        icon = '🔓' if obj.privacy == 'public' else '🔒'
-        color = 'green' if obj.privacy == 'public' else 'red'
-        return format_html('<span style="color: {};">{} {}</span>', color, icon, obj.get_privacy_display())
-    privacy_label.short_description = "Quyền riêng tư"
+    @admin.display(description='Thành viên', ordering='_member_count')
+    def member_count_display(self, obj):
+        return f"{obj._member_count} người"
 
-    def audience_label(self, obj):
-        return obj.get_target_audience_display()
-    audience_label.short_description = "Đối tượng"
+    @admin.display(description='Trạng thái & Phân loại')
+    def status_badges(self, obj):
+        # Kết hợp nhiều badge vào 1 cột cho gọn
+        privacy_icon = '🔓' if obj.privacy == 'public' else '🔒'
+        privacy_color = '#28a745' if obj.privacy == 'public' else '#dc3545'
+        
+        html = f'<span style="color: {privacy_color}; margin-right: 10px;">{privacy_icon} {obj.get_privacy_display()}</span>'
+        
+        if obj.is_official:
+            html += '<span style="background: #007bff; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px;">CHÍNH THỨC</span> '
+        
+        html += f'<span style="background: #eee; color: #333; padding: 2px 6px; border-radius: 4px; font-size: 10px;">{obj.get_target_audience_display()}</span>'
+        return format_html(html)
 
 
-# --- 3. QUẢN LÝ BÀI VIẾT ---
+# ==============================================================================
+# 3. QUẢN LÝ BÀI VIẾT (POSTS)
+# ==============================================================================
 @admin.register(ForumPost)
 class ForumPostAdmin(admin.ModelAdmin):
-    list_display = ('title', 'author', 'status_label', 'location_display', 'created_at', 'is_pinned', 'views')
-    list_filter = ('status', 'is_pinned', 'created_at', 'topic', 'group')
-    search_fields = ('title', 'content', 'author__username')
+    list_display = ('title_snippet', 'author_info', 'context_badge', 'status_badge', 'stats_info', 'created_at')
+    list_filter = ('status', 'is_pinned', 'created_at', 'topic')
+    search_fields = ('title', 'content', 'author__username', 'author__email')
     prepopulated_fields = {'slug': ('title',)}
-    
-    actions = ['approve_posts', 'reject_posts', 'mark_as_pinned']
+    autocomplete_fields = ['author', 'group', 'topic'] # Tối ưu dropdown
+    date_hierarchy = 'created_at'
+    actions = ['approve_posts', 'reject_posts', 'pin_posts', 'unpin_posts']
+    list_select_related = ('author', 'group', 'topic') # Tối ưu SQL Query
 
-    def location_display(self, obj):
+    @admin.display(description='Tiêu đề')
+    def title_snippet(self, obj):
+        return obj.title[:50] + "..." if len(obj.title) > 50 else obj.title
+
+    @admin.display(description='Tác giả')
+    def author_info(self, obj):
+        return f"{obj.author.username}"
+
+    @admin.display(description='Nơi đăng')
+    def context_badge(self, obj):
         if obj.group:
-            return format_html('<b>[Nhóm]</b> {}', obj.group.name)
+            return format_html('<span style="color: #6f42c1;">👥 {}</span>', obj.group.name)
         if obj.topic:
-            return format_html('<i>[Chủ đề]</i> {}', obj.topic.name)
+            return format_html('<span style="color: #00897b;">🏷️ {}</span>', obj.topic.name)
         return "-"
-    location_display.short_description = "Khu vực đăng"
 
-    def status_label(self, obj):
+    @admin.display(description='Trạng thái')
+    def status_badge(self, obj):
         colors = {
-            'draft': 'gray',
-            'pending': 'orange',
-            'published': 'green',
-            'rejected': 'red',
+            'draft': '#6c757d',
+            'pending': '#ffc107',
+            'published': '#28a745',
+            'rejected': '#dc3545',
         }
+        color = colors.get(obj.status, 'black')
+        icon = '📌 ' if obj.is_pinned else ''
         return format_html(
-            '<span style="color: {}; font-weight: bold;">{}</span>',
-            colors.get(obj.status, 'black'),
-            obj.get_status_display()
+            '<span style="color: {}; font-weight: bold;">{}{}<br><small>{}</small></span>',
+            color, icon, obj.get_status_display().upper(), obj.status
         )
-    status_label.short_description = "Trạng thái"
 
+    @admin.display(description='Tương tác')
+    def stats_info(self, obj):
+        return format_html(
+            '<span title="Lượt xem">👁️ {}</span> | <span title="Lượt thích">❤️ {}</span>',
+            obj.views, obj.likes.count()
+        )
+
+    # --- Actions ---
+    @admin.action(description="✅ Duyệt bài viết (Publish)")
     def approve_posts(self, request, queryset):
-        updated = queryset.update(status='published')
-        self.message_user(request, f"Đã duyệt xuất bản {updated} bài viết.")
-    approve_posts.short_description = "Duyệt bài viết (Publish)"
+        queryset.update(status='published')
 
+    @admin.action(description="⛔ Từ chối bài viết")
     def reject_posts(self, request, queryset):
-        updated = queryset.update(status='rejected')
-        self.message_user(request, f"Đã từ chối {updated} bài viết.")
-    reject_posts.short_description = "Từ chối bài viết"
-    
-    def mark_as_pinned(self, request, queryset):
+        queryset.update(status='rejected')
+        
+    @admin.action(description="📌 Ghim bài viết")
+    def pin_posts(self, request, queryset):
         queryset.update(is_pinned=True)
-    mark_as_pinned.short_description = "Ghim bài viết lên đầu"
+
+    @admin.action(description="📍 Bỏ ghim bài viết")
+    def unpin_posts(self, request, queryset):
+        queryset.update(is_pinned=False)
 
 
-# --- 4. QUẢN LÝ BÌNH LUẬN ---
+# ==============================================================================
+# 4. QUẢN LÝ BÌNH LUẬN (COMMENTS)
+# ==============================================================================
 @admin.register(PostComment)
 class PostCommentAdmin(admin.ModelAdmin):
-    list_display = ('author', 'content_snippet', 'post_link', 'created_at')
-    search_fields = ('content', 'author__username')
-    raw_id_fields = ('post', 'author', 'parent')
+    list_display = ('author', 'content_preview', 'post_link', 'created_at')
+    search_fields = ('content', 'author__username', 'post__title')
+    autocomplete_fields = ['author', 'post', 'parent']
+    list_select_related = ('author', 'post')
 
-    def content_snippet(self, obj):
-        return obj.content[:50] + "..." if len(obj.content) > 50 else obj.content
-    content_snippet.short_description = "Nội dung"
+    @admin.display(description='Nội dung')
+    def content_preview(self, obj):
+        return obj.content[:60] + "..." if len(obj.content) > 60 else obj.content
 
+    @admin.display(description='Bài viết gốc')
     def post_link(self, obj):
         if obj.post:
-            return obj.post.title
+            return format_html('<a href="/admin/community/forumpost/{}/change/">{}</a>', obj.post.id, obj.post.title)
         return "-"
-    post_link.short_description = "Bài viết"
 
 
-# --- 5. QUẢN LÝ SỰ KIỆN ---
+# ==============================================================================
+# 5. QUẢN LÝ SỰ KIỆN (EVENTS)
+# ==============================================================================
 @admin.register(CommunityEvent)
 class CommunityEventAdmin(admin.ModelAdmin):
-    list_display = ('title', 'event_type', 'target_audience_display', 'start_time', 'speaker', 'attendees_count')
+    list_display = ('title', 'event_type_badge', 'time_info', 'speaker', 'attendees_count')
     list_filter = ('event_type', 'target_audience', 'start_time')
     search_fields = ('title', 'speaker', 'location')
-    filter_horizontal = ('attendees',) 
+    autocomplete_fields = ['organizer']
+    filter_horizontal = ('attendees',)
+    date_hierarchy = 'start_time'
 
+    @admin.display(description='Đăng ký')
     def attendees_count(self, obj):
         return obj.attendees.count()
-    attendees_count.short_description = "Đăng ký"
 
-    def target_audience_display(self, obj):
-        return obj.get_target_audience_display()
-    target_audience_display.short_description = "Dành cho"
+    @admin.display(description='Loại hình & Đối tượng')
+    def event_type_badge(self, obj):
+        type_color = 'info' if obj.event_type == 'online' else 'warning'
+        return format_html(
+            '<span style="font-weight:bold;">[{}]</span> <br> <small>Dành cho: {}</small>',
+            obj.get_event_type_display(),
+            obj.get_target_audience_display()
+        )
+    
+    @admin.display(description='Thời gian')
+    def time_info(self, obj):
+        return obj.start_time.strftime("%d/%m/%Y %H:%M")
 
 
-# --- 6. QUẢN LÝ THEO DÕI ---
+# ==============================================================================
+# 6. QUẢN LÝ THEO DÕI (FOLLOWS)
+# ==============================================================================
 @admin.register(UserFollow)
 class UserFollowAdmin(admin.ModelAdmin):
     list_display = ('follower', 'followed_user', 'created_at')
     search_fields = ('follower__username', 'followed_user__username')
+    autocomplete_fields = ['follower', 'followed_user']
+    list_select_related = ('follower', 'followed_user')

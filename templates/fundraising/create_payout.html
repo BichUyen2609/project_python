@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow border-0">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="fas fa-file-invoice-dollar me-2"></i>Tạo yêu cầu giải ngân</h4>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <!-- Thông báo tài khoản nhận tiền -->
+                    <div class="alert alert-info border-info shadow-sm">
+                        <i class="fas fa-info-circle me-1"></i> Tiền sẽ được chuyển vào tài khoản:<br>
+                        <strong>{{ campaign.beneficiary_number }}</strong> - {{ campaign.beneficiary_bank }}<br>
+                        Chủ TK: <strong>{{ campaign.beneficiary_name }}</strong>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Gửi yêu cầu
+                            </button>
+                            <a href="{% url 'fundraising:campaign_detail' campaign.id %}" class="btn btn-outline-secondary">
+                                Quay lại
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

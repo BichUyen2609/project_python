@@ -1,6 +1,6 @@
 # apps/fundraising/forms.py
 from django import forms
-from .models import FundraisingCampaign, Donation, CampaignPostVerification
+from .models import FundraisingCampaign, Donation, CampaignPostVerification, CampaignExpense
 
 # ==============================================================================
 # FORMS CHO LUỒNG TẠO CHIẾN DỊCH (MULTI-STEP)
@@ -151,30 +151,59 @@ class VerificationDocumentForm(forms.ModelForm):
 # ==============================================================================
 
 class DonationForm(forms.ModelForm):
-    """
-    Form để người dùng nhập thông tin ủng hộ.
-    [UPDATE] Thêm lựa chọn phương thức thanh toán.
-    """
-    # Override field payment_method để dùng RadioSelect hoặc Select đẹp hơn
-    payment_method = forms.ChoiceField(
-        choices=Donation.PAYMENT_METHOD_CHOICES,
-        label="Phương thức thanh toán",
-        widget=forms.RadioSelect(attrs={'class': 'form-check-input'}) 
-    )
-
     class Meta:
         model = Donation
-        fields = ['amount', 'donor_name', 'message', 'is_anonymous', 'payment_method']
+        fields = ['amount', 'donor_name', 'donor_email', 'donor_phone', 'message', 'is_anonymous']
         labels = {
             'amount': 'Số tiền ủng hộ (VNĐ)',
             'donor_name': 'Tên hiển thị',
-            'message': 'Lời nhắn động viên (Tùy chọn)',
+            'donor_email': 'Email (Để nhận xác nhận)',
+            'donor_phone': 'Số điện thoại',
+            'message': 'Lời nhắn',
             'is_anonymous': 'Ủng hộ ẩn danh',
-            'payment_method': 'Chọn cách ủng hộ',
         }
         widgets = {
-            'amount': forms.NumberInput(attrs={'class': 'form-control fw-bold text-primary', 'placeholder': 'Ví dụ: 200000', 'min': '10000'}),
-            'donor_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nhập tên bạn muốn hiển thị'}),
-            'message': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Gửi lời chúc đến bé...'}),
+            'amount': forms.NumberInput(attrs={'class': 'form-control fw-bold text-primary', 'placeholder': 'Ví dụ: 200000', 'min': '1000'}),
+            'donor_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nhập tên bạn'}),
+            'donor_email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'example@gmail.com'}),
+            'donor_phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '09... (Tùy chọn)'}),
+            'message': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Gửi lời chúc...'}),
             'is_anonymous': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
+
+
+
+class ExpenseRequestForm(forms.ModelForm):
+    class Meta:
+        model = CampaignExpense
+        fields = ['title', 'amount', 'date', 'category', 'proof_documents']
+        widgets = {
+            'date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'VD: Chi phí phẫu thuật lần 1'}),
+            'amount': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Nhập số tiền VNĐ'}),
+            'category': forms.Select(attrs={'class': 'form-select'}),
+            # CheckboxSelectMultiple cho phép chọn nhiều chứng từ
+            'proof_documents': forms.CheckboxSelectMultiple(),
+        }
+        labels = {
+            'title': 'Tên khoản chi',
+            'amount': 'Số tiền cần giải ngân',
+            'date': 'Ngày chi tiêu (theo hóa đơn)',
+            'category': 'Hạng mục',
+            'proof_documents': 'Chọn chứng từ/hóa đơn đính kèm',
+        }
+
+    def __init__(self, *args, **kwargs):
+        # Lấy tham số campaign truyền từ View vào
+        campaign = kwargs.pop('campaign', None)
+        super(ExpenseRequestForm, self).__init__(*args, **kwargs)
+        
+        if campaign:
+            # QUAN TRỌNG: Chỉ hiện thị chứng từ thuộc về chiến dịch này
+            self.fields['proof_documents'].queryset = CampaignPostVerification.objects.filter(
+                campaign=campaign
+            ).order_by('-uploaded_at')
+            
+            # Nếu chưa có chứng từ nào thì thông báo
+            if not self.fields['proof_documents'].queryset.exists():
+                self.fields['proof_documents'].help_text = "Bạn chưa tải lên chứng từ nào. Vui lòng quay lại trang chi tiết để tải lên trước."

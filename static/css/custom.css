@@ -1,25 +1,24 @@
 /* static/css/custom.css */
 
 /* =========================================
-   1. SETUP: MÀU SẮC & FONT (FAIRYTALE THEME)
+   1. SETUP: MÀU SẮC & FONT (FAIRYTALE THEME + HTML VARIABLES)
    ========================================= */
 @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,700;1,400&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Dancing+Script:wght@700&display=swap');
 
 :root {
-    /* Brand Colors */
+    /* --- Variables từ HTML (Giữ lại để tương thích các class cũ) --- */
+    --brand-teal: #009688;
+    --brand-teal-dark: #004d40;
+    --brand-teal-light: #b2dfdb;
+    --text-pencil: #37474f;
+    --pastel-yellow: #fff9c4;
+    --font-hand: 'Patrick Hand', cursive;
+
+    /* --- Variables từ Custom Theme --- */
     --primary-color: #00897b;       /* Teal đậm */
     --primary-hover: #00695c;
     --primary-light: #e0f2f1;
-    --primary-pop: #26a69a;         /* Teal sáng hơn cho điểm nhấn */
-    
-    /* Fairytale Palette */
-    --sunshine: #fff9c4;            /* Vàng nắng */
-    --cloud-white: #ffffff;
     --paper-cream: #fffbf0;         /* Giấy sách cũ */
-    --radio-body: #80cbc4;          /* Màu vỏ radio */
-    --radio-dark: #004d40;
-    
-    /* Text */
     --text-dark: #37474f;
     --text-body: #546e7a;
     
@@ -30,11 +29,11 @@
 }
 
 body {
-    font-family: 'Quicksand', sans-serif; /* Font tròn trịa */
+    font-family: 'Quicksand', sans-serif;
     color: var(--text-body);
     background-color: #fcfcfc;
-    background-image: url("https://www.transparenttextures.com/patterns/snow.png"); /* Texture giấy nhẹ */
-    overflow-x: hidden; /* Ngăn thanh cuộn ngang do hiệu ứng mây */
+    background-image: url("https://www.transparenttextures.com/patterns/snow.png");
+    overflow-x: hidden;
 }
 
 h1, h2, h3, h4, h5 {
@@ -42,7 +41,6 @@ h1, h2, h3, h4, h5 {
     font-weight: 700;
 }
 
-/* Tiêu đề phong cách kể chuyện */
 .display-4, .story-title, .section-title {
     font-family: 'Playfair Display', serif;
     color: var(--text-dark);
@@ -55,13 +53,13 @@ h1, h2, h3, h4, h5 {
 }
 
 /* =========================================
-   2. NAVBAR TRONG SUỐT
+   2. NAVBAR & BUTTONS (BASE)
    ========================================= */
 .navbar {
     background: rgba(255, 255, 255, 0.85);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
-    padding: 0.8rem 0; /* Thu gọn navbar một chút */
+    padding: 0.8rem 0;
     border-bottom: 2px solid rgba(0, 137, 123, 0.05);
 }
 
@@ -85,44 +83,69 @@ h1, h2, h3, h4, h5 {
     color: var(--primary-color) !important;
 }
 
-.btn {
-    border-radius: 50px;
-    font-weight: 700;
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+/* --- BUTTONS: SKETCH STYLE (Lấy từ HTML) --- */
+.btn-sketch {
+    border: 2px solid var(--text-pencil);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    padding: 12px 35px;
+    font-family: var(--font-hand);
+    font-size: 1.3rem;
+    font-weight: bold;
+    transition: all 0.3s;
+    box-shadow: 4px 4px 0px var(--text-pencil);
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-block;
+}
+.btn-sketch-primary {
+    background-color: var(--brand-teal);
+    color: white;
+    border-color: var(--brand-teal-dark);
+}
+.btn-sketch-primary:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--brand-teal-dark);
+    color: white;
+    background-color: var(--brand-teal-dark);
+}
+.btn-sketch-outline {
+    background-color: white;
+    color: var(--text-pencil);
 }
 
+/* Base Bootstrap Btn overrides */
+.btn:not(.btn-sketch) {
+    border-radius: 50px;
+    font-weight: 700;
+    transition: all 0.3s;
+}
 .btn-primary {
     background-color: var(--primary-color);
     border: none;
     box-shadow: 0 4px 15px rgba(0, 137, 123, 0.3);
 }
-
 .btn-primary:hover {
     background-color: var(--primary-hover);
     transform: translateY(-3px);
 }
 
 /* =========================================
-   3. HERO SECTION: ĐÃ ĐIỀU CHỈNH KÍCH THƯỚC
+   3. HERO SECTION (CLOUDS & ANIMATION)
    ========================================= */
 .hero-section {
     position: relative;
-    /* Giảm padding để section ngắn lại (Cũ: 9rem 0 8rem) */
     padding: 6rem 0 5rem; 
     background: linear-gradient(180deg, #e0f2f1 0%, #ffffff 100%);
     overflow: hidden;
 }
 
 .hero-icon {
-    font-size: 2.5rem; /* Giảm size icon chút cho cân đối */
+    font-size: 2.5rem;
     color: white;
     background: linear-gradient(45deg, var(--primary-color), #4db6ac);
-    width: 80px;  /* Giảm size khung icon */
-    height: 80px;
-    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; /* Hình Blob */
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: 80px; height: 80px;
+    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+    display: flex; align-items: center; justify-content: center;
     margin: 0 auto 1.5rem;
     box-shadow: 0 10px 20px rgba(0,137,123,0.2);
     animation: float 6s ease-in-out infinite;
@@ -133,56 +156,42 @@ h1, h2, h3, h4, h5 {
     50% { transform: translateY(-15px); }
 }
 
-/* Hiệu ứng đám mây trôi */
 .cloud {
     position: absolute;
     background: white;
     border-radius: 50%;
-    /* Thêm bóng đổ để mây tách biệt khỏi nền */
     box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
-    filter: blur(10px); /* Làm mờ biên để mây trông mềm mại */
-    z-index: 1; /* Nằm dưới chữ */
+    filter: blur(10px);
+    z-index: 1;
 }
 
-/* Đám mây to bên trái */
 .cloud-1 {
-    width: 350px;
-    height: 350px;
-    top: -80px;
-    left: -50px;
+    width: 350px; height: 350px;
+    top: -80px; left: -50px;
     opacity: 0.7;
-    animation: drift 25s linear infinite; /* Bay qua lại */
+    animation: drift 25s linear infinite;
 }
 
-/* Đám mây nhỏ bên phải */
 .cloud-2 {
-    width: 250px;
-    height: 250px;
-    bottom: 20px;
-    right: -20px;
-    background: #e0f2f1; /* Mây màu xanh nhạt */
+    width: 250px; height: 250px;
+    bottom: 20px; right: -20px;
+    background: #e0f2f1;
     opacity: 0.8;
-    animation: drift 30s linear infinite reverse; /* Bay ngược chiều */
+    animation: drift 30s linear infinite reverse;
 }
 
 @keyframes drift {
     0% { transform: translateX(0); }
-    50% { transform: translateX(40px); } /* Bay sang phải 40px */
+    50% { transform: translateX(40px); }
     100% { transform: translateX(0); }
 }
 
-/* Đảm bảo chữ nằm đè lên trên mây */
-.relative-z2 { 
-    position: relative; 
-    z-index: 10; 
-}
+.relative-z2 { position: relative; z-index: 10; }
 
 /* =========================================
-   4. FEATURES: THẺ TRÒN TRỊA
+   4. FEATURES SECTION
    ========================================= */
-.features-section {
-    padding: 3rem 0; /* Giảm padding một chút */
-}
+.features-section { padding: 3rem 0; }
 
 .feature-card {
     background: white;
@@ -193,27 +202,21 @@ h1, h2, h3, h4, h5 {
     transition: 0.4s;
     height: 100%;
 }
-
 .feature-card:hover {
     border-color: var(--primary-light);
     transform: translateY(-10px);
     box-shadow: var(--shadow-soft);
 }
-
 .feature-card-icon {
-    width: 80px;
-    height: 80px;
+    width: 80px; height: 80px;
     background: var(--primary-light);
     color: var(--primary-color);
     border-radius: 50%;
     font-size: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     margin: 0 auto 1.5rem;
     transition: 0.4s;
 }
-
 .feature-card:hover .feature-card-icon {
     background: var(--primary-color);
     color: white;
@@ -221,7 +224,7 @@ h1, h2, h3, h4, h5 {
 }
 
 /* =========================================
-   5. BOOK SECTION: SÁCH CỔ ĐIỂN
+   5. BOOK SECTION: 3D FLIP & VINTAGE STYLE
    ========================================= */
 .book-section {
     background: linear-gradient(135deg, #004d40 0%, #a6f6fa 100%);
@@ -229,7 +232,6 @@ h1, h2, h3, h4, h5 {
     position: relative;
     overflow: hidden;
 }
-
 .book-section::before {
     content: '';
     position: absolute;
@@ -238,96 +240,62 @@ h1, h2, h3, h4, h5 {
     background-size: 30px 30px;
     opacity: 0.3;
 }
-
 .book-wrapper {
     max-width: 1000px;
     margin: 0 auto;
     position: relative;
     z-index: 2;
-    /* QUAN TRỌNG CHO 3D: */
     perspective: 2000px; 
 }
 
-/* Giao diện sách mở */
+/* Gáy sách & Trang sách */
 .book-spread {
     display: flex;
     background-color: var(--paper-cream);
     background-image: url("https://www.transparenttextures.com/patterns/cream-paper.png");
     border-radius: 5px;
     height: 550px;
-    box-shadow: 
-        0 20px 40px rgba(0,0,0,0.5), 
-        inset 0 0 30px rgba(0,0,0,0.05);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5), inset 0 0 30px rgba(0,0,0,0.05);
     overflow: hidden;
-    /* Cần thiết cho animation lật trang */
     transform-style: preserve-3d;
     backface-visibility: hidden; 
 }
-
 .book-page {
-    flex: 1;
-    padding: 3rem;
-    display: flex;
-    flex-direction: column;
+    flex: 1; padding: 3rem;
+    display: flex; flex-direction: column;
     position: relative;
 }
-
-/* Gáy sách */
 .book-spine {
     width: 50px;
-    background: linear-gradient(to right, 
-        rgba(0,0,0,0.05), 
-        rgba(0,0,0,0.2) 40%, 
-        rgba(0,0,0,0.25) 50%, 
-        rgba(0,0,0,0.2) 60%, 
-        rgba(0,0,0,0.05));
-    position: relative;
-    z-index: 5;
+    background: linear-gradient(to right, rgba(0,0,0,0.05), rgba(0,0,0,0.2) 40%, rgba(0,0,0,0.25) 50%, rgba(0,0,0,0.2) 60%, rgba(0,0,0,0.05));
+    position: relative; z-index: 5;
 }
 
+/* Nội dung sách */
 .page-content { height: 100%; display: flex; flex-direction: column; justify-content: center; }
-
-/* Trang Trái */
 .img-container {
-    background: white;
-    padding: 10px;
+    background: white; padding: 10px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    transform: rotate(-2deg);
-    border: 1px solid #e0e0e0;
+    transform: rotate(-2deg); border: 1px solid #e0e0e0;
 }
 .book-img { width: 100%; height: 350px; object-fit: cover; filter: sepia(15%); }
 .img-caption {
     font-family: 'Dancing Script', cursive;
-    text-align: center;
-    color: #795548;
-    margin-top: 10px;
-    font-size: 1.2rem;
+    text-align: center; color: #795548;
+    margin-top: 10px; font-size: 1.2rem;
 }
-
-/* Trang Phải */
 .chapter-number {
-    text-transform: uppercase;
-    font-size: 0.8rem;
-    letter-spacing: 2px;
-    color: var(--primary-color);
-    text-align: center;
-    display: block;
+    text-transform: uppercase; font-size: 0.8rem; letter-spacing: 2px;
+    color: var(--primary-color); text-align: center; display: block;
 }
 .chapter-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 2rem;
-    text-align: center;
-    color: #3e2723;
-    margin-bottom: 1.5rem;
-    border-bottom: 2px solid #d7ccc8;
-    padding-bottom: 10px;
+    font-family: 'Playfair Display', serif; font-size: 2rem;
+    text-align: center; color: #3e2723; margin-bottom: 1.5rem;
+    border-bottom: 2px solid #d7ccc8; padding-bottom: 10px;
 }
 .story-text {
-    font-family: 'Merriweather', serif; 
-    font-size: 1.05rem;
-    line-height: 1.9;
-    color: #4e342e;
-    text-align: justify;
+    font-family: 'Merriweather', serif; font-size: 1.05rem;
+    line-height: 1.9; color: #4e342e; text-align: justify;
 }
 .drop-cap {
     float: left; font-size: 3.5rem; line-height: 0.8;
@@ -336,176 +304,185 @@ h1, h2, h3, h4, h5 {
 }
 .page-footer { margin-top: auto; text-align: center; font-size: 0.8rem; color: #a1887f; }
 
-/* Nút lật trang */
-.book-nav-arrow {
-    width: 45px; height: 45px;
-    background: #37474f; color: white;
-    border-radius: 50%; display: flex;
-    align-items: center; justify-content: center;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-    transition: 0.3s;
-}
-.book-nav-arrow:hover { background: var(--primary-color); transform: scale(1.1); }
-.carousel-control-prev { left: -70px; width: 5%; opacity: 1; }
-.carousel-control-next { right: -70px; width: 5%; opacity: 1; }
-
+/* Navigation & 3D Effect */
 .book-pages-stack {
     height: 12px; width: 98%; margin: 0 auto;
     background: white; border-radius: 0 0 5px 5px;
     box-shadow: 0 5px 0 #f0f0f0, 0 10px 0 #e0e0e0;
 }
 
-/* =========================================
-   NEW: HIỆU ỨNG LẬT SÁCH 3D (3D FLIP)
-   (Override Bootstrap Carousel Transition)
-   ========================================= */
-
-/* Bước 1: Cho phép hiển thị 3D trên carousel */
-#storyCarousel .carousel-inner {
-    overflow: visible; /* Để hiệu ứng 3D không bị cắt */
-    transform-style: preserve-3d;
-}
-
+/* 3D Flip Transitions */
+#storyCarousel .carousel-inner { overflow: visible; transform-style: preserve-3d; }
 #storyCarousel .carousel-item {
     transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.8s ease-in-out;
     opacity: 0;
-    /* Xoay sẵn để chuẩn bị lật */
     transform: rotateY(90deg) scale(0.8); 
     transform-origin: center center;
     z-index: 1;
 }
-
-/* Slide đang hiển thị (Active) */
-#storyCarousel .carousel-item.active {
-    opacity: 1;
-    transform: rotateY(0deg) scale(1); /* Mở ra thẳng mặt */
-    z-index: 2;
-}
-
-/* Slide tiếp theo chuẩn bị vào (Next/Prev) - Bootstrap xử lý vị trí, ta xử lý góc độ */
+#storyCarousel .carousel-item.active { opacity: 1; transform: rotateY(0deg) scale(1); z-index: 2; }
 #storyCarousel .carousel-item-next.carousel-item-start, 
-#storyCarousel .carousel-item-prev.carousel-item-end {
-    transform: rotateY(0deg) scale(1);
-    opacity: 1;
-}
-
+#storyCarousel .carousel-item-prev.carousel-item-end { transform: rotateY(0deg) scale(1); opacity: 1; }
 #storyCarousel .carousel-item-start.active, 
-#storyCarousel .carousel-item-end.active {
-    /* Khi lật đi, nó xoay sang bên kia và mờ dần */
-    transform: rotateY(-90deg) scale(0.8);
-    opacity: 0;
-}
-
-/* Sửa lỗi nháy hình của Bootstrap khi lật 3D */
+#storyCarousel .carousel-item-end.active { transform: rotateY(-90deg) scale(0.8); opacity: 0; }
 #storyCarousel .carousel-item-next, 
-#storyCarousel .carousel-item-prev {
-    position: absolute;
-    top: 0;
+#storyCarousel .carousel-item-prev { position: absolute; top: 0; }
+
+/* Arrow Style (Lấy từ HTML) */
+.book-nav-arrow {
+    width: 50px; height: 50px;
+    background: rgba(255,255,255,0.2);
+    color: white; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid rgba(255,255,255,0.5);
+    transition: 0.3s;
 }
+.book-nav-arrow:hover { background: white; color: var(--brand-teal); }
+.carousel-control-prev { left: -70px; width: auto; opacity: 1; }
+.carousel-control-next { right: -70px; width: auto; opacity: 1; }
 
 /* =========================================
-   6. RADIO MUSIC SECTION (NEW DESIGN!)
+   6. RADIO SECTION (RETRO STYLE TỪ HTML)
    ========================================= */
 .music-section {
     background-color: var(--primary-light);
-    padding: 6rem 0;
-    clip-path: ellipse(150% 100% at 50% 100%);
-    margin-top: -50px;
+    padding: 4rem 0 6rem;
+    margin-top: -100px;
     position: relative;
     z-index: 10;
+    clip-path: ellipse(150% 100% at 50% 100%);
 }
-
-/* Khung Radio */
-.retro-radio {
-    background-color: var(--primary-color);
-    border-radius: 30px;
-    padding: 20px;
-    box-shadow: 
-        0 20px 0 #00695c,
-        0 30px 40px rgba(0,0,0,0.2);
-    position: relative;
-    max-width: 700px;
-    margin: 0 auto;
-}
-
-.radio-handle {
-    position: absolute;
-    top: -40px; left: 50%; transform: translateX(-50%);
-    width: 200px; height: 60px;
-    border: 8px solid #cfd8dc;
-    border-bottom: none;
-    border-radius: 20px 20px 0 0;
+.music-section::after {
+    content: ""; position: absolute; bottom: -1px; left: 0;
+    width: 100%; height: 80px;
+    background-color: var(--primary-light);
+    clip-path: ellipse(150% 100% at 50% 0%);
     z-index: -1;
 }
 
+.retro-radio {
+    background: #26a69a; 
+    border-radius: 30px;
+    padding: 20px;
+    border: 4px solid var(--text-pencil);
+    box-shadow: 15px 15px 0px var(--text-pencil);
+    position: relative;
+}
 .radio-body {
     background: #e0f2f1;
     border-radius: 20px;
     padding: 20px;
-    border: 4px solid #b2dfdb;
+    border: 2px solid var(--text-pencil);
 }
-
-.radio-top-bar {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #263238; border-radius: 10px;
-    padding: 10px 20px; margin-bottom: 20px;
+.radio-brand {
+    font-family: var(--font-hand);
+    font-weight: bold;
+    font-size: 1.5rem;
+    color: var(--text-pencil);
+    margin-bottom: 10px;
+    text-align: center;
+    letter-spacing: 2px;
 }
-.radio-brand { color: gold; font-weight: bold; font-family: sans-serif; letter-spacing: 2px; }
-.radio-tuner { width: 60%; height: 10px; background: #546e7a; border-radius: 5px; position: relative; }
-.tuner-line { 
-    width: 4px; height: 14px; background: red; 
-    position: absolute; top: -2px; left: 30%; 
-    box-shadow: 0 0 5px red;
-}
-
-.radio-main-content {
-    display: flex; gap: 15px; align-items: stretch;
-}
-
-.radio-screen {
-    flex: 2;
-    border: 8px solid #fff;
+.radio-screen iframe {
     border-radius: 15px;
-    overflow: hidden;
-    background: black;
-    box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+    border: 2px solid var(--text-pencil);
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.2);
+    width: 100%;
 }
-
-.radio-speaker {
-    flex: 0.5;
-    background: #b2dfdb;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-image: radial-gradient(#00695c 20%, transparent 20%);
-    background-size: 8px 8px;
+.radio-speakers {
+    display: flex; justify-content: space-between; margin-top: 15px;
 }
-
-.radio-controls {
-    display: flex; justify-content: space-around; align-items: center;
-    margin-top: 20px;
-}
-
-.knob {
-    width: 50px; height: 50px;
-    background: #cfd8dc;
+.speaker-circle {
+    width: 60px; height: 60px;
+    background: repeating-radial-gradient(#37474f, #37474f 2px, #cfd8dc 3px);
     border-radius: 50%;
-    border: 4px solid #b0bec5;
-    box-shadow: 0 4px 0 #90a4ae;
+    border: 2px solid var(--text-pencil);
 }
-
-.btn-rect {
-    display: inline-block;
-    width: 40px; height: 15px;
-    background: #b0bec5;
-    margin: 0 5px;
-    border-radius: 2px;
-}
-.btn-rect.active { background: #ff7043; box-shadow: 0 0 10px #ff7043; }
 
 /* =========================================
-   7. RESPONSIVE MOBILE
+   7. JOURNEYS SECTION (POLAROID STYLE TỪ HTML)
+   ========================================= */
+.journeys-section {
+    background-color: #f0f7f9;
+    position: relative;
+    z-index: 5;
+    clip-path: ellipse(150% 100% at 50% 0%);
+    margin-top: -60px;
+    padding-top: 140px !important; 
+    padding-bottom: 5rem;
+}
+.section-title-wrapper {
+    position: relative; display: inline-block; margin-bottom: 1rem;
+}
+.title-decoration {
+    font-size: 1.5rem; color: #dc3545; margin-top: -10px;
+    position: relative; z-index: 2; animation: heart-beat 2s infinite;
+}
+
+.journey-card {
+    background: white;
+    padding: 15px 15px 25px 15px;
+    border: none;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s;
+    transform: rotate(0deg);
+    border-radius: 5px;
+}
+.journey-card:hover {
+    transform: rotate(-2deg) scale(1.03);
+    box-shadow: 0 15px 30px rgba(0, 150, 136, 0.2);
+    z-index: 10;
+}
+.card-img-wrapper {
+    position: relative; overflow: hidden;
+    border: 1px solid #eee; height: 250px;
+}
+.washi-tape {
+    position: absolute; top: -15px; left: 50%;
+    transform: translateX(-50%);
+    width: 80px; height: 35px;
+    background-color: rgba(255, 205, 210, 0.6);
+    z-index: 5;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.card-img-top {
+    width: 100%; height: 100%; object-fit: cover; filter: contrast(1.1);
+}
+.card-body h5 {
+    font-family: var(--font-hand);
+    font-size: 1.8rem;
+    color: var(--brand-teal-dark);
+    margin-top: 15px;
+}
+.status-badge {
+    background-color: var(--pastel-yellow);
+    color: #f57f17;
+    border: 1px solid #fbc02d;
+    font-family: var(--font-hand);
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 15px;
+}
+.btn-read-more {
+    color: var(--brand-teal);
+    font-family: var(--font-hand);
+    font-weight: bold;
+    font-size: 1.1rem;
+    text-decoration: none;
+    border-bottom: 2px dashed var(--brand-teal);
+}
+.btn-read-more:hover { color: var(--brand-teal-dark); }
+
+/* =========================================
+   8. CTA / DREAM BOX (HTML Style)
+   ========================================= */
+.shadow-dream {
+    box-shadow: 15px 15px 0px rgba(0, 150, 136, 0.15);
+    border: 2px solid var(--brand-teal-light);
+}
+
+/* =========================================
+   9. RESPONSIVE
    ========================================= */
 @media (max-width: 992px) {
     .book-spread { flex-direction: column; height: auto; }
@@ -513,178 +490,5 @@ h1, h2, h3, h4, h5 {
     .book-page { padding: 2rem; border-bottom: 1px dashed #ccc; }
     .carousel-control-prev { left: 0; }
     .carousel-control-next { right: 0; }
-    
-    .radio-main-content { flex-direction: column; }
-    .radio-speaker { height: 50px; margin-bottom: 10px; order: 2; }
-    .radio-screen { order: 1; margin-bottom: 10px; }
-}
-
-
-/* =========================================
-   8. JOURNEYS SECTION: BỘ SƯU TẬP KỶ NIỆM (POLAROID STYLE)
-   ========================================= */
-/* =========================================
-   8. JOURNEYS SECTION: TEM THƯ HY VỌNG (POSTAGE STAMP STYLE)
-   ========================================= */
-
-.journeys-section {
-    background-color: #f0f7f9; /* Màu mây xanh nhạt */
-    position: relative;
-    padding: 7rem 0; 
-    margin-top: -60px;
-    clip-path: ellipse(150% 100% at 50% 0%); /* Tạo đường cong mềm mại */
-    z-index: 5;
-}
-
-/* --- 1. DECOR TIÊU ĐỀ (Giữ nguyên hiệu ứng trái tim đập) --- */
-.section-title-wrapper {
-    position: relative;
-    display: inline-block;
-    margin-bottom: 1rem;
-}
-
-.title-decoration {
-    font-size: 1.5rem;
-    color: var(--danger-color);
-    margin-top: -10px;
-    position: relative;
-    z-index: 2;
-    animation: heart-beat 2s infinite;
-}
-
-.title-decoration::before,
-.title-decoration::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 50px;
-    height: 2px;
-    background-color: #e0e0e0;
-    z-index: 1;
-}
-.title-decoration::before { right: 30px; }
-.title-decoration::after { left: 30px; }
-
-/* --- 2. CARD STYLE: CON TEM --- */
-.journey-card {
-    border: none;
-    background: transparent; /* Nền trong suốt để lộ viền răng cưa */
-    position: relative;
-    transition: transform 0.4s ease;
-}
-
-.journey-card:hover {
-    transform: translateY(-10px); /* Bay nhẹ lên khi hover */
-}
-
-/* KHUNG ẢNH RĂNG CƯA (Hiệu ứng con tem) */
-.card-img-wrapper {
-    height: 260px;
-    margin: 10px;
-    background: white; /* Màu nền của tem */
-    padding: 10px;     /* Khoảng cách trắng viền tem */
-    position: relative;
-
-    /* TẠO VIỀN RĂNG CƯA */
-    background-image: radial-gradient(transparent 50%, white 50%);
-    background-size: 20px 20px; /* Kích thước răng cưa */
-    background-position: -10px -10px;
-
-    /* Đổ bóng cho con tem */
-    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1));
-}
-
-.card-img-top {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    /* Bo góc nhẹ cho ảnh bên trong */
-    border-radius: 2px;
-}
-
-/* --- 3. DẤU MỘC BƯU ĐIỆN (Thay thế Băng dính Washi) --- */
-/* Class vẫn giữ tên .washi-tape để không phải sửa HTML */
-.washi-tape {
-    /* Reset các thuộc tính cũ */
-    -webkit-mask-image: none; mask-image: none; 
-    background-color: transparent; 
-    box-shadow: none; border-left: none; border-right: none;
-    width: auto; height: auto;
-    
-    /* Style mới: Dấu mộc tròn */
-    position: absolute;
-    top: -15px;
-    right: -15px; /* Đặt góc phải */
-    left: auto;   /* Bỏ căn giữa cũ */
-    
-    width: 80px;
-    height: 80px;
-    border: 3px dashed var(--danger-color); /* Viền nét đứt màu đỏ */
-    border-radius: 50%;
-    opacity: 0.6; /* Mờ mờ giống dấu mực */
-    transform: rotate(20deg);
-    
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 20;
-    background: rgba(255,255,255,0.4); /* Nền trắng mờ nhẹ */
-}
-
-/* Icon trái tim bên trong dấu mộc */
-.washi-tape::after {
-    content: '\f004'; /* Mã icon Heart của FontAwesome */
-    font-family: "Font Awesome 5 Free";
-    font-weight: 900;
-    font-size: 2rem;
-    color: var(--danger-color);
-}
-
-/* --- 4. NỘI DUNG THẺ --- */
-.card-body {
-    background: white;
-    margin: 0 10px; /* Thụt vào bằng với ảnh tem */
-    padding-top: 1.5rem;
-    /* Đổ bóng riêng cho phần thân để tạo độ nổi */
-    box-shadow: 0 10px 20px -5px rgba(0,0,0,0.05);
-}
-
-.card-title {
-    font-family: 'Quicksand', sans-serif;
-    font-weight: 700;
-    color: var(--text-dark);
-    margin-bottom: 5px;
-}
-
-.card-footer {
-    background: white;
-    margin: 0 10px 10px 10px; /* Margin dưới cùng 10px */
-    border-top: 2px dotted #eee; /* Đường kẻ chấm bi ngăn cách */
-    padding-top: 1rem;
-    padding-bottom: 1.5rem;
-    border-radius: 0 0 5px 5px;
-    box-shadow: 0 10px 20px -5px rgba(0,0,0,0.05);
-}
-
-/* Badge trạng thái */
-.status-badge {
-    background-color: var(--primary-light) !important;
-    color: var(--primary-color) !important;
-    padding: 6px 12px;
-    border-radius: 50px;
-    font-weight: 600;
-    font-size: 0.75rem;
-}
-
-/* Nút Xem chi tiết */
-.btn-read-more {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--primary-color);
-    transition: 0.3s;
-}
-
-.btn-read-more:hover {
-    color: var(--primary-hover);
-    letter-spacing: 1px; /* Hiệu ứng giãn chữ khi hover */
+    .radio-speakers { flex-direction: row; }
 }

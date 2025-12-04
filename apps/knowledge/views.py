@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import KnowledgeCategory, KnowledgeArticle, KnowledgeVideo, QuickLink
 
-from .forms import KnowledgeArticleForm
+from .forms import KnowledgeArticleForm, KnowledgeVideoForm
 
 def knowledge_dashboard(request):
     """
@@ -252,3 +252,117 @@ def delete_article(request, slug):
         return redirect('users:dashboard') # Xóa xong quay về dashboard
 
     return render(request, 'knowledge/article_confirm_delete.html', {'article': article})
+
+@login_required
+def create_video(request):
+    """
+    Chức năng: Chuyên gia/Admin đăng Video mới.
+    """
+    user = request.user
+    
+    # Kiểm tra profile có tồn tại không để tránh lỗi
+    if not hasattr(user, 'profile'):
+        messages.error(request, "Tài khoản lỗi thông tin hồ sơ.")
+        return redirect('home')
+
+    profile = user.profile
+    
+    # 1. Kiểm tra quyền hạn (Expert/Staff) và trạng thái Verified
+    is_expert = (profile.user_type == 'expert')
+    is_verified = (profile.verification_status == 'verified')
+    is_admin = user.is_staff
+
+    # Chỉ cho phép: Admin HOẶC (Expert ĐÃ xác thực)
+    allow_access = is_admin or (is_expert and is_verified)
+
+    if not allow_access:
+        if is_expert and not is_verified:
+             messages.warning(request, "Tài khoản chuyên gia của bạn chưa được xác thực.")
+        else:
+             messages.error(request, "Bạn không có quyền đăng video.")
+        return redirect('knowledge:dashboard')
+
+    # 2. Xử lý Form
+    if request.method == 'POST':
+        form = KnowledgeVideoForm(request.POST, request.FILES)
+        if form.is_valid():
+            video = form.save(commit=False)
+            video.author = user  # Gán tác giả là người đang login
+            
+            # Nếu người dùng để trống tên diễn giả, tự điền tên user
+            if not video.speaker:
+                video.speaker = user.get_full_name() or user.username
+                
+            video.save()
+            messages.success(request, "Đã đăng video thành công!")
+            return redirect('knowledge:video_detail', slug=video.slug)
+    else:
+        # Tự động điền tên diễn giả vào form lúc mở lên
+        initial_data = {'speaker': user.get_full_name()}
+        form = KnowledgeVideoForm(initial=initial_data)
+
+    return render(request, 'knowledge/create_video.html', {'form': form})
+
+@login_required
+def manage_videos(request):
+    """
+    Trang quản lý các Video của riêng Bác sĩ.
+    """
+    user = request.user
+    
+    # Kiểm tra quyền
+    if not user.is_staff and getattr(user.profile, 'user_type', '') != 'expert':
+         return redirect('knowledge:dashboard')
+
+    # Lấy video của chính user đó
+    videos = KnowledgeVideo.objects.filter(author=user).order_by('-created_at')
+    
+    context = {
+        'videos': videos,
+        'total_views': videos.aggregate(Sum('views'))['views__sum'] or 0,
+    }
+    return render(request, 'knowledge/manage_videos.html', context)
+
+@login_required
+def delete_video(request, slug):
+    """
+    Xóa Video (Chỉ tác giả mới được xóa)
+    """
+    video = get_object_or_404(KnowledgeVideo, slug=slug)
+
+    # Kiểm tra quyền chính chủ
+    if video.author != request.user and not request.user.is_superuser:
+        messages.error(request, "Bạn không có quyền xóa video này.")
+        return redirect('knowledge:manage_videos')
+
+    if request.method == 'POST':
+        video.delete()
+        messages.success(request, "Đã xóa video.")
+        return redirect('knowledge:manage_videos')
+
+    return render(request, 'knowledge/video_confirm_delete.html', {'video': video})
+
+@login_required
+def edit_video(request, slug):
+    """
+    Chỉnh sửa thông tin Video
+    """
+    video = get_object_or_404(KnowledgeVideo, slug=slug)
+
+    # 1. Kiểm tra quyền (Chỉ tác giả hoặc Admin mới được sửa)
+    if video.author != request.user and not request.user.is_staff:
+        messages.error(request, "Bạn không có quyền chỉnh sửa video này.")
+        return redirect('knowledge:manage_videos')
+
+    # 2. Xử lý Form
+    if request.method == 'POST':
+        # instance=video là để điền sẵn dữ liệu cũ vào form
+        form = KnowledgeVideoForm(request.POST, request.FILES, instance=video)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Cập nhật video thành công!")
+            return redirect('knowledge:manage_videos')
+    else:
+        form = KnowledgeVideoForm(instance=video)
+
+    return render(request, 'knowledge/edit_video.html', {'form': form, 'video': video})

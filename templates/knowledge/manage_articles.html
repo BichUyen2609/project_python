@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản lý bài viết của tôi{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-primary">Quản lý Bài Viết</h2>
+            <p class="text-muted">Danh sách các bài viết y khoa bạn đã đóng góp.</p>
+        </div>
+        <a href="{% url 'knowledge:create_article' %}" class="btn btn-primary">
+            <i class="fas fa-plus-circle me-1"></i> Viết bài mới
+        </a>
+    </div>
+
+    <!-- Thống kê nhỏ -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-light border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="text-muted">Đã xuất bản</h5>
+                    <h3 class="fw-bold text-success">{{ published_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-light border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="text-muted">Tổng lượt xem</h5>
+                    <h3 class="fw-bold text-info">{{ total_views }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách bài viết -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th scope="col" class="ps-4">Bài viết</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Ngày tạo</th>
+                            <th scope="col" class="text-center">Lượt xem</th>
+                            <th scope="col" class="text-end pe-4">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for article in articles %}
+                        <tr>
+                            <td class="ps-4" style="max-width: 350px;">
+                                <div class="d-flex align-items-center">
+                                    {% if article.thumbnail %}
+                                        <img src="{{ article.thumbnail.url }}" class="rounded me-3" width="50" height="50" style="object-fit: cover;">
+                                    {% else %}
+                                        <div class="bg-secondary rounded me-3 d-flex align-items-center justify-content-center text-white" style="width: 50px; height: 50px;">
+                                            <i class="fas fa-file-alt"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <a href="{% url 'knowledge:article_detail' article.slug %}" class="fw-bold text-dark text-decoration-none text-truncate-2">
+                                            {{ article.title }}
+                                        </a>
+                                        <small class="text-muted">{{ article.category.name }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if article.status == 'published' %}
+                                    <span class="badge bg-success">Đã xuất bản</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Nháp</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ article.created_at|date:"d/m/Y" }}</td>
+                            <td class="text-center">{{ article.views }}</td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'knowledge:edit_article' article.slug %}" class="btn btn-sm btn-outline-primary me-1" title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'knowledge:delete_article' article.slug %}" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <p class="text-muted">Bạn chưa có bài viết nào.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

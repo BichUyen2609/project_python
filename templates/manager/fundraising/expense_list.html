@@ -1,0 +1,419 @@
+{% extends 'manager/base.html' %}
+{% load humanize %}
+{% load static %}
+
+{% block title %}Quản Lý Chi Tiêu - Trái Tim Dũng Cảm{% endblock %}
+{% block header %}Quy Trình Duyệt Chi (Maker-Checker){% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        /* BẢNG MÀU PASTEL DUYỆT CHI */
+        --brand-teal: #00897b;
+        
+        --pastel-yellow: #fff9c4;     /* Pending (Maker) */
+        --pastel-yellow-text: #fbc02d;
+        
+        --pastel-blue: #e3f2fd;       /* Verified (Checker) */
+        --pastel-blue-text: #1976d2;
+        
+        --pastel-green: #e8f5e9;      /* Approved (Done) */
+        --pastel-green-text: #2e7d32;
+        
+        --pastel-grey: #f5f5f5;       /* Rejected */
+        --pastel-grey-text: #616161;
+        
+        --text-pencil: #455a64;
+        
+        /* Nền giấy */
+        --paper-bg: #fcfbf9;
+        --paper-texture: url("https://www.transparenttextures.com/patterns/cream-paper.png");
+    }
+
+    /* 1. CẤU HÌNH CHUNG */
+    body {
+        background-color: var(--paper-bg);
+        background-image: var(--paper-texture);
+        color: var(--text-pencil);
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.15rem;
+    }
+
+    /* 2. THẺ CARD (GIẤY NOTE) */
+    .admin-card {
+        background-color: #ffffff;
+        border: 1px solid rgba(0,0,0,0.05);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        transition: transform 0.2s ease;
+    }
+    .admin-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 137, 123, 0.08);
+    }
+
+    /* 3. FONTS TIÊU ĐỀ (VIẾT TAY) */
+    h1, h2, h3, h4, h5, h6, .hand-font {
+        font-family: 'Patrick Hand', cursive;
+    }
+
+    /* 4. TABS STYLE (NHƯ TAB HỒ SƠ) */
+    .nav-pills .nav-link {
+        border-radius: 10px;
+        font-family: 'Patrick Hand', cursive;
+        color: var(--text-pencil);
+        background-color: #fff;
+        border: 1px solid #cfd8dc;
+        margin: 0 5px;
+        transition: all 0.2s;
+    }
+    .nav-pills .nav-link:hover {
+        background-color: #eceff1;
+    }
+    .nav-pills .nav-link.active {
+        color: #fff;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        border-color: transparent;
+    }
+    /* Màu Active cho từng Tab */
+    .nav-link.tab-pending.active { background-color: #fbc02d; }
+    .nav-link.tab-verified.active { background-color: #1976d2; }
+    .nav-link.tab-approved.active { background-color: #2e7d32; }
+    .nav-link.tab-rejected.active { background-color: #616161; }
+
+    /* 5. FORM INPUTS */
+    .form-control, .form-select {
+        background-color: #fff;
+        border: 1px solid #cfd8dc;
+        border-radius: 10px;
+        font-family: 'Patrick Hand', cursive;
+        color: var(--text-pencil);
+        padding: 0.6rem 1rem;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--brand-teal);
+        box-shadow: 0 0 0 4px rgba(0, 137, 123, 0.1);
+    }
+    .input-group-text {
+        border-radius: 10px 0 0 10px;
+        border: 1px solid #cfd8dc;
+        background-color: #f5f5f5;
+    }
+    .input-group .form-control { border-radius: 0 10px 10px 0; }
+
+    /* 6. TABLE STYLE */
+    .table-paper thead th {
+        font-family: 'Patrick Hand', cursive;
+        font-size: 1.1rem;
+        color: var(--brand-teal);
+        background-color: rgba(0, 137, 123, 0.03);
+        border-bottom: 2px solid #b2dfdb;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .table-paper tbody td {
+        border-bottom: 1px dashed #cfd8dc;
+        vertical-align: middle;
+        padding: 1rem;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f1f8e9;
+    }
+
+    /* 7. BADGES */
+    .badge-pastel {
+        font-family: 'Patrick Hand', cursive;
+        padding: 0.4em 0.8em;
+        border-radius: 20px;
+        font-weight: normal;
+        font-size: 0.9rem;
+    }
+    .badge-cat { background-color: #e0f2f1; color: #00695c; border: 1px solid #b2dfdb; }
+
+    /* 8. PAGINATION */
+    .page-link {
+        border: none;
+        color: var(--text-pencil);
+        font-family: 'Patrick Hand', cursive;
+        margin: 0 2px;
+        border-radius: 8px !important;
+    }
+    .page-link:hover {
+        background-color: var(--pastel-green);
+        color: var(--pastel-green-text);
+    }
+    .page-item.disabled .page-link {
+        background-color: transparent;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="card admin-card mb-4">
+    <div class="card-body p-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-8">
+                <form method="GET" class="d-flex gap-2">
+                    <div class="input-group">
+                        <span class="input-group-text border-end-0"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" name="q" class="form-control border-start-0 ps-0" 
+                               placeholder="Tìm khoản chi, tên chiến dịch..." 
+                               value="{{ request.GET.q }}">
+                    </div>
+                    <input type="hidden" name="status" value="{{ current_status }}">
+                    {% if current_campaign_id %}
+                        <input type="hidden" name="campaign_id" value="{{ current_campaign_id }}">
+                    {% endif %}
+                    
+                    <button type="submit" class="btn fw-bold hand-font text-white px-4" 
+                            style="background-color: var(--brand-teal); border-radius: 10px;">
+                        Tìm kiếm
+                    </button>
+                    
+                    {% if request.GET.q or request.GET.campaign_id %}
+                        <a href="?status={{ current_status }}" class="btn btn-light hand-font border">Xóa lọc</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            <div class="col-md-4 text-md-end">
+                <a href="{% url 'manager:expense_add' %}{% if current_campaign_id %}?campaign_id={{ current_campaign_id }}{% endif %}" 
+                   class="btn fw-bold hand-font text-white shadow-sm"
+                   style="background-color: var(--pastel-green-text); border-radius: 10px;">
+                    <i class="fas fa-plus-circle me-2"></i>Tạo Khoản Chi
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card admin-card mb-4">
+    <div class="card-body py-2 px-2">
+        <ul class="nav nav-pills nav-fill">
+            {% with search_params=request.GET.q|default:"" camp_param=current_campaign_id|default:"" %}
+            
+            <li class="nav-item">
+                <a class="nav-link tab-pending {% if current_status == 'pending' %}active{% endif %}" 
+                   href="?status=pending&q={{ search_params }}&campaign_id={{ camp_param }}">
+                    <i class="fas fa-search me-2"></i>1. Chờ kiểm tra (Maker)
+                    {% if pending_count > 0 %}
+                        <span class="badge bg-white text-dark ms-2 rounded-pill border">{{ pending_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link tab-verified {% if current_status == 'verified' %}active{% endif %}" 
+                   href="?status=verified&q={{ search_params }}&campaign_id={{ camp_param }}">
+                    <i class="fas fa-file-signature me-2"></i>2. Chờ chuyển tiền (Checker)
+                    {% if verified_count > 0 %}
+                        <span class="badge bg-white text-dark ms-2 rounded-pill border">{{ verified_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link tab-approved {% if current_status == 'approved' %}active{% endif %}" 
+                   href="?status=approved&q={{ search_params }}&campaign_id={{ camp_param }}">
+                    <i class="fas fa-check-circle me-2"></i>3. Đã giải ngân
+                </a>
+            </li>
+            
+             <li class="nav-item">
+                <a class="nav-link tab-rejected {% if current_status == 'rejected' %}active{% endif %}" 
+                   href="?status=rejected&q={{ search_params }}&campaign_id={{ camp_param }}">
+                    <i class="fas fa-ban me-2"></i>Đã từ chối
+                </a>
+            </li>
+            {% endwith %}
+        </ul>
+    </div>
+</div>
+
+<div class="card admin-card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-paper align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Khoản chi / Chiến dịch</th>
+                        <th>Số tiền & Ngày</th>
+                        <th>Chứng từ (Evidence)</th>
+                        <th>Quy trình xử lý</th>
+                        <th class="text-end pe-4">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="fw-bold text-dark mb-1" style="font-size: 1.1rem;">{{ expense.title }}</div>
+                            <a href="{% url 'manager:campaign_edit' expense.campaign.pk %}" class="small text-decoration-none d-block text-truncate hand-font" style="max-width: 250px; color: var(--brand-teal);">
+                                <i class="fas fa-flag me-1"></i>{{ expense.campaign.title }}
+                            </a>
+                            <span class="badge badge-pastel badge-cat mt-1">
+                                {{ expense.get_category_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="fw-bold text-danger fs-5" style="font-family: 'Cormorant Garamond';">{{ expense.amount|intcomma }}đ</div>
+                            <small class="text-muted hand-font"><i class="far fa-calendar-alt me-1"></i>{{ expense.date|date:"d/m/Y" }}</small>
+                        </td>
+
+                        <td>
+                            {% if expense.proof_documents.exists %}
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-light border dropdown-toggle hand-font" type="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-paperclip me-1 text-secondary"></i>{{ expense.proof_documents.count }} files
+                                    </button>
+                                    <ul class="dropdown-menu shadow border-0" style="border-radius: 12px;">
+                                        {% for doc in expense.proof_documents.all %}
+                                            <li>
+                                                <a class="dropdown-item small py-2 hand-font" href="{{ doc.document_file.url }}" target="_blank">
+                                                    <i class="fas fa-file-image me-2 text-info"></i>{{ doc.title|default:"Tài liệu" }}
+                                                </a>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            {% else %}
+                                <span class="text-muted small fst-italic hand-font"><i class="fas fa-exclamation-circle me-1"></i>Chưa upload</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="d-flex flex-column gap-1 small hand-font">
+                                {% if expense.verifier %}
+                                    <div class="text-dark">
+                                        <i class="fas fa-search text-warning me-1"></i>Maker: <strong>{{ expense.verifier.username }}</strong>
+                                    </div>
+                                {% endif %}
+                                
+                                {% if expense.approver %}
+                                    <div class="text-dark">
+                                        <i class="fas fa-check-circle text-success me-1"></i>Checker: <strong>{{ expense.approver.username }}</strong>
+                                    </div>
+                                {% endif %}
+
+                                {% if not expense.verifier and not expense.approver %}
+                                    <span class="text-muted fst-italic">- Chưa xử lý -</span>
+                                {% endif %}
+                                
+                                {% if expense.note %}
+                                    <div class="text-muted fst-italic border-top mt-1 pt-1 text-truncate" style="max-width: 150px;" title="{{ expense.note }}">
+                                        "{{ expense.note }}"
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <td class="text-end pe-4">
+                            <div class="d-flex justify-content-end align-items-center gap-2">
+                                
+                                {% if expense.status != 'approved' %}
+                                    <a href="{% url 'manager:expense_edit' expense.pk %}" class="btn btn-sm btn-light border text-secondary rounded-circle" title="Sửa" style="width: 32px; height: 32px; padding: 0;">
+                                        <i class="fas fa-pen" style="font-size: 0.8rem; line-height: 30px;"></i>
+                                    </a>
+                                {% endif %}
+
+                                {% if expense.status == 'pending' %}
+                                    <form method="POST" action="{% url 'manager:expense_verify' expense.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm text-dark fw-bold hand-font shadow-sm" 
+                                                style="background-color: var(--pastel-yellow); border: 1px solid var(--pastel-yellow-text);"
+                                                onclick="return confirm('Xác nhận hồ sơ này hợp lệ?');" title="Maker Check">
+                                            <i class="fas fa-check me-1"></i>Verify
+                                        </button>
+                                    </form>
+
+                                {% elif expense.status == 'verified' %}
+                                    {% if expense.verifier == request.user %}
+                                        <button type="button" class="btn btn-sm btn-light border opacity-50 hand-font" disabled title="Cần Admin khác duyệt">
+                                            <i class="fas fa-user-lock me-1"></i>Chờ Checker
+                                        </button>
+                                    {% else %}
+                                        <form method="POST" action="{% url 'manager:expense_payout' expense.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm text-white fw-bold shadow-sm hand-font" 
+                                                    style="background-color: var(--pastel-green-text);"
+                                                    onclick="return confirm('Xác nhận chuyển {{ expense.amount|intcomma }}đ?');" 
+                                                    title="Checker Approve">
+                                                <i class="fas fa-paper-plane me-1"></i>Payout
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                
+                                {% elif expense.status == 'approved' %}
+                                    <span class="badge bg-light text-success border border-success hand-font px-2 py-1">
+                                        <i class="fas fa-check-double me-1"></i>Done
+                                    </span>
+                                {% elif expense.status == 'rejected' %}
+                                     <span class="badge bg-light text-danger border border-danger hand-font px-2 py-1">
+                                        <i class="fas fa-ban me-1"></i>Từ chối
+                                    </span>
+                                {% endif %}
+
+                                {% if expense.status != 'approved' %}
+                                    <form method="POST" action="{% url 'manager:expense_delete' expense.pk %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-light border text-danger rounded-circle" 
+                                                style="width: 32px; height: 32px; padding: 0;"
+                                                onclick="return confirm('Xóa khoản chi này?');" title="Xóa">
+                                            <i class="fas fa-trash-alt" style="font-size: 0.8rem; line-height: 30px;"></i>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <div class="text-muted opacity-50 mb-3"><i class="fas fa-file-invoice fa-3x"></i></div>
+                            <h6 class="text-secondary fw-bold hand-font">Không tìm thấy dữ liệu</h6>
+                            <p class="small text-muted hand-font">Thử thay đổi bộ lọc hoặc tìm kiếm từ khóa khác.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if is_paginated %}
+    <div class="card-footer bg-white border-top-0 py-4" style="border-radius: 0 0 16px 16px;">
+        <nav>
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ current_status }}&q={{ request.GET.q }}&campaign_id={{ current_campaign_id }}">
+                           <i class="fas fa-arrow-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+                
+                <li class="page-item disabled">
+                    <span class="page-link hand-font text-dark fs-5">
+                        Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ current_status }}&q={{ request.GET.q }}&campaign_id={{ current_campaign_id }}">
+                           <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

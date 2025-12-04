@@ -5,7 +5,7 @@
 {% block title %}Hành Trình Của Các Bé{% endblock %}
 
 {% block extra_head %}
-    <link rel="stylesheet" href="{% static 'css/journeys.css' %}?v=1.2"> 
+    <link rel="stylesheet" href="{% static 'css/journeys.css' %}?v=1.0"> 
 {% endblock extra_head %}
 
 {% block content %}
@@ -37,10 +37,42 @@
 
 <section class="journeys-section py-5">
     <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="fw-bold mb-0">Hành Trình Nổi Bật</h2>
-            <a href="{% url 'journeys:journey_list' %}" class="btn btn-light rounded-pill">Xem tất cả</a>
+<div class="row align-items-center mb-4 g-3">
+    <div class="col-md-5">
+        <h2 class="fw-bold mb-0 section-title" style="color: var(--brand-teal-dark);">
+            {% if request.GET.filter == 'featured' %}
+                Hành Trình Nổi Bật
+            {% elif request.GET.filter == 'treating' %}
+                Các Bé Đang Điều Trị
+            {% else %}
+                Tất Cả Hành Trình
+            {% endif %}
+        </h2>
+        <p class="text-muted small mb-0 mt-1">
+            <i class="fas fa-heart text-danger me-1"></i> 
+            Đang hiển thị {{ page_obj.paginator.count|default:journeys.count }} hồ sơ
+        </p>
+    </div>
+
+    <div class="col-md-7 text-md-end">
+        <div class="filter-wrapper d-inline-flex bg-white p-1 rounded-pill shadow-sm border">
+            <a href="{% url 'journeys:journey_list' %}" 
+               class="btn btn-sm rounded-pill px-3 {% if not request.GET.filter %}btn-primary text-white{% else %}text-muted{% endif %} fw-bold">
+                Tất cả
+            </a>
+
+            <a href="?filter=featured" 
+               class="btn btn-sm rounded-pill px-3 {% if request.GET.filter == 'featured' %}btn-primary text-white{% else %}text-muted{% endif %} fw-bold">
+                <i class="fas fa-star text-warning me-1"></i>Nổi bật
+            </a>
+
+            <a href="?filter=treating" 
+               class="btn btn-sm rounded-pill px-3 {% if request.GET.filter == 'treating' %}btn-primary text-white{% else %}text-muted{% endif %} fw-bold">
+                Đang điều trị
+            </a>
         </div>
+    </div>
+</div>
 
         <div class="row g-4">
             {% for journey in journeys %}
@@ -118,9 +150,61 @@
                     <p class="text-muted">Hãy đăng ký và trở thành người đầu tiên chia sẻ câu chuyện!</p>
                 {% endif %}
             </div>
-            {% endfor %}
+           {% endfor %}
         </div>
-    </div>
+
+        {% if is_paginated %}
+        <div class="row mt-5">
+            <div class="col-12">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center align-items-center gap-2">
+                        
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link rounded-circle d-flex align-items-center justify-content-center shadow-sm" 
+                               href="?page={{ page_obj.previous_page_number }}" 
+                               style="width: 45px; height: 45px; border: none; color: var(--primary-color);">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link rounded-circle d-flex align-items-center justify-content-center bg-light text-muted border-0" 
+                                  style="width: 45px; height: 45px;">
+                                <i class="fas fa-chevron-left"></i>
+                            </span>
+                        </li>
+                        {% endif %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link border-0 fw-bold bg-transparent" style="color: var(--text-dark); font-family: 'Quicksand', sans-serif;">
+                                Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link rounded-circle d-flex align-items-center justify-content-center shadow-sm" 
+                               href="?page={{ page_obj.next_page_number }}" 
+                               style="width: 45px; height: 45px; border: none; color: white; background-color: var(--primary-color);">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link rounded-circle d-flex align-items-center justify-content-center bg-light text-muted border-0" 
+                                  style="width: 45px; height: 45px;">
+                                <i class="fas fa-chevron-right"></i>
+                            </span>
+                        </li>
+                        {% endif %}
+
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        {% endif %}
+        </div>
 </section>
 
 <section id="how-to-section" class="how-to-section py-5">

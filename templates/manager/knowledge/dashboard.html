@@ -1,0 +1,114 @@
+{% extends 'admin_base.html' %}
+{% load humanize %}
+
+{% block title %}Quản Lý Kiến Thức{% endblock %}
+{% block header_title %}Trung Tâm Kiến Thức Y Khoa{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card admin-card border-0 shadow-sm h-100 bg-primary text-white">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-uppercase small fw-bold opacity-75 mb-1">Tổng bài viết</h6>
+                    <h2 class="mb-0 fw-bold">{{ total_articles }}</h2>
+                </div>
+                <i class="fas fa-book-medical fa-3x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card admin-card border-0 shadow-sm h-100 bg-success text-white">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-uppercase small fw-bold opacity-75 mb-1">Đã xuất bản</h6>
+                    <h2 class="mb-0 fw-bold">{{ published_articles }}</h2>
+                </div>
+                <i class="fas fa-check-circle fa-3x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card admin-card border-0 shadow-sm h-100 bg-danger text-white">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-uppercase small fw-bold opacity-75 mb-1">Video hướng dẫn</h6>
+                    <h2 class="mb-0 fw-bold">{{ total_videos }}</h2>
+                </div>
+                <i class="fas fa-video fa-3x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card admin-card shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-dark"><i class="fas fa-tags me-2 text-warning"></i>Danh Mục Kiến Thức</h6>
+                <a href="#" class="btn btn-sm btn-outline-primary">Quản lý danh mục</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Tên Danh mục</th>
+                                <th>Màu sắc</th>
+                                <th>Số lượng bài</th>
+                                <th class="text-end pe-4">Thứ tự</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cat in categories %}
+                            <tr>
+                                <td class="ps-4 fw-bold">
+                                    <i class="{{ cat.icon_class }} me-2 text-muted"></i> {{ cat.name }}
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill" style="background-color: {{ cat.color }}; color: #fff; border: 1px solid #ddd;">
+                                        {{ cat.color }}
+                                    </span>
+                                </td>
+                                <td><span class="fw-bold">{{ cat.article_count }}</span> bài</td>
+                                <td class="text-end pe-4">{{ cat.order }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card admin-card shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h6 class="m-0 fw-bold text-dark"><i class="fas fa-clock me-2 text-warning"></i>Bài viết nháp mới nhất</h6>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for article in draft_articles %}
+                <div class="list-group-item px-3 py-3 border-bottom-0 border-top">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <h6 class="mb-0 fw-bold text-dark text-truncate" style="max-width: 70%;">{{ article.title }}</h6>
+                        <span class="badge bg-secondary">Nháp</span>
+                    </div>
+                    <small class="text-muted d-block mb-2">
+                        <i class="fas fa-user-edit me-1"></i> {{ article.author.username }} • {{ article.created_at|timesince }} trước
+                    </small>
+                    <a href="{% url 'manager:knowledge_article_toggle' article.id %}" class="btn btn-sm btn-success w-100 py-0" style="font-size: 0.8rem;">
+                        <i class="fas fa-check me-1"></i> Xuất bản ngay
+                    </a>
+                </div>
+                {% empty %}
+                <div class="text-center py-5 text-muted">Không có bài viết nháp nào.</div>
+                {% endfor %}
+                
+                <div class="card-footer bg-white text-center py-2">
+                    <a href="{% url 'manager:knowledge_article_list' %}?status=draft" class="small fw-bold text-decoration-none">Xem tất cả bản nháp</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,537 @@
+{% extends 'manager/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Nhật Ký Hành Trình - Trái Tim Dũng Cảm{% endblock %}
+
+{% block header %}Bảng Theo Dõi (Sketchbook){% endblock %}
+
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        /* MÀU SẮC CHỦ ĐẠO */
+        --brand-teal: #00897b;        /* Màu xanh thương hiệu trong ảnh */
+        --pencil-color: #37474f;      /* Màu chì than (đậm hơn để dễ đọc) */
+        
+        /* CẤU HÌNH NỀN GIẤY */
+        --paper-color: #fcfbf9;       /* Màu kem rất nhạt */
+        /* Texture giấy thật (mịn) */
+        --paper-texture: url("https://www.transparenttextures.com/patterns/cream-paper.png");
+        
+        --highlight-yellow: rgba(255, 241, 118, 0.4); 
+        --font-hand: 'Patrick Hand', cursive;
+        --font-book: 'Cormorant Garamond', serif;
+    }
+
+    /* 1. NỀN GIẤY TOÀN TRANG */
+    body {
+        background-color: var(--paper-color);
+        background-image: var(--paper-texture);
+        color: var(--pencil-color);
+        font-family: var(--font-book);
+        font-size: 1.15rem; /* Chữ to hơn xíu cho giống sách */
+    }
+
+    /* 2. CÁC THẺ (CARDS) - NHƯ GIẤY DÁN LÊN BẢNG */
+    .admin-card {
+        background: #ffffff;
+        /* Viền vẽ tay (méo tự nhiên) */
+        border: 2px solid var(--pencil-color);
+        border-radius: 2px 255px 3px 25px / 255px 5px 225px 3px;
+        /* Đổ bóng nét cứng (Hard Shadow) giống vẽ khối */
+        box-shadow: 5px 5px 0px rgba(55, 71, 79, 0.15); 
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .admin-card:hover {
+        transform: translateY(-3px) rotate(-0.5deg);
+        box-shadow: 8px 8px 0px rgba(0, 137, 123, 0.2); /* Hover ra bóng màu xanh teal */
+        border-color: var(--brand-teal);
+    }
+
+    /* Header của Card */
+    .card-header {
+        background: transparent;
+        border-bottom: 2px dashed #cfd8dc; /* Nét đứt mờ */
+        font-family: var(--font-hand);
+        font-size: 1.35rem;
+        color: var(--brand-teal); /* Tiêu đề màu xanh thương hiệu */
+        padding-top: 1.2rem;
+    }
+
+    /* 3. KPI ICON (Vẽ vòng tròn méo) */
+    .icon-box {
+        background: transparent !important;
+        border: 2px solid currentColor;
+        /* Hình tròn méo mó */
+        border-radius: 50% 45% 55% 50% / 50% 55% 45% 50% !important;
+        width: 52px !important;
+        height: 52px !important;
+        box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+    }
+    
+    /* Màu icon rực rỡ kiểu màu nước */
+    .text-primary .icon-box { color: #00897b !important; }
+    .text-warning .icon-box { color: #f9a825 !important; }
+    .text-success .icon-box { color: #2e7d32 !important; }
+    .text-info .icon-box { color: #0277bd !important; }
+
+    /* 4. TYPOGRAPHY & SỐ LIỆU */
+    h1, h2, h3, h4, h5, h6 {
+        font-family: var(--font-hand);
+        letter-spacing: 0.5px;
+    }
+    
+    .fw-bold.text-dark { color: var(--pencil-color) !important; }
+    
+    /* Chữ số to */
+    .admin-card h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        font-family: var(--font-book); /* Số dùng font sách cho sang */
+    }
+
+    /* 5. BẢNG DỮ LIỆU (TABLES) */
+    .table-responsive {
+        border-radius: 0 0 15px 15px;
+    }
+    .table thead th {
+        background-color: rgba(0, 137, 123, 0.05); /* Nền xanh rất nhạt */
+        border-bottom: 2px solid var(--pencil-color);
+        font-family: var(--font-hand);
+        font-size: 1.1rem;
+        color: var(--brand-teal);
+        text-transform: uppercase;
+    }
+    .table tbody td {
+        border-bottom: 1px dashed #cfd8dc;
+        font-weight: 600;
+        vertical-align: middle;
+        padding: 1rem 0.5rem;
+    }
+    
+    /* Top 1 Highlight màu vàng bút nhớ */
+    tbody tr:nth-child(1) { background-color: var(--highlight-yellow); }
+
+    /* 6. THANH TIẾN ĐỘ (Vẽ tô màu sáp) */
+    .progress {
+        background: #fff;
+        border: 2px solid var(--pencil-color);
+        border-radius: 10px;
+        height: 14px !important;
+        box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .progress-bar {
+        /* Vân sọc chéo */
+        background-image: linear-gradient(45deg,rgba(255,255,255,.2) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.2) 50%,rgba(255,255,255,.2) 75%,transparent 75%,transparent);
+        background-size: 1rem 1rem;
+        border-right: 2px solid var(--pencil-color);
+    }
+
+    /* 7. ALERT NOTE (Giấy ghi chú dán băng dính) */
+    .border-warning.border-start {
+        background-color: #fff9c4 !important; /* Màu giấy vàng note */
+        border: 2px solid var(--pencil-color) !important;
+        position: relative;
+        margin-top: 10px;
+        transform: rotate(-1deg); /* Nghiêng nhẹ */
+    }
+    /* Miếng băng dính giả */
+    .border-warning.border-start::before {
+        content: '';
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 35px;
+        background-color: rgba(255, 255, 255, 0.3);
+        border: 1px solid rgba(0,0,0,0.05);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        backdrop-filter: blur(1px);
+    }
+
+    /* 8. BUTTONS (Nút bấm vẽ tay) */
+    .btn {
+        font-family: var(--font-hand);
+        font-weight: bold;
+        text-transform: uppercase;
+        border: 2px solid var(--pencil-color);
+        /* Bo góc méo */
+        border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; 
+        box-shadow: 3px 3px 0px var(--pencil-color);
+        margin: 4px;
+        background: #fff;
+    }
+    .btn:hover {
+        transform: translate(2px, 2px); /* Hiệu ứng ấn xuống */
+        box-shadow: 1px 1px 0px var(--pencil-color);
+    }
+    /* Màu nút */
+    .btn-outline-primary { color: #0277bd; border-color: #0277bd; box-shadow: 3px 3px 0px #0277bd; }
+    .btn-outline-warning { color: #f9a825; border-color: #f9a825; box-shadow: 3px 3px 0px #f9a825; }
+    .btn-outline-danger  { color: #c62828; border-color: #c62828; box-shadow: 3px 3px 0px #c62828; }
+    
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0" style="font-family: var(--font-hand); font-size: 1.1rem;">Thành viên</h6>
+                    <div class="icon-box text-primary d-flex align-items-center justify-content-center">
+                        <i class="fas fa-users fa-lg"></i>
+                    </div>
+                </div>
+                <h2 class="mb-1">{{ total_users|intcomma }}</h2>
+                <small class="text-muted">người đã tham gia</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0" style="font-family: var(--font-hand); font-size: 1.1rem;">Chiến dịch</h6>
+                    <div class="icon-box text-warning d-flex align-items-center justify-content-center">
+                        <i class="fas fa-flag fa-lg"></i>
+                    </div>
+                </div>
+                <h2 class="mb-1">{{ total_campaigns|intcomma }}</h2>
+                <small class="text-muted">hồ sơ đã mở</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0" style="font-family: var(--font-hand); font-size: 1.1rem;">Tổng quỹ</h6>
+                    <div class="icon-box text-success d-flex align-items-center justify-content-center">
+                        <i class="fas fa-hand-holding-usd fa-lg"></i>
+                    </div>
+                </div>
+                <h2 class="mb-1 text-success">{{ total_money|intcomma }}</h2>
+                <small class="text-muted">VNĐ tích lũy</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0" style="font-family: var(--font-hand); font-size: 1.1rem;">Tháng này</h6>
+                    <div class="icon-box text-info d-flex align-items-center justify-content-center">
+                        <i class="fas fa-chart-line fa-lg"></i>
+                    </div>
+                </div>
+                <h2 class="mb-1">{{ this_month_money|intcomma }}</h2>
+                
+                <div class="small" style="font-family: var(--font-hand); font-size: 1.1rem;">
+                    {% if is_growth_positive %}
+                        <span class="text-success fw-bold">
+                            <i class="fas fa-arrow-up me-1"></i>{{ growth_percent }}%
+                        </span>
+                    {% else %}
+                        <span class="text-danger fw-bold">
+                            <i class="fas fa-arrow-down me-1"></i>{{ growth_percent }}%
+                        </span>
+                    {% endif %}
+                    <span class="text-muted"> so với tháng trước</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if total_pending_tasks > 0 %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card admin-card border-warning border-start shadow-sm" style="background-color: #fffdf0;">
+            <div class="card-body d-flex align-items-center justify-content-between flex-wrap">
+                <div>
+                    <h5 class="fw-bold mb-1" style="color: #f57f17; font-family: var(--font-hand); font-size: 1.4rem;">
+                        <i class="fas fa-thumbtack me-2"></i>Việc cần làm ngay
+                    </h5>
+                    <p class="mb-0 text-muted">Có <strong>{{ total_pending_tasks }}</strong> ghi chú đang chờ bạn đóng dấu duyệt.</p>
+                </div>
+                <div class="d-flex gap-2 mt-3 mt-md-0">
+                    {% if pending_profiles_count > 0 %}
+                        <a href="{% url 'manager:journey_profile_list' %}?status=pending" class="btn btn-outline-danger position-relative">
+                            Hồ sơ bé <span class="badge bg-white text-danger border border-danger rounded-pill position-absolute top-0 start-100 translate-middle">{{ pending_profiles_count }}</span>
+                        </a>
+                    {% endif %}
+                    
+                    {% if pending_campaigns_count > 0 %}
+                        <a href="{% url 'manager:campaign_pending' %}" class="btn btn-outline-warning position-relative">
+                            Chiến dịch <span class="badge bg-white text-warning border border-warning rounded-pill position-absolute top-0 start-100 translate-middle">{{ pending_campaigns_count }}</span>
+                        </a>
+                    {% endif %}
+
+                    {% if pending_posts_count > 0 %}
+                        <a href="{% url 'manager:community_pending_posts' %}" class="btn btn-outline-primary position-relative">
+                            Bài viết <span class="badge bg-white text-primary border border-primary rounded-pill position-absolute top-0 start-100 translate-middle">{{ pending_posts_count }}</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mb-4">
+    <div class="col-lg-8 mb-4 mb-lg-0">
+        <div class="card admin-card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold m-0"><i class="fas fa-pencil-alt me-2"></i>Biểu đồ dòng tiền (12 tháng)</h6>
+            </div>
+            <div class="card-body">
+                <div style="position: relative; height: 350px; width: 100%;">
+                    <canvas id="moneyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card admin-card h-100">
+            <div class="card-header">
+                <h6 class="fw-bold m-0"><i class="fas fa-chart-pie me-2"></i>Cơ cấu thành viên</h6>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <div style="position: relative; height: 280px; width: 100%;">
+                    <canvas id="userPieChart"></canvas>
+                </div>
+            </div>
+            <div class="card-footer text-muted small text-center border-top-0" style="font-family: var(--font-hand); font-size: 1.2rem;">
+                Tổng cộng: <strong>{{ total_users }}</strong> bạn đồng hành
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card admin-card h-100">
+            <div class="card-header border-bottom-0">
+                <h6 class="fw-bold m-0 text-warning"><i class="fas fa-crown me-2"></i>Bảng vàng hảo tâm</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">#</th>
+                            <th>Tên người ủng hộ</th>
+                            <th class="text-end pe-3">Số tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for donor in top_donors %}
+                        <tr>
+                            <td class="fw-bold ps-3" style="font-family: var(--font-hand); font-size: 1.3rem;">{{ forloop.counter }}</td>
+                            <td>
+                                <div class="fw-bold">{{ donor.donor__last_name }} {{ donor.donor__first_name }}</div>
+                                <small class="text-muted" style="font-size: 0.9em;">@{{ donor.donor__username }}</small>
+                            </td>
+                            <td class="text-end fw-bold text-success pe-3">{{ donor.total_donated|intcomma }}đ</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">Trang giấy trắng</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card admin-card h-100">
+            <div class="card-header border-bottom-0">
+                <h6 class="fw-bold m-0 text-danger"><i class="fas fa-fire me-2"></i>Chiến dịch nổi bật</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">Câu chuyện</th>
+                            <th class="text-end pe-3">Hoàn thành</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for camp in top_campaigns %}
+                        <tr>
+                            <td class="ps-3">
+                                <div class="text-truncate fw-bold" style="max-width: 150px;" title="{{ camp.title }}">
+                                    {{ camp.title }}
+                                </div>
+                                <small class="text-muted">{{ camp.profile.nickname }}</small>
+                            </td>
+                            <td class="text-end pe-3" style="width: 45%;">
+                                {% widthratio camp.current_amount camp.goal_amount 100 as percent %}
+                                <div class="progress mb-1">
+                                    <div class="progress-bar bg-danger" style="width: {{ percent }}%"></div>
+                                </div>
+                                <small class="fw-bold text-danger" style="font-family: var(--font-hand);">{{ percent }}%</small>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" class="text-center text-muted py-3">Chưa có dữ liệu</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card admin-card h-100">
+            <div class="card-header border-bottom-0">
+                <h6 class="fw-bold m-0 text-success"><i class="fas fa-leaf me-2"></i>Gieo hạt mới nhất</h6>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for donation in recent_donations %}
+                <div class="list-group-item bg-transparent px-3 py-3">
+                    <div class="d-flex w-100 justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0 fw-bold text-success" style="font-family: var(--font-hand); font-size: 1.2rem;">+{{ donation.amount|intcomma }}đ</h6>
+                            <small class="text-muted">từ <strong>{{ donation.donor_name|default:"Người ẩn danh" }}</strong></small>
+                        </div>
+                        <small class="text-muted" style="font-family: var(--font-hand);">{{ donation.created_at|timesince }} trước</small>
+                    </div>
+                    <small class="text-muted d-block text-truncate mt-1" style="max-width: 250px;">
+                        <i class="fas fa-heart me-1 text-danger"></i> {{ donation.campaign.title }}
+                    </small>
+                </div>
+                {% empty %}
+                <div class="text-center text-muted py-3">Chưa có hạt giống nào.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        // Font và màu chung cho ChartJS giống nét vẽ
+        Chart.defaults.font.family = "'Cormorant Garamond', serif";
+        Chart.defaults.font.size = 14;
+        Chart.defaults.color = '#37474f';
+
+        // 1. Biểu đồ Dòng tiền (Line Chart)
+        const ctxMoney = document.getElementById('moneyChart').getContext('2d');
+        const moneyChart = new Chart(ctxMoney, {
+            type: 'line',
+            data: {
+                labels: {{ chart_money_labels|safe }},
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: {{ chart_money_data|safe }},
+                    borderColor: '#00897b', // Màu Teal của logo
+                    borderWidth: 2,
+                    borderDash: [5, 5], // Nét đứt (vẽ tay)
+                    backgroundColor: 'rgba(0, 137, 123, 0.05)', // Màu nước loang nhẹ
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#00897b',
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#fff',
+                        titleColor: '#00897b',
+                        bodyColor: '#37474f',
+                        borderColor: '#00897b',
+                        borderWidth: 2,
+                        titleFont: { family: "'Patrick Hand', cursive", size: 16 },
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) { label += ': '; }
+                                if (context.parsed.y !== null) {
+                                    label += new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(context.parsed.y);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { borderDash: [2, 2], color: '#cfd8dc' },
+                        ticks: {
+                            font: { family: "'Patrick Hand', cursive" },
+                            callback: function(value) { 
+                                if (value >= 1000000) return (value/1000000).toFixed(1) + 'tr';
+                                if (value >= 1000) return (value/1000).toFixed(0) + 'k';
+                                return value;
+                            }
+                        }
+                    },
+                    x: { grid: { display: false }, ticks: { font: { family: "'Patrick Hand', cursive" } } }
+                }
+            }
+        });
+
+        // 2. Biểu đồ User (Doughnut Chart) - Màu phấn/Sáp
+        const ctxUser = document.getElementById('userPieChart').getContext('2d');
+        const userChart = new Chart(ctxUser, {
+            type: 'doughnut',
+            data: {
+                labels: {{ pie_user_labels|safe }},
+                datasets: [{
+                    data: {{ pie_user_data|safe }},
+                    backgroundColor: [
+                        '#4db6ac', // Xanh Teal nhạt
+                        '#ffca28', // Vàng nghệ
+                        '#ef5350', // Đỏ cam
+                        '#42a5f5', // Xanh dương
+                        '#ab47bc'  // Tím
+                    ],
+                    borderColor: '#37474f', // Viền chì
+                    borderWidth: 2,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { 
+                            usePointStyle: true, 
+                            boxWidth: 10, 
+                            padding: 20,
+                            font: { family: "'Patrick Hand', cursive", size: 14 }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

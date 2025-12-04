@@ -3,8 +3,64 @@
 
 {% block title %}{{ event.title }} - Trái Tim Dũng Cảm{% endblock %}
 
+{% block extra_head %}
+<style>
+    /* Style riêng cho trang sự kiện */
+    .text-primary-dark { color: #00695c; }
+    .text-justify { text-align: justify; }
+    .object-fit-cover { object-fit: cover; }
+    .hover-up { transition: transform 0.2s; }
+    .hover-up:hover { transform: translateY(-3px); }
+
+    /* --- BREADCRUMB STYLE (Đồng bộ với bài viết) --- */
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: "›";
+        font-family: sans-serif;
+        color: #adb5bd;
+        font-size: 1.2rem;
+        line-height: 1;
+        vertical-align: middle;
+    }
+    .breadcrumb-link {
+        text-decoration: none;
+        color: #6c757d;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.2s;
+    }
+    .breadcrumb-link:hover {
+        color: #00897b; /* Màu Teal chủ đạo */
+    }
+    .breadcrumb-active {
+        color: #212529;
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container py-5">
+<div class="container py-4"> <div class="row mb-3"> <div class="col-12"> <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent p-0 m-0 align-items-center">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'community:dashboard' %}" class="breadcrumb-link">Cộng đồng</a>
+                    </li>
+                    
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'community:event_list' %}" class="breadcrumb-link">Sự kiện</a>
+                    </li>
+                    
+                    <li class="breadcrumb-item active breadcrumb-active" aria-current="page">
+                        {{ event.title|truncatechars:30 }}
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
     <div class="position-relative mb-5">
         {% if event.thumbnail %}
             <div class="ratio ratio-21x9">
@@ -46,6 +102,12 @@
                         <div>
                             <small class="text-muted text-uppercase fw-bold">Thời gian</small>
                             <div class="fw-bold">{{ event.start_time|date:"H:i" }} - {{ event.start_time|date:"d/m/Y" }}</div>
+                            
+                            {% if is_past %}
+                                <span class="badge bg-danger mt-1">Đã kết thúc</span>
+                            {% else %}
+                                <span class="badge bg-success mt-1">Sắp diễn ra</span>
+                            {% endif %}
                         </div>
                     </div>
                     
@@ -109,12 +171,20 @@
 
                     <hr class="my-4 opacity-10">
 
-                    {% if user.is_authenticated %}
+                    {% if is_past %}
+                        <div class="alert alert-secondary border-0 rounded-3">
+                            <i class="fas fa-history me-2"></i>Sự kiện này đã kết thúc.
+                        </div>
+                        <button class="btn btn-secondary w-100 rounded-pill py-3 fw-bold" disabled>
+                            Không thể đăng ký
+                        </button>
+
+                    {% elif user.is_authenticated %}
                         {% if is_attending %}
                             <div class="alert alert-success bg-success bg-opacity-10 border-0 rounded-3 mb-3">
                                 <i class="fas fa-check-circle me-2"></i>Bạn đã có vé tham gia!
                             </div>
-                            <a href="{% url 'community:register_event' event.pk %}" class="btn btn-outline-danger w-100 rounded-pill py-2 fw-bold">
+                            <a href="{% url 'community:register_event' event.pk %}" class="btn btn-outline-danger w-100 rounded-pill py-2 fw-bold" onclick="return confirm('Bạn có chắc muốn hủy vé không?');">
                                 Hủy đăng ký
                             </a>
                         {% else %}
@@ -129,8 +199,9 @@
                                 <small class="d-block mt-3 text-muted fst-italic">Miễn phí tham gia</small>
                             {% endif %}
                         {% endif %}
+
                     {% else %}
-                        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow">
+                        <a href="{% url 'users:login' %}?next={{ request.path }}" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow">
                             Đăng nhập để đăng ký
                         </a>
                         <small class="d-block mt-3 text-muted">Bạn cần có tài khoản để tham gia</small>
@@ -140,15 +211,4 @@
         </div>
     </div>
 </div>
-
-<style>
-    /* CSS bổ sung cho đẹp */
-    .text-primary-dark { color: #00695c; }
-    .text-justify { text-align: justify; }
-    .object-fit-cover { object-fit: cover; }
-    
-    /* Hiệu ứng hover nút đăng ký */
-    .hover-up { transition: transform 0.2s; }
-    .hover-up:hover { transform: translateY(-3px); }
-</style>
 {% endblock %}

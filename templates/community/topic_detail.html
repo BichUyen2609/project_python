@@ -1,4 +1,5 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% load static %}
 {% load humanize %}
 
 {% block content %}
@@ -23,47 +24,80 @@
             <h5 class="fw-bold mb-4 ps-2 border-start border-4" style="border-color: {{ topic.color }} !important;">
                 Bài viết mới nhất
             </h5>
+            
+            <div class="mb-4">
+                <a href="{% url 'community:create_post' %}?topic={{ topic.id }}" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold" style="background-color: {{ topic.color }}; border-color: {{ topic.color }};">
+                    <i class="fas fa-plus me-2"></i>Đăng bài trong chủ đề này
+                </a>
+            </div>
 
             {% for post in posts %}
             <div class="card border-0 shadow-sm mb-3 hover-card">
                 <div class="card-body">
-                    <div class="d-flex mb-2 align-items-center">
-                        {% with author=post.author %}
-                        <div class="flex-shrink-0 me-2 position-relative">
-                            {% with avatar_url=author.profile.avatar.url|default:'' %}
-                            {% if avatar_url %}
-                                <img src="{{ avatar_url }}" class="rounded-circle shadow-sm" style="width: 38px; height: 38px; object-fit: cover;">
-                            {% else %}
-                                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-size: 14px;">
-                                    {{ author.username|slice:":1"|upper }}
-                                </div>
-                            {% endif %}
-                            
-                            {% if author.profile.user_type == 'expert' %}
-                                <span class="position-absolute bottom-0 end-0 bg-white rounded-circle p-0 shadow-sm border border-white" style="width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;">
-                                    <i class="fas fa-user-md text-primary" style="font-size: 10px;"></i>
-                                </span>
-                            {% endif %}
-                            {% endwith %}
-                        </div>
-                        
-                        <div>
-                            <span class="fw-bold text-dark d-flex align-items-center">
-                                {{ author.username }}
-                                {% if author.profile.user_type == 'expert' %}
-                                    <i class="fas fa-check-circle text-primary ms-1" style="font-size: 0.8rem;" title="Chuyên gia y tế"></i>
+                    
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="d-flex align-items-center">
+                            {% with author=post.author %}
+                            <div class="flex-shrink-0 me-2 position-relative">
+                                {% with avatar_url=author.profile.avatar.url|default:'' %}
+                                {% if avatar_url %}
+                                    <img src="{{ avatar_url }}" class="rounded-circle shadow-sm" style="width: 38px; height: 38px; object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-size: 14px;">
+                                        {{ author.username|slice:":1"|upper }}
+                                    </div>
                                 {% endif %}
-                            </span>
-                            <div class="d-flex align-items-center small text-muted" style="line-height: 1;">
-                                <span>{{ post.created_at|naturaltime }}</span>
                                 
                                 {% if author.profile.user_type == 'expert' %}
-                                    <span class="mx-1">•</span>
-                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-0" style="font-size: 0.65rem;">Chuyên gia</span>
+                                    <span class="position-absolute bottom-0 end-0 bg-white rounded-circle p-0 shadow-sm border border-white" style="width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-user-md text-primary" style="font-size: 10px;"></i>
+                                    </span>
                                 {% endif %}
+                                {% endwith %}
                             </div>
+                            
+                            <div>
+                                <span class="fw-bold text-dark d-flex align-items-center">
+                                    {{ author.username }}
+                                    {% if author.profile.user_type == 'expert' %}
+                                        <i class="fas fa-check-circle text-primary ms-1" style="font-size: 0.8rem;" title="Chuyên gia y tế"></i>
+                                    {% endif %}
+                                </span>
+                                <div class="d-flex align-items-center small text-muted" style="line-height: 1;">
+                                    <span>{{ post.created_at|naturaltime }}</span>
+                                    {% if author.profile.user_type == 'expert' %}
+                                        <span class="mx-1">•</span>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-0" style="font-size: 0.65rem;">Chuyên gia</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endwith %}
                         </div>
-                        {% endwith %}
+
+                        {% if user.is_authenticated %}
+                            {% if user == post.author or user.is_staff %}
+                            <div class="dropdown">
+                                <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                    {% if user == post.author %}
+                                        <li>
+                                            <a class="dropdown-item" href="{% url 'community:edit_post' post.slug %}">
+                                                <i class="fas fa-edit text-primary me-2"></i>Chỉnh sửa
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" href="{% url 'community:delete_post' post.slug %}" onclick="return confirm('Bạn có chắc chắn muốn xóa bài viết này không?');">
+                                            <i class="fas fa-trash-alt me-2"></i>Xóa bài
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                        {% endif %}
                     </div>
 
                     <h5 class="fw-bold mt-2">
@@ -83,6 +117,7 @@
                 <div class="alert alert-light text-center py-5">
                     <i class="far fa-folder-open fa-3x mb-3 text-muted opacity-50"></i>
                     <p class="text-muted">Chưa có bài viết nào trong chủ đề này.</p>
+                    <a href="{% url 'community:create_post' %}?topic={{ topic.id }}" class="btn btn-sm btn-outline-primary mt-2">Hãy là người đầu tiên đăng bài!</a>
                 </div>
             {% endfor %}
         </div>
@@ -105,7 +140,12 @@
         box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
     }
     .hover-primary:hover {
-        color: #0d6efd !important;
+        color: {{ topic.color }} !important; /* Hover màu theo topic */
+    }
+    /* Fix stretched-link không che mất dropdown */
+    .dropdown, .btn {
+        position: relative;
+        z-index: 2; 
     }
 </style>
 {% endblock %}

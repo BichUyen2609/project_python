@@ -4,8 +4,19 @@
 {% block title %}Lịch Sự Kiện - Trái Tim Dũng Cảm{% endblock %}
 
 {% block content %}
-<div class="bg-light py-5 mb-5 border-bottom">
+<div class="bg-light py-5 mb-4 border-bottom">
     <div class="container">
+        
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb bg-transparent p-0 m-0 align-items-center">
+                <li class="breadcrumb-item">
+                    <a href="{% url 'community:dashboard' %}" class="breadcrumb-link text-uppercase fw-bold small text-muted text-decoration-none">Cộng đồng</a>
+                </li>
+                <li class="breadcrumb-item active small text-uppercase fw-bold text-dark" aria-current="page">
+                    Sự kiện
+                </li>
+            </ol>
+        </nav>
         <div class="d-flex justify-content-between align-items-center">
             <div>
                 <h1 class="fw-bold mb-2" style="color: #00695c;">Sự Kiện Cộng Đồng</h1>
@@ -13,10 +24,12 @@
             </div>
             
             <div class="d-flex align-items-center">
-                {% if user.is_staff or user.profile.user_type == 'expert' and user.profile.verification_status == 'verified' %}
-                    <a href="{% url 'community:create_event' %}" class="btn btn-success rounded-pill fw-bold shadow-sm px-4 py-2" style="background-color: #00897b; border: none;">
-                        <i class="fas fa-plus me-2"></i>Tổ chức sự kiện
-                    </a>
+                {% if user.is_authenticated %}
+                    {% if user.is_staff or user.profile.user_type == 'volunteer' or user.profile.user_type == 'expert' and user.profile.verification_status == 'verified' %}
+                        <a href="{% url 'community:create_event' %}" class="btn btn-success rounded-pill fw-bold shadow-sm px-4 py-2" style="background-color: #00897b; border: none;">
+                            <i class="fas fa-plus me-2"></i>Tổ chức sự kiện
+                        </a>
+                    {% endif %}
                 {% endif %}
                 
                 <div class="d-none d-md-block text-secondary opacity-25 ms-4">
@@ -135,6 +148,19 @@
 </div>
 
 <style>
+    /* Style Breadcrumb (Đồng bộ) */
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: "›";
+        font-family: sans-serif;
+        color: #adb5bd;
+        font-size: 1.2rem;
+        line-height: 1;
+        vertical-align: middle;
+    }
+    .breadcrumb-link:hover {
+        color: #00897b !important;
+    }
+
     /* Hiệu ứng bay lên khi hover */
     .hover-lift {
         transition: transform 0.25s ease, box-shadow 0.25s ease;

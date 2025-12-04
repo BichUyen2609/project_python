@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Lịch sử quyên góp - Trái Tim Dũng Cảm{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8 text-center">
+            <div class="icon-circle mb-3 mx-auto bg-teal-light text-teal" style="width: 70px; height: 70px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.8rem;">
+                <i class="fas fa-hand-holding-heart"></i>
+            </div>
+            <h2 class="fw-bold mb-2">Lịch Sử Quyên Góp</h2>
+            <p class="text-muted">Cảm ơn bạn đã đồng hành cùng chúng tôi.</p>
+            
+            <div class="card border-0 shadow-sm mt-4 bg-gradient-teal text-white">
+                <div class="card-body p-4">
+                    <h5 class="mb-1 opacity-75">Tổng số tiền bạn đã ủng hộ</h5>
+                    <div class="display-4 fw-bold">{{ total_donated|intcomma }} đ</div>
+                    <div class="mt-2"><span class="badge bg-white text-teal rounded-pill px-3 py-2">{{ page_obj.paginator.count }} lần quyên góp</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            {% if donations %}
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="py-3 ps-4">Chiến dịch</th>
+                                    <th class="py-3">Ngày</th>
+                                    <th class="py-3">Phương thức</th>
+                                    <th class="py-3 text-end pe-4">Số tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for donation in donations %}
+                                <tr>
+                                    <td class="ps-4 py-3">
+                                        <div class="d-flex align-items-center">
+                                            {% if donation.campaign.profile.profile_image %}
+                                                <img src="{{ donation.campaign.profile.profile_image.url }}" class="rounded-circle me-3" width="45" height="45" style="object-fit: cover;">
+                                            {% else %}
+                                                <div class="rounded-circle bg-light me-3 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                                                    <i class="fas fa-user text-muted"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <a href="{% url 'fundraising:campaign_detail' pk=donation.campaign.pk %}" class="text-decoration-none text-dark fw-bold hover-teal">
+                                                    {{ donation.campaign.title|truncatechars:40 }}
+                                                </a>
+                                                <div class="small text-muted">Mã GD: {{ donation.order_id }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-muted small">{{ donation.created_at|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        {% if donation.payment_method == 'vietqr' %}
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">VietQR</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary-subtle text-secondary rounded-pill">{{ donation.get_payment_method_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-4 fw-bold text-teal">+{{ donation.amount|intcomma }} đ</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {% if is_paginated %}
+                <div class="mt-4">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center gap-2">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item"><a class="page-link rounded-circle border-0 shadow-sm text-teal" href="?page={{ page_obj.previous_page_number }}"><i class="fas fa-chevron-left"></i></a></li>
+                            {% endif %}
+                            <li class="page-item disabled"><span class="page-link border-0 bg-transparent fw-bold text-muted">Trang {{ page_obj.number }}</span></li>
+                            {% if page_obj.has_next %}
+                            <li class="page-item"><a class="page-link rounded-circle border-0 shadow-sm text-teal" href="?page={{ page_obj.next_page_number }}"><i class="fas fa-chevron-right"></i></a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-3 opacity-50">
+                        <i class="fas fa-receipt fa-4x text-muted"></i>
+                    </div>
+                    <h5 class="text-muted">Bạn chưa có lịch sử quyên góp nào.</h5>
+                    <a href="{% url 'fundraising:campaign_list' %}" class="btn btn-teal mt-3 rounded-pill px-4">Ủng hộ ngay</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-teal-light { background-color: #e0f2f1; }
+    .text-teal { color: #009688; }
+    .bg-gradient-teal { background: linear-gradient(135deg, #009688 0%, #4db6ac 100%); }
+    .hover-teal:hover { color: #009688 !important; }
+</style>
+{% endblock %}

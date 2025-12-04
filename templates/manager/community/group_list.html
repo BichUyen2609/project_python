@@ -1,0 +1,468 @@
+{% extends 'manager/base.html' %}
+{% load humanize %}
+{% load static %}
+
+{% block title %}Quản Lý Nhóm - Trái Tim Dũng Cảm{% endblock %}
+{% block header %}Cộng Đồng & Nhóm{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        /* BẢNG MÀU PASTEL CỘNG ĐỒNG */
+        --brand-teal: #00897b;
+        
+        --pastel-blue: #e3f2fd;       /* Tổng nhóm */
+        --pastel-blue-text: #1565c0;
+        
+        --pastel-orange: #fff3e0;     /* Chờ duyệt (Cảnh báo) */
+        --pastel-orange-text: #ef6c00;
+        
+        --pastel-purple: #f3e5f5;     /* Riêng tư (Bí mật) */
+        --pastel-purple-text: #7b1fa2;
+        
+        --pastel-green: #e8f5e9;      /* Chính thức (Verified) */
+        --pastel-green-text: #2e7d32;
+        
+        --text-pencil: #455a64;
+        
+        /* Nền giấy */
+        --paper-bg: #fcfbf9;
+        --paper-texture: url("https://www.transparenttextures.com/patterns/cream-paper.png");
+    }
+
+    /* 1. CẤU HÌNH CHUNG */
+    body {
+        background-color: var(--paper-bg);
+        background-image: var(--paper-texture);
+        color: var(--text-pencil);
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.15rem;
+    }
+
+    /* 2. THẺ CARD */
+    .admin-card {
+        background-color: #ffffff;
+        border: 1px solid rgba(0,0,0,0.05);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        transition: transform 0.2s ease;
+    }
+    .admin-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 137, 123, 0.08);
+    }
+
+    /* 3. FONTS TIÊU ĐỀ (VIẾT TAY) */
+    h1, h2, h3, h4, h5, h6, .hand-font {
+        font-family: 'Patrick Hand', cursive;
+    }
+
+    /* 4. KPI ICONS */
+    .icon-box-pastel {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+    .bg-pastel-blue { background-color: var(--pastel-blue); color: var(--pastel-blue-text); }
+    .bg-pastel-orange { background-color: var(--pastel-orange); color: var(--pastel-orange-text); }
+    .bg-pastel-purple { background-color: var(--pastel-purple); color: var(--pastel-purple-text); }
+    .bg-pastel-green { background-color: var(--pastel-green); color: var(--pastel-green-text); }
+
+    /* 5. FORM INPUTS */
+    .form-control, .form-select {
+        background-color: #fff;
+        border: 1px solid #cfd8dc;
+        border-radius: 10px;
+        font-family: 'Patrick Hand', cursive;
+        color: var(--text-pencil);
+        padding: 0.6rem 1rem;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--brand-teal);
+        box-shadow: 0 0 0 4px rgba(0, 137, 123, 0.1);
+    }
+
+    /* 6. TABLE STYLE */
+    .table-paper thead th {
+        font-family: 'Patrick Hand', cursive;
+        font-size: 1.1rem;
+        color: var(--brand-teal);
+        background-color: rgba(0, 137, 123, 0.03);
+        border-bottom: 2px solid #b2dfdb;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .table-paper tbody td {
+        border-bottom: 1px dashed #cfd8dc;
+        vertical-align: middle;
+        padding: 1rem;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f1f8e9;
+    }
+
+    /* 7. BADGES */
+    .badge-pastel {
+        font-family: 'Patrick Hand', cursive;
+        padding: 0.4em 0.8em;
+        border-radius: 20px;
+        font-weight: normal;
+        font-size: 0.9rem;
+    }
+    .badge-lock { background-color: var(--pastel-purple); color: var(--pastel-purple-text); }
+    .badge-public { background-color: var(--pastel-blue); color: var(--pastel-blue-text); }
+    .badge-official { background-color: var(--pastel-green); color: var(--pastel-green-text); }
+
+    /* 8. LIST GROUP (QUICK ACTIONS) */
+    .list-group-sketch .list-group-item {
+        border: none;
+        border-bottom: 1px dashed #cfd8dc;
+        font-family: 'Patrick Hand', cursive;
+        color: var(--text-pencil);
+        padding: 1rem;
+        background: transparent;
+    }
+    .list-group-sketch .list-group-item:last-child { border-bottom: none; }
+    .list-group-sketch .list-group-item:hover { background-color: #fff9c4; } /* Hover ra màu giấy vàng */
+
+    /* 9. PAGINATION */
+    .page-link {
+        border: none;
+        color: var(--text-pencil);
+        font-family: 'Patrick Hand', cursive;
+        margin: 0 2px;
+        border-radius: 8px !important;
+    }
+    .page-link:hover {
+        background-color: var(--pastel-green);
+        color: var(--pastel-green-text);
+    }
+    .page-item.disabled .page-link { background-color: transparent; font-weight: bold; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Tổng Nhóm</h6>
+                    <div class="icon-box-pastel bg-pastel-blue">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-blue-text);">{{ stats.total_groups|intcomma }}</h2>
+                <div class="text-muted small hand-font">cộng đồng hoạt động</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Chờ Duyệt</h6>
+                    <div class="icon-box-pastel bg-pastel-orange">
+                        <i class="fas fa-user-clock"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-orange-text);">{{ stats.total_pending_members|intcomma }}</h2>
+                <div class="text-muted small hand-font">thành viên đang đợi</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Riêng Tư</h6>
+                    <div class="icon-box-pastel bg-pastel-purple">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-purple-text);">{{ stats.private_count|intcomma }}</h2>
+                <div class="text-muted small hand-font">nhóm kín</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card admin-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0 hand-font">Chính Thức</h6>
+                    <div class="icon-box-pastel bg-pastel-green">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                </div>
+                <h2 class="mb-0 fw-bold" style="color: var(--pastel-green-text);">{{ stats.official_count|intcomma }}</h2>
+                <div class="text-muted small hand-font">do tổ chức quản lý</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card admin-card mb-4">
+            <div class="card-body p-3">
+                <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+                    <div class="input-group flex-grow-1" style="min-width: 200px;">
+                        <span class="input-group-text border-end-0 bg-white" style="border-radius: 10px 0 0 10px;">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" name="q" class="form-control border-start-0 ps-0" 
+                               style="border-radius: 0 10px 10px 0;"
+                               placeholder="Tìm tên nhóm..." value="{{ search_query }}">
+                    </div>
+                    
+                    <select name="privacy" class="form-select w-auto" onchange="this.form.submit()">
+                        <option value="">Quyền riêng tư</option>
+                        {% for key, value in privacy_choices.items %}
+                            <option value="{{ key }}" {% if current_privacy == key %}selected{% endif %}>{{ value }}</option>
+                        {% endfor %}
+                    </select>
+                    
+                    <select name="official" class="form-select w-auto" onchange="this.form.submit()">
+                        <option value="">Loại nhóm</option>
+                        <option value="true" {% if current_official == 'true' %}selected{% endif %}>Chính thức</option>
+                        <option value="false" {% if current_official == 'false' %}selected{% endif %}>Tự phát</option>
+                    </select>
+
+                    <button class="btn text-white fw-bold hand-font" type="submit" 
+                            style="background-color: var(--brand-teal); border-radius: 10px;">
+                        Lọc
+                    </button>
+                    
+                    {# Nút Tạo Nhóm #}
+                    <a href="{% url 'manager:group_add' %}" class="btn text-white fw-bold hand-font shadow-sm"
+                       style="background-color: var(--pastel-green-text); border-radius: 10px;">
+                        <i class="fas fa-plus-circle me-1"></i>Tạo Nhóm
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <div class="card admin-card">
+            <div class="card-header bg-white border-bottom-0 py-3" style="border-radius: 16px 16px 0 0;">
+                <h6 class="m-0 fw-bold hand-font" style="color: var(--brand-teal);">
+                    <i class="fas fa-list-ul me-2"></i>Danh sách Nhóm
+                </h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-paper align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Tên Nhóm</th>
+                            <th>Phân loại</th>
+                            <th class="text-center">Thành viên</th>
+                            <th>Người tạo</th>
+                            <th class="text-end pe-4">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for group in groups %}
+                        <tr>
+                            <td class="ps-4">
+                                <a href="{{ group.get_absolute_url }}" target="_blank" class="text-dark text-decoration-none">
+                                    <div class="fw-bold fs-5" style="font-family: 'Cormorant Garamond';">{{ group.name }}</div>
+                                </a>
+                                <small class="text-muted d-block text-truncate hand-font" style="max-width: 220px;">
+                                    {{ group.description|default:"Chưa có mô tả"|truncatechars:50 }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {% if group.privacy == 'public' %}
+                                    <span class="badge-pastel badge-public"><i class="fas fa-globe-asia me-1"></i>Công khai</span>
+                                {% else %}
+                                    <span class="badge-pastel badge-lock"><i class="fas fa-lock me-1"></i>Riêng tư</span>
+                                {% endif %}
+                                <div class="mt-1 small hand-font text-muted">
+                                    {{ group.get_target_audience_display }}
+                                </div>
+                            </td>
+
+                            <td class="text-center">
+                                <div class="fw-bold" style="color: var(--pastel-green-text);">
+                                    {{ group.approved_member_count|intcomma }}
+                                </div>
+                                {% if group.pending_member_count > 0 %}
+                                    <a href="{% url 'manager:group_members_pending' pk=group.pk %}" class="text-decoration-none">
+                                        <span class="badge bg-warning text-dark border border-warning hand-font mt-1">
+                                            +{{ group.pending_member_count|intcomma }} chờ
+                                        </span>
+                                    </a>
+                                {% else %}
+                                    <small class="text-muted hand-font">-</small>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="fw-bold small">{{ group.created_by.username }}</div>
+                                <small class="text-muted hand-font">{{ group.created_at|date:"d/m/Y" }}</small>
+                            </td>
+
+                            <td class="text-end pe-4">
+                                <div class="btn-group">
+                                    <a href="{% url 'manager:group_edit' pk=group.pk %}" class="btn btn-sm btn-outline-warning border-0 rounded-circle" title="Cấu hình">
+                                        <i class="fas fa-cog"></i>
+                                    </a>
+                                    <a href="{% url 'manager:group_delete' pk=group.pk %}" class="btn btn-sm btn-outline-danger border-0 rounded-circle" 
+                                       title="Xóa nhóm" onclick="return confirm('Xóa nhóm này?');">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="fas fa-box-open fa-3x mb-3 opacity-50"></i>
+                                <p class="hand-font fs-5">Không tìm thấy nhóm nào.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if is_paginated %}
+            <div class="card-footer bg-white border-top-0 py-4" style="border-radius: 0 0 16px 16px;">
+                <nav>
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&privacy={{ current_privacy }}&official={{ current_official }}&audience={{ current_audience }}&sort={{ current_sort }}">
+                                    <i class="fas fa-arrow-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                        <li class="page-item disabled">
+                            <span class="page-link hand-font text-dark fs-5">
+                                Trang {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&privacy={{ current_privacy }}&official={{ current_official }}&audience={{ current_audience }}&sort={{ current_sort }}">
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card admin-card mb-4">
+            <div class="card-header bg-white border-bottom-0 py-3" style="border-radius: 16px 16px 0 0;">
+                <h6 class="m-0 fw-bold hand-font" style="color: var(--brand-teal);">
+                    <i class="fas fa-chart-pie me-2"></i>Phân bổ Đối tượng
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-pie pt-2 pb-2">
+                    <canvas id="groupPieChart" style="max-height: 250px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card admin-card" style="background-color: #fffde7; border: 1px solid #fff9c4;">
+            <div class="card-header bg-transparent border-bottom-0 py-3">
+                <h6 class="m-0 fw-bold hand-font" style="color: #fbc02d;">
+                    <i class="fas fa-thumbtack me-2"></i>Tác vụ nhanh
+                </h6>
+            </div>
+            <div class="list-group list-group-sketch list-group-flush px-3 pb-3">
+                <a href="{% if stats.total_pending_members %}{% url 'manager:group_members_pending' pk=most_pending_pk %}{% else %}#{% endif %}" 
+                   class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if not stats.total_pending_members %}disabled text-muted{% endif %}">
+                    <span><i class="fas fa-check-square me-2 text-warning"></i>Duyệt thành viên</span>
+                    {% if stats.total_pending_members %}
+                        <span class="badge bg-warning text-dark rounded-pill">{{ stats.total_pending_members }}</span>
+                    {% endif %}
+                </a>
+                
+                <a href="{% url 'manager:post_list' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-newspaper me-2 text-primary"></i>Quản lý Bài viết chung
+                </a>
+                
+                <a href="#" class="list-group-item list-group-item-action">
+                    <i class="fas fa-file-alt me-2 text-success"></i>Báo cáo hoạt động
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Cấu hình font cho ChartJS
+        Chart.defaults.font.family = "'Patrick Hand', cursive";
+        Chart.defaults.font.size = 14;
+        Chart.defaults.color = '#455a64';
+
+        var ctx = document.getElementById("groupPieChart");
+        // Dữ liệu từ View
+        var chartData = JSON.parse('{{ chart_data_json|escapejs }}');
+        
+        var pastelColors = [
+            '#90caf9', // Blue
+            '#a5d6a7', // Green
+            '#ffcc80', // Orange
+            '#ce93d8', // Purple
+            '#ef9a9a', // Red
+            '#b0bec5'  // Grey
+        ];
+
+        if (ctx && chartData.labels.length > 0) {
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: chartData.labels,
+                    datasets: [{
+                        data: chartData.data,
+                        backgroundColor: pastelColors.slice(0, chartData.labels.length),
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 10
+                    }],
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                boxWidth: 10,
+                                padding: 15
+                            }
+                        }
+                    },
+                    cutout: '65%',
+                },
+            });
+        } else if(ctx) {
+            ctx.parentElement.innerHTML = '<p class="text-center text-muted hand-font pt-5">Chưa có dữ liệu nhóm.</p>';
+        }
+    });
+</script>
+{% endblock %}

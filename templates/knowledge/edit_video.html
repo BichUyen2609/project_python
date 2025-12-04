@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Chỉnh sửa Video: {{ video.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Chỉnh sửa Video</h4>
+                </div>
+                <div class="card-body">
+                    
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Hiển thị lỗi chung -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <!-- Tiêu đề -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tiêu đề Video</label>
+                            {{ form.title }}
+                            <div class="text-danger small">{{ form.title.errors }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Danh mục</label>
+                                {{ form.category }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Diễn giả</label>
+                                {{ form.speaker }}
+                            </div>
+                        </div>
+
+                        <!-- Link Youtube -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Link Youtube</label>
+                            {{ form.video_url }}
+                            <div class="form-text">Link hiện tại: {{ video.video_url }}</div>
+                            <div class="text-danger small">{{ form.video_url.errors }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Thời lượng</label>
+                                {{ form.duration }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Ảnh bìa mới (Nếu muốn thay đổi)</label>
+                                {{ form.thumbnail }}
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                            <a href="{% url 'knowledge:manage_videos' %}" class="btn btn-secondary me-2">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save me-1"></i> Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script thêm class form-control -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var inputs = document.querySelectorAll('input[type="text"], input[type="url"], select, input[type="file"]');
+        inputs.forEach(function(input) {
+            if (!input.classList.contains('form-control') && !input.classList.contains('form-select')) {
+                if (input.tagName === 'SELECT') { input.classList.add('form-select'); } 
+                else { input.classList.add('form-control'); }
+            }
+        });
+    });
+</script>
+{% endblock %}

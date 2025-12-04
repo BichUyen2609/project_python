@@ -1,80 +1,133 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if is_edit %}Chỉnh sửa bài viết{% else %}Tạo bài viết mới{% endif %} - Trái Tim Dũng Cảm
+{% endblock %}
 
 {% block content %}
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6">
-            <div class="card shadow border-0">
-                
-                <div class="card-header {% if target_group %}{% else %}{% endif %} text-white text-center py-3">
-                    <h4 class="mb-0 fw-bold">
-                        {% if target_group %}
-                            <i class="fas fa-users me-2"></i>Thảo luận trong nhóm
-                        {% else %}
-                            <i class="fas fa-pen-fancy me-2"></i>Tạo Bài Viết Mới
-                        {% endif %}
-                    </h4>
-                </div>
-
-                <div class="card-body p-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header p-4 text-center border-0 {% if is_edit %}bg-warning text-dark{% else %}bg-primary text-white{% endif %}" 
+                     style="{% if not is_edit %}background: linear-gradient(135deg, #00897b, #4db6ac);{% else %}background: #fff3cd; color: #856404 !important;{% endif %}">
                     
-                    {% if target_group %}
-                        <div class="alert alert-success d-flex align-items-center mb-4">
-                            <i class="fas fa-info-circle me-3 fs-4"></i>
-                            <div>
-                                Bạn đang đăng bài vào nhóm: <strong>{{ target_group.name }}</strong>.
-                                <br><small class="fst-italic">Bài viết có thể cần Admin duyệt trước khi hiển thị với thành viên khác.</small>
-                            </div>
-                        </div>
-                    {% endif %}
-
-                    <form method="post">
+                    <h3 class="fw-bold mb-0">
+                        {% if is_edit %}
+                            <i class="fas fa-edit me-2"></i>Chỉnh Sửa Bài Viết
+                        {% else %}
+                            <i class="fas fa-pen-nib me-2"></i>Tạo Bài Viết Mới
+                        {% endif %}
+                    </h3>
+                    
+                    <p class="mb-0 opacity-75 mt-1">
+                        {% if is_edit %}
+                            Cập nhật nội dung cho bài viết: <strong>{{ form.instance.title }}</strong>
+                        {% else %}
+                            Chia sẻ câu chuyện, kinh nghiệm hoặc đặt câu hỏi cho cộng đồng
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <div class="card-body p-5 bg-white">
+                    <form method="POST" enctype="multipart/form-data">
                         {% csrf_token %}
                         
                         {% if form.errors %}
-                            <div class="alert alert-danger">
-                                <i class="fas fa-exclamation-triangle me-1"></i> Vui lòng kiểm tra lại thông tin nhập.
+                            <div class="alert alert-danger rounded-3 shadow-sm">
+                                <i class="fas fa-exclamation-circle me-2"></i>Vui lòng kiểm tra lại thông tin nhập.
                             </div>
                         {% endif %}
 
-                        {% if not target_group %}
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Chủ đề thảo luận <span class="text-danger">*</span></label>
-                                {{ form.topic }}
-                                <div class="form-text text-muted">Chọn chủ đề phù hợp giúp bài viết dễ dàng được tìm thấy.</div>
-                            </div>
-                        {% endif %}
-
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Tiêu đề bài viết <span class="text-danger">*</span></label>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted text-uppercase small">Tiêu đề bài viết <span class="text-danger">*</span></label>
                             {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row mb-4">
+                            {% if target_group %}
+                                <div class="col-12">
+                                    <div class="alert alert-success d-flex align-items-center border-0 bg-success bg-opacity-10">
+                                        <i class="fas fa-users me-2 text-success"></i>
+                                        <div>
+                                            Đăng vào nhóm: <strong>{{ target_group.name }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-muted text-uppercase small">Chủ đề thảo luận</label>
+                                    {{ form.topic }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-muted text-uppercase small">Nhóm (Tùy chọn)</label>
+                                    {{ form.group }}
+                                </div>
+                            {% endif %}
                         </div>
 
                         <div class="mb-4">
-                            <label class="form-label fw-bold">Nội dung chi tiết <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold text-muted text-uppercase small">Nội dung chi tiết <span class="text-danger">*</span></label>
                             {{ form.content }}
-                        </div>
-
-                        <div class="d-grid gap-2">
-                            <button type="submit" class="btn {% if target_group %}btn-success{% else %}btn-primary{% endif %} btn-lg fw-bold shadow-sm">
-                                <i class="fas fa-paper-plane me-2"></i>
-                                {% if target_group %}Gửi bài vào nhóm{% else %}Đăng bài viết{% endif %}
-                            </button>
-                            
-                            {% if target_group %}
-                                <a href="{% url 'community:group_detail' target_group.slug %}" class="btn btn-light text-secondary">
-                                    <i class="fas fa-arrow-left me-1"></i> Hủy bỏ & Quay lại nhóm
-                                </a>
-                            {% else %}
-                                <a href="{% url 'community:dashboard' %}" class="btn btn-light text-secondary">
-                                    <i class="fas fa-times me-1"></i> Hủy bỏ
-                                </a>
+                            {% if form.content.errors %}
+                                <div class="text-danger small mt-1">{{ form.content.errors.0 }}</div>
                             {% endif %}
                         </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-5">
+                            <a href="javascript:history.back()" class="btn btn-light rounded-pill px-4 fw-bold text-muted">
+                                <i class="fas fa-arrow-left me-2"></i>Hủy bỏ
+                            </a>
+
+                            <button type="submit" class="btn btn-lg rounded-pill px-5 fw-bold shadow-sm text-white {% if is_edit %}btn-warning{% else %}btn-success{% endif %}" 
+                                    style="{% if not is_edit %}background-color: #00897b; border: none;{% endif %}">
+                                {% if is_edit %}
+                                    <i class="fas fa-save me-2"></i>Lưu Thay Đổi
+                                {% else %}
+                                    <i class="fas fa-paper-plane me-2"></i>Đăng Bài Ngay
+                                {% endif %}
+                            </button>
+                        </div>
+
                     </form>
                 </div>
+            </div>
+            
+            <div class="text-center mt-4 text-muted">
+                <small>
+                    <i class="fas fa-shield-alt me-1"></i> 
+                    {% if is_edit %}
+                        Nội dung chỉnh sửa sẽ được cập nhật ngay lập tức.
+                    {% else %}
+                        Bài viết của bạn có thể cần được Ban quản trị duyệt trước khi hiển thị.
+                    {% endif %}
+                </small>
             </div>
         </div>
     </div>
 </div>
+
+<style>
+    /* Tinh chỉnh form controls cho đẹp hơn */
+    .form-control, .form-select {
+        padding: 0.8rem 1rem;
+        border-radius: 12px;
+        border: 1px solid #e0e0e0;
+        background-color: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+    .form-control:focus, .form-select:focus {
+        background-color: #fff;
+        border-color: #00897b;
+        box-shadow: 0 0 0 4px rgba(0, 137, 123, 0.1);
+    }
+    textarea.form-control {
+        min-height: 250px;
+        resize: vertical;
+    }
+</style>
 {% endblock %}

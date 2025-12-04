@@ -38,7 +38,12 @@ urlpatterns = [
     path('post/create/', views.create_post, name='create_post'),
     path('post/<slug:slug>/', views.post_detail, name='post_detail'),
     path('post/<slug:slug>/like/', views.toggle_like, name='toggle_like'),
+    path('post/<slug:slug>/edit/', views.edit_post, name='edit_post'),
+    path('post/<slug:slug>/delete/', views.delete_post, name='delete_post'),
+    path('comment/<int:pk>/edit/', views.edit_comment, name='edit_comment'),
+    path('comment/<int:pk>/delete/', views.delete_comment, name='delete_comment'),
 
     # --- TƯƠNG TÁC (INTERACTIONS) ---
     path('u/<str:username>/follow/', views.toggle_follow, name='toggle_follow'),
+
 ]

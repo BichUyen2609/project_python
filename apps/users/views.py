@@ -18,6 +18,7 @@ from apps.fundraising.models import Donation, FundraisingCampaign
 
 
 from .models import UserProfile 
+import re
 
 # Import Forms
 from apps.journeys.forms import JournalEntryForm
@@ -25,6 +26,40 @@ from .forms import (
     RegistrationForm, LoginForm, 
     ExpertVerificationForm, UserUpdateForm, ProfileUpdateForm
 )
+
+
+def is_conversation_closer(content):
+    """
+    Kiểm tra xem comment có phải là câu chốt (cảm ơn, xã giao) không cần trả lời hay không.
+    True: Là câu chốt (Bỏ qua)
+    False: Là câu hỏi/vấn đề (Cần đếm)
+    """
+    text = content.lower().strip()
+    
+    # 1. Ưu tiên cao nhất: Nếu có dấu hỏi chấm (?) -> Chắc chắn là câu hỏi -> Cần trả lời
+    if '?' in text:
+        return False
+
+    # 2. Danh sách từ khóa mang tính chất kết thúc/cảm ơn
+    closing_keywords = [
+        'cảm ơn', 'cam on', 'thank', 'thanks', 
+        'dạ vâng', 'da vang', 'vâng ạ', 'vang a', 
+        'ok', 'okay', 'đã rõ', 'da ro', 'hiểu rồi', 
+        'tuyệt vời', 'chúc bác sĩ', 'chuc bac si'
+    ]
+
+    # 3. Logic kiểm tra: 
+    # Nếu comment ngắn (dưới 50 ký tự) VÀ chứa từ khóa kết thúc -> Bỏ qua
+    if len(text) < 50:
+        for keyword in closing_keywords:
+            if keyword in text:
+                return True
+                
+    # 4. Trường hợp comment quá ngắn (dưới 5 ký tự) mà không có dấu ? (VD: "Dạ", "Vâng") -> Bỏ qua
+    if len(text) < 5:
+        return True
+
+    return False
 
 # ==============================================================================
 # 1. AUTHENTICATION (Đăng ký, Đăng nhập, Đăng xuất)
@@ -70,7 +105,7 @@ def login_view(request):
         if user is not None:
             login(request, user)
             if user.is_staff:
-                return redirect('/admin/')
+                return redirect('/quan-ly/')
             return redirect('users:dashboard')
         else:
             messages.error(request, 'Tên đăng nhập hoặc mật khẩu không chính xác.')
@@ -180,10 +215,11 @@ def dashboard_view(request):
     # -----------------------------------------------------------
     # CASE B: CHUYÊN GIA / BÁC SĨ (Expert)
     # -----------------------------------------------------------
+    
+    
     elif profile.user_type == 'expert':
-        
-        # 1. LẤY BÀI VIẾT (Giữ nguyên)
-        # Các bài hỏi đáp chưa được giải quyết (status='published' hoặc 'pending', không thuộc nhóm)
+    
+    # 1. LẤY BÀI VIẾT (Giữ nguyên)
         candidates = ForumPost.objects.filter(
             Q(status='published') | Q(status='pending'),
             group__isnull=True
@@ -191,31 +227,39 @@ def dashboard_view(request):
         
         pending_questions = []
 
-        # 2. LOGIC MỚI: ĐẾM SỐ COMMENT CHƯA TRẢ LỜI TRONG MỖI BÀI
+        # 2. LOGIC MỚI: ĐẾM SỐ COMMENT CHƯA TRẢ LỜI
         for post in candidates:
-            all_comments = list(post.comments.all()) # Lấy list comment (đã sort theo thời gian)
+            all_comments = list(post.comments.all())
             
             if not all_comments:
-                # Nếu chưa có comment nào (bài mới toanh) -> Tính là 1 việc cần làm
                 post.unread_count = "Mới" 
                 pending_questions.append(post)
                 continue
 
             # Duyệt ngược từ comment mới nhất về cũ nhất
             unread_count = 0
-            is_needs_attention = False
             
             for comment in reversed(all_comments):
+                # Nếu gặp Expert (chính mình hoặc expert khác) -> Dừng ngay
+                # Lý do: Expert đã tham gia hội thoại, nghĩa là các comment user trước đó đã được xử lý
                 if comment.author.profile.user_type == 'expert':
-                    # Gặp Expert -> Dừng đếm ngay (đã chạm mốc được trả lời gần nhất)
                     break
+                
                 else:
-                    # Gặp User -> Tăng biến đếm
-                    unread_count += 1
+                    # --- THUẬT TOÁN LỌC Ở ĐÂY ---
+                    # Kiểm tra xem comment của user có phải là "Cảm ơn" hay không
+                    if is_conversation_closer(comment.content):
+                        # Nếu là câu cảm ơn -> Bỏ qua, không tăng biến đếm, 
+                        # nhưng VẪN TIẾP TỤC vòng lặp để tìm các câu hỏi trước đó (nếu có)
+                        continue 
+                    else:
+                        # Nếu là câu hỏi thực sự -> Tăng biến đếm
+                        unread_count += 1
             
-            # Nếu đếm được > 0 tin nhắn chưa trả lời sau lưng Expert
+            # Logic hiển thị:
+            # Nếu đếm được > 0 câu hỏi thực sự -> Hiện số
             if unread_count > 0:
-                post.unread_count = unread_count # Gán tạm thuộc tính này vào object post để dùng ở HTML
+                post.unread_count = unread_count
                 pending_questions.append(post)
         
         # Sắp xếp: Bài nào nhiều tin chưa đọc nhất lên đầu
@@ -383,25 +427,59 @@ def dashboard_view(request):
 def settings_view(request):
     user = request.user
     profile = user.profile
+    
+    # Khởi tạo form chuyên gia là None mặc định
+    e_form = None
 
     if request.method == 'POST':
         u_form = UserUpdateForm(request.POST, instance=user)
         p_form = ProfileUpdateForm(request.POST, request.FILES, instance=profile)
+        
+        # Nếu là Expert thì khởi tạo thêm form chuyên gia
+        if profile.user_type == 'expert':
+            e_form = ExpertVerificationForm(request.POST, request.FILES, instance=profile)
 
-        if u_form.is_valid() and p_form.is_valid():
+        # Kiểm tra tính hợp lệ
+        u_valid = u_form.is_valid()
+        p_valid = p_form.is_valid()
+        e_valid = True # Mặc định là True nếu không phải expert
+
+        if profile.user_type == 'expert':
+            e_valid = e_form.is_valid()
+
+        if u_valid and p_valid and e_valid:
             u_form.save()
-            p_form.save()
+            
+            # Xử lý riêng cho profile
+            profile_obj = p_form.save(commit=False)
+            
+            if profile.user_type == 'expert':
+                # Lưu các trường của expert vào profile_obj
+                profile_obj.specialization = e_form.cleaned_data['specialization']
+                profile_obj.workplace = e_form.cleaned_data['workplace']
+                
+                # Nếu có upload tài liệu mới -> Reset về trạng thái chờ duyệt
+                if 'verification_document' in request.FILES:
+                    profile_obj.verification_document = request.FILES['verification_document']
+                    profile_obj.verification_status = 'pending'
+            
+            profile_obj.save()
+            
             messages.success(request, 'Thông tin tài khoản đã được cập nhật!')
             return redirect('users:settings')
         else:
-            messages.error(request, 'Có lỗi xảy ra. Vui lòng kiểm tra lại.')
+            messages.error(request, 'Có lỗi xảy ra. Vui lòng kiểm tra lại thông tin.')
     else:
         u_form = UserUpdateForm(instance=user)
         p_form = ProfileUpdateForm(instance=profile)
+        
+        if profile.user_type == 'expert':
+            e_form = ExpertVerificationForm(instance=profile)
 
     context = {
         'u_form': u_form,
         'p_form': p_form,
+        'e_form': e_form, # Truyền form chuyên gia sang template
     }
     return render(request, 'users/settings.html', context)
 

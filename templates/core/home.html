@@ -1,11 +1,15 @@
 {% extends "base.html" %}
 {% load static %}
+{% load humanize %}
 
 {% block title %}Trang chủ - Trái Tim Dũng Cảm{% endblock %}
 
 {% block extra_head %}
-    <link rel="stylesheet" href="{% static 'css/custom.css' %}?v=1.1">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}?v=1.2">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 {% endblock %}
 
 {% block content %}
@@ -22,7 +26,7 @@
             Nền tảng kết nối và hỗ trợ cộng đồng trẻ em mắc bệnh tim bẩm sinh. Nơi chia sẻ hành trình, kết nối yêu thương và lan tỏa hy vọng.
         </p>
         
-        <p class="handwritten mt-2 animate__animated animate__fadeInUp animate__delay-1s">"Nơi những điều kỳ diệu bắt đầu..."</p>
+        <p class="handwritten mt-2 animate__animated animate__fadeInUp animate__delay-1s" style="color: #ff9800; font-weight: bold; font-size: 1.5rem;">"Nơi những điều kỳ diệu bắt đầu..."</p>
         
         <div class="mt-4 animate__animated animate__fadeInUp animate__delay-1s">
             <a href="{% url 'journeys:journey_list' %}" class="btn btn-primary rounded-pill btn-lg px-4 me-2">Khám phá hành trình</a>
@@ -35,26 +39,26 @@
 </div>
 
 <div class="container features-section">
-    <div class="text-center mb-5">
+    <div class="text-center mb-5" data-aos="fade-up">
         <h2 class="fw-bold section-title">Tại sao chọn Trái Tim Dũng Cảm?</h2>
         <p class="lead text-muted">Không gian an toàn, minh bạch và đầy yêu thương.</p>
     </div>
     <div class="row">
-        <div class="col-lg-4 col-md-6 mb-4">
+        <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="100">
             <div class="feature-card">
                 <div class="feature-card-icon"><i class="fas fa-heart-pulse"></i></div>
                 <h5>Hành trình của bé</h5>
                 <p>Ghi lại từng bước chân chiến thắng bệnh tật.</p>
             </div>
         </div>
-        <div class="col-lg-4 col-md-6 mb-4">
+        <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="200">
             <div class="feature-card">
                 <div class="feature-card-icon"><i class="fas fa-hand-holding-dollar"></i></div>
                 <h5>Gây quỹ minh bạch</h5>
                 <p>Mọi khoản đóng góp đều được công khai chi tiết.</p>
             </div>
         </div>
-        <div class="col-lg-4 col-md-6 mb-4">
+        <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="300">
             <div class="feature-card">
                 <div class="feature-card-icon"><i class="fas fa-users"></i></div>
                 <h5>Cộng đồng hỗ trợ</h5>
@@ -66,12 +70,12 @@
 
 <section class="book-section">
     <div class="container">
-        <div class="text-center mb-5">
+        <div class="text-center mb-5" data-aos="fade-down">
             <h2 class="display-4 fw-bold text-white story-main-title">Hồi Ký Trái Tim</h2>
             <p class="text-white-50 fst-italic">"Lật giở từng trang ký ức... Dựa trên câu chuyện có thật"</p>
         </div>
 
-        <div class="book-wrapper">
+        <div class="book-wrapper" data-aos="zoom-in" data-aos-delay="200">
             <div id="storyCarousel" class="carousel slide" data-bs-interval="false">
                 <div class="carousel-inner">
                     
@@ -140,7 +144,8 @@
                             </div>
                         </div>
                     </div>
-                     <div class="carousel-item">
+
+                    <div class="carousel-item">
                         <div class="book-spread">
                             <div class="book-page page-left">
                                 <div class="page-content img-container">
@@ -196,70 +201,55 @@
     </div>
 </section>
 
-<div class="music-section py-5">
+<section class="music-section">
     <div class="container">
-        <div class="text-center mb-4">
-            <h2 class="fw-bold section-title">Giai điệu yêu thương</h2>
-            <p class="handwritten text-muted fs-4">"Bật radio lên và lắng nghe điều kỳ diệu..."</p>
-            <p class="handwritten text-muted fs-4">"Mỗi lượt nghe là một lời động viên, mỗi lượt chia sẻ là một hành động lan tỏa hy vọng đến các em nhỏ."</p>
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="fw-bold display-5" style="color: var(--brand-teal);">Giai điệu yêu thương</h2>
+            <p class="handwritten text-muted fs-3">"Bật radio lên và lắng nghe điều kỳ diệu..."</p>
+            <p class="text-muted fs-5">"Mỗi lượt nghe là một lời động viên, mỗi lượt chia sẻ là một hành động lan tỏa hy vọng."</p>
         </div>
         
-        <div class="row justify-content-center">
+        <div class="row justify-content-center" data-aos="zoom-in">
             <div class="col-lg-8">
                 <div class="retro-radio">
-                    <div class="radio-handle"></div> <div class="radio-body">
-                        <div class="radio-top-bar">
-                            <div class="radio-brand">SONY</div>
-                            <div class="radio-tuner">
-                                <div class="tuner-line"></div>
-                            </div>
-                        </div>
+                    <div class="radio-body">
+                        <div class="radio-brand">SONY <span style="font-size: 0.8rem; font-weight: normal;">WALKMAN</span></div>
                         
                         <div class="radio-main-content">
-                            <div class="radio-speaker">
-                                <div class="speaker-grille"></div>
-                            </div>
-                            
-                            <div class="radio-screen">
+                            <div class="radio-screen mb-3">
                                 <div class="ratio ratio-16x9">
                                     <iframe src="https://www.youtube.com/embed/V1v5mAOgTJg?si=nQ-QBKlktP8EBf32" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                                 </div>
                             </div>
                             
-                            <div class="radio-speaker">
-                                <div class="speaker-grille"></div>
+                            <div class="radio-speakers">
+                                <div class="speaker-circle"></div>
+                                <div class="text-center align-self-center text-muted small" style="font-family: monospace;">STEREO SOUND</div>
+                                <div class="speaker-circle"></div>
                             </div>
-                        </div>
-
-                        <div class="radio-controls">
-                            <div class="knob"></div>
-                            <div class="buttons">
-                                <span class="btn-rect"></span>
-                                <span class="btn-rect"></span>
-                                <span class="btn-rect active"></span>
-                            </div>
-                            <div class="knob"></div>
                         </div>
                     </div>
                 </div>
-                </div>
+            </div>
         </div>
     </div>
-</div>
+</section>
 
-<section class="journeys-section">
+<section class="journeys-section py-5">
     <div class="container">
-        <div class="text-center mb-5 pb-3"> <div class="section-title-wrapper">
-                <h4 class="fw-bold section-title display-5">Những Hành Trình Nổi Bật</h4>
-                <div class="title-decoration"><i class="fas fa-heart"></i></div>
+        <div class="text-center mb-5 pb-3" data-aos="fade-up"> 
+            <div class="section-title-wrapper">
+                <h4 class="fw-bold display-4" style="color: #37474f;">Những Hành Trình Nổi Bật</h4>
+                <div class="title-decoration text-danger"><i class="fas fa-heart"></i></div>
             </div>
-            <p class="text-muted mt-3">Câu chuyện về nghị lực phi thường của những chiến binh nhỏ tuổi.</p>
+            <p class="text-muted mt-3 fs-5">Câu chuyện về nghị lực phi thường của những chiến binh nhỏ tuổi.</p>
         </div>
 
-        <div class="row">
+        <div class="row g-4">
             {% for journey in featured_journeys %}
-            <div class="col-lg-4 col-md-6 mb-5"> <div class="card journey-card h-100">
-                    <a href="{% url 'journeys:journey_detail' pk=journey.pk %}" class="img-wrapper-link">
+            <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00"> 
+                <div class="journey-card h-100 position-relative">
+                    <a href="{% url 'journeys:journey_detail' pk=journey.pk %}" class="img-wrapper-link text-decoration-none">
                         <div class="card-img-wrapper">
                             <div class="washi-tape"></div>
                             
@@ -274,8 +264,8 @@
                     </a>
                     
                     <div class="card-body text-center">
-                        <h5 class="card-title">{{ journey.nickname }}</h5>
-                        <p class="card-text text-muted small">{{ journey.story|truncatewords:20 }}</p>
+                        <h5 class="card-title fw-bold">{{ journey.nickname }}</h5>
+                        <p class="card-text text-muted small fst-italic">"{{ journey.story|striptags|truncatewords:15 }}"</p>
                     </div>
                     
                     <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center pb-4 px-4">
@@ -288,19 +278,45 @@
             </div>
             {% empty %}
             <div class="col text-center">
-                <p class="text-muted fs-5 mt-4">Chưa có hành trình nào được đánh dấu là nổi bật.</p>
+                <p class="text-muted fs-5 mt-4 hand-font">Chưa có hành trình nào được đánh dấu là nổi bật.</p>
             </div>
             {% endfor %}
+        </div>
+        
+        <div class="text-center mt-5">
+             <a href="{% url 'journeys:journey_list' %}" class="btn btn-sketch btn-sketch-outline">Xem tất cả hành trình</a>
         </div>
     </div>
 </section>
 
-<div class="container my-5 pb-5">
-    <div class="text-center p-5 bg-white rounded-5 shadow-dream">
-        <h2 class="fw-bold">Cùng tạo nên sự khác biệt</h2>
-        <p class="lead text-muted my-3">Tham gia ngay hôm nay để viết tiếp những ước mơ.</p>
-        <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg rounded-pill px-5">Đăng ký ngay</a>
+<div class="container my-5 pb-5" data-aos="zoom-in-up">
+    <div class="text-center p-5 bg-white rounded-5 shadow-dream position-relative overflow-hidden">
+        <i class="fas fa-heart text-danger opacity-10 position-absolute" style="font-size: 200px; top: -50px; left: -50px; transform: rotate(-20deg);"></i>
+        
+        <h2 class="fw-bold display-5 relative-z2" style="color: var(--brand-teal);">Cùng tạo nên sự khác biệt</h2>
+        <p class="lead text-muted my-3 relative-z2">Tham gia ngay hôm nay để viết tiếp những ước mơ.</p>
+        
+        {# LOGIC NÚT ỦNG HỘ / ĐĂNG KÝ #}
+        {% if user.is_authenticated %}
+            <a href="#" class="btn btn-sketch btn-sketch-primary mt-3 relative-z2" style="background-color: #fbc02d; border-color: #f9a825;">
+                <i class="fas fa-hand-holding-heart me-2"></i>Ủng hộ ngay
+            </a>
+        {% else %}
+            <a href="{% url 'users:register' %}" class="btn btn-sketch btn-sketch-primary mt-3 relative-z2">
+                Đăng ký ngay
+            </a>
+        {% endif %}
     </div>
 </div>
 
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+    </script>
 {% endblock %}

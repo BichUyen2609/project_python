@@ -1,0 +1,272 @@
+{% extends 'manager/base.html' %}
+{% load humanize %}
+{% load crispy_forms_tags %} <!-- Cần cài django-crispy-forms hoặc render thủ công -->
+
+{% block title %}Chi Tiết: {{ campaign.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="fw-bold mb-0">{{ campaign.title }}</h4>
+        <small class="text-muted">Bệnh nhi: <strong>{{ campaign.profile.nickname }}</strong> | Tạo ngày: {{ campaign.created_at|date:"d/m/Y" }}</small>
+    </div>
+    
+    <!-- Action Bar: Duyệt/Hủy chiến dịch (Nếu đang Pending) -->
+    {% if campaign.status == 'pending' %}
+    <div class="d-flex gap-2">
+        <form method="POST" action="{% url 'manager:campaign_action' campaign.pk %}">
+            {% csrf_token %}
+            <button name="action" value="approve" class="btn btn-success" onclick="return confirm('Xác nhận duyệt chiến dịch này lên sàn?');">
+                <i class="fas fa-check me-1"></i>Duyệt ngay
+            </button>
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                <i class="fas fa-times me-1"></i>Từ chối
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<!-- INFO CARDS -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-light border-0 h-100">
+            <div class="card-body">
+                <div class="small text-uppercase text-muted fw-bold">Tiền đã gây quỹ</div>
+                <div class="h4 fw-bold text-success mb-0">{{ campaign.current_amount|intcomma }} đ</div>
+                <div class="progress mt-2" style="height: 5px;">
+                    <div class="progress-bar bg-success" style="width: {{ campaign.progress_percentage }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-light border-0 h-100">
+            <div class="card-body">
+                <div class="small text-uppercase text-muted fw-bold">Đã chi tiêu (Approved)</div>
+                <div class="h4 fw-bold text-danger mb-0">{{ campaign.total_spent|intcomma }} đ</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-light border-0 h-100">
+            <div class="card-body">
+                <div class="small text-uppercase text-muted fw-bold">Số dư khả dụng</div>
+                <div class="h4 fw-bold text-primary mb-0">{{ available_balance|intcomma }} đ</div>
+                <small class="text-muted" style="font-size: 0.7rem;">Đã trừ khoản chờ duyệt</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-white border h-100">
+             <div class="card-body">
+                <div class="small text-uppercase text-muted fw-bold">Trạng thái</div>
+                <span class="badge bg-secondary mt-1 fs-6">{{ campaign.get_status_display }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TABS QUẢN LÝ -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-bottom">
+        <ul class="nav nav-tabs card-header-tabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active fw-bold" data-bs-toggle="tab" href="#settings">Cài đặt & Info</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link fw-bold text-danger" data-bs-toggle="tab" href="#expenses">
+                    Giải ngân & Chi tiêu
+                    {% if expenses_pending %}<span class="badge bg-danger rounded-pill ms-1">{{ expenses_pending.count }}</span>{% endif %}
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link fw-bold text-success" data-bs-toggle="tab" href="#donations">Lịch sử Quyên góp</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link fw-bold text-dark" data-bs-toggle="tab" href="#docs">Hồ sơ Minh bạch</a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card-body">
+        <div class="tab-content">
+            
+            <!-- TAB 1: FORM SETTINGS -->
+            <div class="tab-pane fade show active" id="settings">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-8">
+                            {{ form|crispy }} <!-- Render Form -->
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light mb-3">
+                                <div class="card-header fw-bold">Thông tin tài khoản nhận tiền</div>
+                                <div class="card-body">
+                                    <p class="mb-1 small text-muted">Ngân hàng:</p>
+                                    <p class="fw-bold">{{ campaign.beneficiary_bank }}</p>
+                                    <p class="mb-1 small text-muted">Số tài khoản:</p>
+                                    <p class="fw-bold font-monospace">{{ campaign.beneficiary_number }}</p>
+                                    <p class="mb-1 small text-muted">Chủ tài khoản:</p>
+                                    <p class="fw-bold">{{ campaign.beneficiary_name }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3"><i class="fas fa-save me-1"></i>Cập nhật thay đổi</button>
+                </form>
+            </div>
+
+            <!-- TAB 2: QUẢN LÝ GIẢI NGÂN (MAKER-CHECKER) -->
+            <div class="tab-pane fade" id="expenses">
+                
+                <!-- Khu vực 1: Pending (Cần Maker Verify) -->
+                {% if expenses_pending %}
+                <h6 class="text-danger fw-bold mb-3"><i class="fas fa-exclamation-circle me-1"></i>Yêu cầu chờ Kiểm tra (Maker)</h6>
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered border-danger">
+                        <thead class="bg-danger bg-opacity-10">
+                            <tr>
+                                <th>Khoản chi</th>
+                                <th>Số tiền</th>
+                                <th>Lý do/Chứng từ</th>
+                                <th style="width: 250px;">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exp in expenses_pending %}
+                            <tr>
+                                <td>{{ exp.title }}<br><small class="text-muted">{{ exp.date|date:"d/m/Y" }}</small></td>
+                                <td class="fw-bold">{{ exp.amount|intcomma }} đ</td>
+                                <td>
+                                    <!-- List ảnh chứng từ -->
+                                    {% for doc in exp.proof_documents.all %}
+                                        <a href="{{ doc.document_file.url }}" target="_blank" class="badge bg-light text-dark border">
+                                            <i class="fas fa-paperclip"></i> File {{ forloop.counter }}
+                                        </a>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    <form method="POST" action="{% url 'manager:expense_action' exp.id %}" class="d-flex gap-1">
+                                        {% csrf_token %}
+                                        <input type="text" name="note" class="form-control form-control-sm" placeholder="Ghi chú verify...">
+                                        <button name="action" value="verify" class="btn btn-sm btn-primary text-nowrap">
+                                            <i class="fas fa-check-double"></i> Check
+                                        </button>
+                                        <button name="action" value="reject" class="btn btn-sm btn-outline-danger" onclick="return confirm('Từ chối khoản này?')">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                <!-- Khu vực 2: Verified (Cần Checker Approve) -->
+                {% if expenses_verified %}
+                <h6 class="text-warning fw-bold mb-3"><i class="fas fa-money-check-alt me-1"></i>Chờ chuyển tiền (Checker)</h6>
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered border-warning">
+                        <thead class="bg-warning bg-opacity-10">
+                            <tr>
+                                <th>Khoản chi</th>
+                                <th>Số tiền</th>
+                                <th>Người kiểm tra</th>
+                                <th style="width: 200px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exp in expenses_verified %}
+                            <tr>
+                                <td>{{ exp.title }}</td>
+                                <td class="fw-bold">{{ exp.amount|intcomma }} đ</td>
+                                <td>
+                                    <i class="fas fa-user-check text-success"></i> {{ exp.verifier.username }}<br>
+                                    <small class="text-muted">Note: {{ exp.note }}</small>
+                                </td>
+                                <td>
+                                    {% if exp.verifier == request.user %}
+                                        <div class="alert alert-warning py-1 small mb-0">
+                                            <i class="fas fa-ban"></i> Cần Admin khác duyệt
+                                        </div>
+                                    {% else %}
+                                        <form method="POST" action="{% url 'manager:expense_action' exp.id %}">
+                                            {% csrf_token %}
+                                            <button name="action" value="approve" class="btn btn-sm btn-success w-100 fw-bold" onclick="return confirm('Xác nhận chuyển {{ exp.amount }}đ cho khoản này? Tiền sẽ bị trừ khỏi quỹ.')">
+                                                <i class="fas fa-file-invoice-dollar me-1"></i> DUYỆT CHI
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                <!-- Khu vực 3: Lịch sử -->
+                <h6 class="fw-bold text-secondary">Lịch sử chi tiêu</h6>
+                <table class="table table-sm table-hover text-muted small">
+                    <thead><tr><th>Khoản chi</th><th>Số tiền</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
+                    <tbody>
+                        {% for exp in expenses_history %}
+                        <tr>
+                            <td>{{ exp.title }}</td>
+                            <td>{{ exp.amount|intcomma }}</td>
+                            <td>{{ exp.updated_at|date:"d/m/Y" }}</td>
+                            <td><span class="badge {% if exp.status == 'approved' %}bg-success{% else %}bg-danger{% endif %}">{{ exp.get_status_display }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TAB 3: DANH SÁCH DONATION -->
+            <div class="tab-pane fade" id="donations">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Người ủng hộ</th><th>Số tiền</th><th>Ngày</th><th>Lời nhắn</th></tr></thead>
+                    <tbody>
+                        {% for don in donations %}
+                        <tr>
+                            <td>
+                                <b>{{ don.donor_name }}</b>
+                                {% if don.is_anonymous %}<span class="badge bg-secondary">Ẩn danh</span>{% endif %}
+                            </td>
+                            <td class="text-success fw-bold">+{{ don.amount|intcomma }}</td>
+                            <td>{{ don.created_at|date:"d/m H:i" }}</td>
+                            <td class="text-muted small fst-italic">{{ don.message|truncatechars:50 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="text-center mt-3">
+                    <a href="{% url 'manager:donation_list' %}?q={{ campaign.title }}" class="btn btn-outline-primary btn-sm">Xem tất cả</a>
+                </div>
+            </div>
+
+            <!-- TAB 4: HỒ SƠ/CHỨNG TỪ GỐC -->
+            <div class="tab-pane fade" id="docs">
+                <div class="row">
+                    {% for ver in verifications %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title fw-bold">{{ ver.title }}</h6>
+                                <p class="small text-muted">{{ ver.description }}</p>
+                                <a href="{{ ver.document_file.url }}" target="_blank" class="btn btn-sm btn-outline-dark"><i class="fas fa-eye"></i> Xem file</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
